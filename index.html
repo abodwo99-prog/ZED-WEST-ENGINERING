@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام طلبات الإصلاح والصيانة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#0E3A6E;--mint:#1E6FCF;--mint-light:#E5EFFB;--sand:#F5F5F5;--paper:#fff;--amber:#DA8B1F;--amber-light:#FBF0DD;--coral:#D9483B;--coral-light:#FCE7E5;--blue:#0E8F9C;--blue-light:#DFF3F5;--line:#DFE5EE;--text:#1B2028;--dim:#66707F;--radius:14px;--shadow:0 2px 10px rgba(14,58,110,.06),0 1px 2px rgba(14,58,110,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--sand);color:var(--text);font-family:'Tajawal',sans-serif;min-height:100vh}
+h1,h2,h3{font-family:'Cairo',sans-serif}button,input,select,textarea{font-family:inherit}button{cursor:pointer}
+.bk{position:absolute;width:16px;height:16px;pointer-events:none}
+.bk-tl{top:-1px;right:-1px;border-top:3px solid currentColor;border-right:3px solid currentColor;border-top-right-radius:6px}
+.bk-bl{bottom:-1px;left:-1px;border-bottom:3px solid currentColor;border-left:3px solid currentColor;border-bottom-left-radius:6px}
+.vf{position:relative;color:var(--mint)}
+.topbar{background:var(--ink);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:38px;height:38px;color:#6FA8EE;display:flex;align-items:center;justify-content:center;font-family:Cairo;font-weight:900;font-size:17px;border:2px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(255,255,255,.04)}
+.t1{font-family:Cairo;font-weight:900;font-size:16px;line-height:1.1}.t2{font-size:11px;color:#BCD6F4}
+.role-badge{background:rgba(255,255,255,.1);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:800}
+.shell{display:flex;gap:18px;align-items:flex-start;max-width:1300px;margin:0 auto;padding:20px}
+.sidebar{width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:3px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);position:sticky;top:78px}
+.sidebar button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:var(--dim);font-weight:700;font-size:13px;text-align:right;width:100%}
+.sidebar button.active{background:var(--ink);color:#fff}.sidebar button:not(.active):hover{background:var(--sand);color:var(--ink)}
+.content{flex:1;min-width:0}
+.mtab{display:none;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-weight:800;font-size:14px;background:var(--paper);color:var(--ink)}
+@media(max-width:820px){.shell{flex-direction:column;padding:12px;gap:12px}.sidebar{display:none}.mtab{display:block}}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px;flex-wrap:wrap;gap:8px}.section-title h2{font-size:17px;margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat .num{font-family:Cairo;font-weight:900;font-size:26px;line-height:1}.stat .lbl{font-size:11.5px;color:var(--dim);margin-top:6px;font-weight:700}
+.stat.mint .num{color:var(--mint)}.stat.amber .num{color:var(--amber)}.stat.coral .num{color:var(--coral)}.stat.ink .num{color:var(--ink)}.stat.blue .num{color:var(--blue)}
+.tbl-wrap{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow);margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{background:var(--ink);color:#fff;text-align:right;padding:10px 12px;font-weight:700;font-size:11.5px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border-bottom:none}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--mint-light)}
+.badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.badge.done{background:var(--mint-light);color:var(--mint)}.badge.pending{background:var(--amber-light);color:var(--amber)}.badge.progress{background:var(--blue-light);color:var(--blue)}.badge.postponed{background:var(--coral-light);color:var(--coral)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:14px;background:var(--paper);border:1px solid var(--line);padding:12px;border-radius:12px}
+.fg{display:flex;flex-direction:column;gap:3px}.fg label{font-size:11px;color:var(--dim);font-weight:700}
+.fg input,.fg select{border:1px solid var(--line);background:var(--sand);border-radius:8px;padding:8px 10px;font-size:13px}
+.primary-btn{border:none;background:var(--mint);color:#fff;border-radius:10px;padding:10px 16px;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.primary-btn:hover{background:#1859AB}.primary-btn:disabled{background:#ccc}
+.ghost-btn{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:9px;padding:7px 12px;font-weight:700;font-size:12.5px;text-decoration:none}
+.ghost-btn:hover{border-color:var(--mint);color:var(--mint)}.ghost-btn.danger:hover{border-color:var(--coral);color:var(--coral)}
+.fr{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.fr label{font-size:12px;font-weight:700;color:var(--dim)}
+.fr input,.fr select,.fr textarea{border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13.5px;background:var(--sand)}.fr textarea{resize:vertical;min-height:60px}
+.modal-bg{position:fixed;inset:0;background:rgba(14,58,110,.55);backdrop-filter:blur(2px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--paper);border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-head{padding:18px 20px 8px;display:flex;justify-content:space-between;align-items:flex-start}.modal-head h3{margin:0;font-size:16px}
+.close{border:none;background:var(--sand);width:30px;height:30px;border-radius:50%;color:var(--dim)}
+.modal-body{padding:6px 20px 20px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}.kv span:first-child{color:var(--dim)}
+.empty{text-align:center;padding:36px 20px;color:var(--dim)}
+.login{max-width:380px;margin:12vh auto;padding:0 16px}.login .card{padding:26px;position:relative}
+.err{background:var(--coral-light);color:var(--coral);padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;margin-bottom:10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:300;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="m"></div><div id="toast"></div>
+<script>
+/* ====== 1) الصقي هنا بيانات مشروعك من Supabase (Settings > API) ====== */
+const SUPABASE_URL='https://kfcmhfifdqtniqxuxcyw.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmY21oZmlmZHF0bmlxeHV4Y3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzQ5MTUsImV4cCI6MjExMjMxMDkxNX0.t_-WEF3prqnePmRklOiiuVVd45pB7r0GZLlWCci1dOg';
+/* ================================================================ */
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ST={new:['جديد','pending'],assigned:['تم الإسناد','progress'],in_progress:['جاري التنفيذ','progress'],paused:['متوقف','postponed'],done:['منتهي','done'],closed:['مغلق','done']};
+const ROLE={admin:'مشرف',contractor:'مقاول',viewer:'مشاهد'};
+const ENT={
+ specialties:{t:'التخصصات',f:[['name','الاسم','text']]},
+ contractors:{t:'المقاولين',f:[['name','الاسم','text'],['phone','الموبايل','tel'],['specialty_id','التخصص','sp']]},
+ workers:{t:'العمال',f:[['name','الاسم','text'],['phone','الموبايل','tel'],['contractor_id','المقاول','ct'],['specialty_id','التخصص','sp']]}
+};
+let S={u:null,p:null,tab:'dash',d:{orders:[],contractors:[],workers:[],specialties:[]},f:{st:'',q:''},err:''};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const role=()=>S.p?.role,isA=()=>role()==='admin',isC=()=>role()==='contractor';
+const nm=(k,id)=>S.d[k].find(x=>x.id===id)?.name||'—';
+const canW=k=>isA()||(isC()&&k==='workers');
+const fd=x=>x?new Date(x).toLocaleDateString('ar-EG'):'—';
+const clean=v=>{for(const k in v)if(v[k]==='')v[k]=null;return v};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)};
+const wa=(p,t)=>{p=String(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);return `https://wa.me/${p}?text=${encodeURIComponent(t)}`};
+const badge=s=>{const [l,c]=ST[s]||[s,'pending'];return `<span class="badge ${c}"><span class="dot"></span>${l}</span>`};
+const opts=(k,sel,all)=>(all?`<option value="">${all}</option>`:'<option value="">—</option>')+S.d[k].map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+
+async function load(){
+ const T=['orders','contractors','workers','specialties'];
+ const r=await Promise.all(T.map(t=>sb.from(t).select('*').order(t==='orders'?'created_at':'name',{ascending:t!=='orders'})));
+ r.forEach((x,i)=>{S.d[T[i]]=x.data||[];if(x.error)toast('خطأ في التحميل: '+x.error.message)});
+}
+async function init(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){S.u=null;return render()}
+ S.u=session.user;
+ const {data:p}=await sb.from('profiles').select('*').eq('id',S.u.id).maybeSingle();
+ if(!p){S.err='الحساب غير مفعّل، كلّمي المشرف';await sb.auth.signOut();S.u=null;return render()}
+ S.p=p;await load();render();
+}
+
+/* ---------- الصفحات ---------- */
+function loginView(){return `<div class="login"><div class="card vf"><span class="bk bk-tl"></span><span class="bk bk-bl"></span>
+<h1 style="margin:0 0 4px;font-size:20px">نظام طلبات الإصلاح</h1><div style="color:var(--dim);font-size:13px;margin-bottom:18px">سجّلي دخول للمتابعة</div>
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+<form data-f="login"><div class="fr"><label>اسم المستخدم</label><input name="username" autocomplete="username" autocapitalize="none" required></div>
+<div class="fr"><label>الباسورد</label><input name="password" type="password" required></div>
+<button class="primary-btn" style="width:100%;justify-content:center">دخول</button></form></div></div>`}
+
+function tabs(){
+ const t=[['dash','📊','لوحة التحكم'],['orders','🛠️','الطلبات'],['workers','👷','العمال']];
+ if(!isC())t.push(['contractors','🏢','المقاولين'],['specialties','🏷️','التخصصات']);
+ return t;
+}
+function dash(){
+ const o=S.d.orders,c=s=>o.filter(x=>s.includes(x.status)).length;
+ return `<div class="stat-row">
+ <div class="stat ink"><div class="num">${o.length}</div><div class="lbl">كل الطلبات</div></div>
+ <div class="stat amber"><div class="num">${c(['new'])}</div><div class="lbl">جديدة</div></div>
+ <div class="stat blue"><div class="num">${c(['assigned','in_progress'])}</div><div class="lbl">قيد التنفيذ</div></div>
+ <div class="stat coral"><div class="num">${c(['paused'])}</div><div class="lbl">متوقفة</div></div>
+ <div class="stat mint"><div class="num">${c(['done','closed'])}</div><div class="lbl">منتهية / مغلقة</div></div></div>
+ <div class="section-title"><h2>آخر الطلبات</h2></div>${otable(o.slice(0,8))}`;
+}
+function otable(list){
+ return `<div class="tbl-wrap" id="tbl"><table><thead><tr><th>#</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>
+ ${list.map(r=>`<tr class="row" data-a="open" data-id="${r.id}"><td>${r.num}</td><td>${esc(r.unit)}</td><td>${esc(r.customer_name)||'—'}</td><td>${nm('specialties',r.specialty_id)}</td><td>${nm('contractors',r.contractor_id)}</td><td>${badge(r.status)}</td><td>${fd(r.created_at)}</td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">لا توجد طلبات</div></td></tr>'}
+ </tbody></table></div>`;
+}
+function flt(){const q=S.f.q.trim();return S.d.orders.filter(r=>(!S.f.st||r.status===S.f.st)&&(!q||[r.unit,r.customer_name,r.customer_phone,r.num].join(' ').includes(q)))}
+function orders(){
+ return `<div class="section-title"><h2>الطلبات</h2>${isA()?'<button class="primary-btn" data-a="newo">+ طلب جديد</button>':''}</div>
+ <div class="toolbar"><div class="fg"><label>الحالة</label><select id="fst"><option value="">الكل</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${S.f.st===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+ <div class="fg"><label>بحث</label><input id="fq" placeholder="وحدة / عميل / رقم" value="${esc(S.f.q)}"></div></div>${otable(flt())}`;
+}
+function crud(k){
+ const E=ENT[k],w=canW(k);
+ const sh=(v,t)=>t==='sp'?nm('specialties',v):t==='ct'?nm('contractors',v):esc(v)||'—';
+ return `<div class="section-title"><h2>${E.t}</h2>${w?`<button class="primary-btn" data-a="add" data-id="${k}">+ إضافة</button>`:''}</div>
+ <div class="tbl-wrap"><table><thead><tr>${E.f.map(f=>`<th>${f[1]}</th>`).join('')}${w?'<th></th>':''}</tr></thead><tbody>
+ ${S.d[k].map(r=>`<tr>${E.f.map(f=>`<td>${sh(r[f[0]],f[2])}</td>`).join('')}${w?`<td><button class="ghost-btn danger" data-a="del" data-id="${k}:${r.id}">حذف</button></td>`:''}</tr>`).join('')||'<tr><td colspan="9"><div class="empty">لا توجد بيانات</div></td></tr>'}
+ </tbody></table></div>`;
+}
+function render(){
+ if(!S.u){$('#app').innerHTML=loginView();return}
+ const T=tabs(),pg=S.tab==='dash'?dash():S.tab==='orders'?orders():crud(S.tab);
+ $('#app').innerHTML=`<div class="topbar"><div class="brand"><div class="brand-mark vf"><span class="bk bk-tl"></span><span class="bk bk-bl"></span>ص</div><div><div class="t1">طلبات الإصلاح</div><div class="t2">Repair Requests</div></div></div>
+ <div style="display:flex;align-items:center;gap:10px"><span class="role-badge">${ROLE[role()]}</span><span style="font-size:12px;color:#BCD6F4">${esc(S.p.full_name)}</span><button class="ghost-btn" data-a="out" style="background:rgba(255,255,255,.08);color:#fff;border:none">خروج</button></div></div>
+ <div class="shell"><div class="sidebar">${T.map(t=>`<button class="${S.tab===t[0]?'active':''}" data-a="tab" data-id="${t[0]}">${t[1]} ${t[2]}</button>`).join('')}</div>
+ <div class="content"><select class="mtab" id="mtab">${T.map(t=>`<option value="${t[0]}" ${S.tab===t[0]?'selected':''}>${t[2]}</option>`).join('')}</select><div style="height:12px"></div>${pg}</div></div>`;
+}
+
+/* ---------- النوافذ ---------- */
+function modal(t,h){$('#m').innerHTML=`<div class="modal-bg" data-a="mbg"><div class="modal"><div class="modal-head"><h3>${t}</h3><button class="close" data-a="mx">✕</button></div><div class="modal-body">${h}</div></div></div>`}
+const mx=()=>$('#m').innerHTML='';
+function field(f){
+ const [n,l,t]=f;
+ if(t==='ct'&&isC())return '';
+ const i=t==='sp'?`<select name="${n}">${opts('specialties')}</select>`:t==='ct'?`<select name="${n}">${opts('contractors')}</select>`:`<input name="${n}" type="${t}" ${n==='name'?'required':''}>`;
+ return `<div class="fr"><label>${l}</label>${i}</div>`;
+}
+function openOrder(id){
+ const r=S.d.orders.find(x=>x.id===id);if(!r)return;
+ const ro=!(isA()||isC()),ws=S.d.workers.filter(w=>!r.contractor_id||w.contractor_id===r.contractor_id);
+ const sts=Object.entries(ST).filter(([k])=>isA()||k!=='closed').map(([k,v])=>`<option value="${k}" ${r.status===k?'selected':''}>${v[0]}</option>`).join('');
+ const msg=`أهلاً ${r.customer_name||''}، حالة طلب الصيانة رقم ${r.num} للوحدة ${r.unit}: ${ST[r.status][0]}`;
+ modal('طلب رقم '+r.num,`<div class="kv"><span>الوحدة</span><b>${esc(r.unit)}</b></div>
+ <div class="kv"><span>العميل</span><b>${esc(r.customer_name)||'—'} ${r.customer_phone?`· ${esc(r.customer_phone)}`:''}</b></div>
+ <div class="kv"><span>التخصص</span><b>${nm('specialties',r.specialty_id)}</b></div>
+ <div class="kv"><span>المشكلة</span><b style="white-space:normal;text-align:left">${esc(r.description)||'—'}</b></div>
+ <div class="kv"><span>تاريخ الإنشاء</span><b>${fd(r.created_at)}</b></div><div style="height:12px"></div>
+ <form data-f="osave" data-id="${r.id}">
+ ${isA()?`<div class="fr"><label>المقاول</label><select name="contractor_id" id="ctsel">${opts('contractors',r.contractor_id)}</select></div>`:''}
+ <div class="fr"><label>العامل</label><select name="worker_id" id="wsel" ${ro?'disabled':''}>${opts('workers',r.worker_id).replace(/<option value="">—<\/option>/,'<option value="">—</option>')}</select></div>
+ <div class="fr"><label>الحالة</label><select name="status" ${ro?'disabled':''}>${sts}</select></div>
+ <div class="fr"><label>ملاحظات</label><textarea name="notes" ${ro?'disabled':''}>${esc(r.notes)}</textarea></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${ro?'':'<button class="primary-btn">حفظ</button>'}
+ ${r.customer_phone?`<a class="ghost-btn" target="_blank" href="${wa(r.customer_phone,msg)}">إبلاغ العميل واتساب</a>`:''}
+ ${isA()?`<button type="button" class="ghost-btn danger" data-a="odel" data-id="${r.id}">حذف الطلب</button>`:''}</div></form>`);
+}
+
+/* ---------- الأحداث ---------- */
+const A={
+ tab:id=>{S.tab=id;render()},
+ out:async()=>{await sb.auth.signOut();S={...S,u:null,p:null,err:''};render()},
+ mx,
+ open:openOrder,
+ newo:()=>modal('طلب جديد',`<form data-f="onew"><div class="fr"><label>الوحدة</label><input name="unit" required></div>
+ <div class="fr"><label>اسم العميل</label><input name="customer_name"></div><div class="fr"><label>موبايل العميل</label><input name="customer_phone" type="tel"></div>
+ <div class="fr"><label>التخصص</label><select name="specialty_id">${opts('specialties')}</select></div>
+ <div class="fr"><label>المقاول (اختياري)</label><select name="contractor_id">${opts('contractors')}</select></div>
+ <div class="fr"><label>وصف المشكلة</label><textarea name="description"></textarea></div><button class="primary-btn">إنشاء</button></form>`),
+ add:k=>modal('إضافة — '+ENT[k].t,`<form data-f="eadd" data-id="${k}">${ENT[k].f.map(field).join('')}<button class="primary-btn">حفظ</button></form>`),
+ del:async id=>{const [k,i]=id.split(':');if(!confirm('متأكدة من الحذف؟'))return;const {error}=await sb.from(k).delete().eq('id',i);error?toast(error.message):(await load(),render())},
+ odel:async id=>{if(!confirm('حذف الطلب نهائياً؟'))return;const {error}=await sb.from('orders').delete().eq('id',id);error?toast(error.message):(mx(),await load(),render())}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='mbg'){if(e.target===b)mx();return}A[b.dataset.a]?.(b.dataset.id)});
+document.addEventListener('change',e=>{
+ if(e.target.id==='mtab'){S.tab=e.target.value;render()}
+ if(e.target.id==='fst'){S.f.st=e.target.value;render()}
+ if(e.target.id==='ctsel'){const c=e.target.value;$('#wsel').innerHTML='<option value="">—</option>'+S.d.workers.filter(w=>!c||w.contractor_id===c).map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){S.f.q=e.target.value;$('#tbl').outerHTML=otable(flt())}});
+const F={
+ login:async(v)=>{const {error}=await sb.auth.signInWithPassword({email:v.username.trim().toLowerCase().replace(/\s+/g,'')+'@app.local',password:v.password});if(error){S.err='اسم المستخدم أو الباسورد غلط';return render()}S.err='';init()},
+ onew:async v=>{clean(v);v.created_by=S.u.id;if(v.contractor_id)v.status='assigned';const {error}=await sb.from('orders').insert(v);error?toast(error.message):(mx(),await load(),render(),toast('تم إنشاء الطلب'))},
+ osave:async(v,f)=>{clean(v);if(isA()&&v.contractor_id&&v.status==='new')v.status='assigned';if(v.status==='closed')v.closed_at=new Date().toISOString();if(isC())delete v.contractor_id;
+  const {error}=await sb.from('orders').update(v).eq('id',f.dataset.id);error?toast(error.message):(mx(),await load(),render(),toast('تم الحفظ'))},
+ eadd:async(v,f)=>{clean(v);const k=f.dataset.id;if(isC()&&k==='workers')v.contractor_id=S.p.contractor_id;const {error}=await sb.from(k).insert(v);error?toast(error.message):(mx(),await load(),render())}
+};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;F[f.dataset.f]?.(Object.fromEntries(new FormData(f)),f)});
+init();
+</script>
+</body>
+</html>
