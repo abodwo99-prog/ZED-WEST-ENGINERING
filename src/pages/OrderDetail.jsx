@@ -6,7 +6,8 @@ import { StatusBadge, PriorityBadge } from '../components/Badges'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { WHATSAPP_TEMPLATES } from '../lib/whatsapp'
 
-const RATING_BASE_URL = window.location.origin
+// على GitHub Pages الروابط بتمشي بـ # (HashRouter)
+const RATING_BASE_URL = window.location.origin + window.location.pathname.replace(/\/$/, '') + '/#'
 
 const STOP_REASONS = ['انتظار قطعة غيار', 'انتظار خامة', 'عدم توفر العمال', 'عدم توفر العميل', 'انتظار موافقة', 'مشكلة فنية', 'الحاجة إلى تخصص آخر', 'سبب آخر']
 
@@ -278,7 +279,7 @@ export default function OrderDetail() {
   async function deleteOrder() {
     await supabase.from('orders').delete().eq('id', id)
     logAction(profile.id, 'order_deleted', { order_number: order.order_number })
-    window.location.href = '/orders'
+    window.location.hash = '#/orders'
   }
 
   // تعديل عدد العمال المطلوب — للمقاول
