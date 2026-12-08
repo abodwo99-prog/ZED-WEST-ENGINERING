@@ -208,7 +208,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='fq'){S.f.q=e.target.value;$('#tbl').outerHTML=otable(flt())}});
 const F={
- login:async(v)=>{const {error}=await sb.auth.signInWithPassword({email:v.username.trim().toLowerCase().replace(/\s+/g,'')+'@app.local',password:v.password});if(error){S.err='اسم المستخدم أو الباسورد غلط';return render()}S.err='';init()},
+ login:async(v)=>{const {error}=await sb.auth.signInWithPassword({email:v.username.trim().toLowerCase().replace(/\s+/g,'')+'@orasys.com',password:v.password});if(error){S.err='اسم المستخدم أو الباسورد غلط';return render()}S.err='';init()},
  onew:async v=>{clean(v);v.created_by=S.u.id;if(v.contractor_id)v.status='assigned';const {error}=await sb.from('orders').insert(v);error?toast(error.message):(mx(),await load(),render(),toast('تم إنشاء الطلب'))},
  osave:async(v,f)=>{clean(v);if(isA()&&v.contractor_id&&v.status==='new')v.status='assigned';if(v.status==='closed')v.closed_at=new Date().toISOString();if(isC())delete v.contractor_id;
   const {error}=await sb.from('orders').update(v).eq('id',f.dataset.id);error?toast(error.message):(mx(),await load(),render(),toast('تم الحفظ'))},
