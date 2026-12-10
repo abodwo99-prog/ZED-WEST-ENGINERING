@@ -36,6 +36,7 @@ export default function OrderDetail() {
   const [order, setOrder] = useState(null)
   const [contractors, setContractors] = useState([])
   const [availableWorkers, setAvailableWorkers] = useState([])
+  const [notPresentWorkers, setNotPresentWorkers] = useState([])
   const [assignedWorkers, setAssignedWorkers] = useState([])
   const [images, setImages] = useState([])
   const [parts, setParts] = useState([])
@@ -52,7 +53,7 @@ export default function OrderDetail() {
     setLoading(true)
     const [{ data: o }, { data: sp }] = await Promise.all([
       supabase.from('orders').select('*, specialties(name, low_capacity_threshold), contractors(name)').eq('id', id).single(),
-      supabase.from('specialties').select('id, name').eq('active', true).order('name'),
+      supabase.from('specialties').select('id, name, default_duration_normal_minutes, default_duration_urgent_minutes').eq('active', true).order('name'),
     ])
     setOrder(o)
     setSpecialties(sp || [])
@@ -75,10 +76,24 @@ export default function OrderDetail() {
         setCreatorLabel(cl || '')
       }
 
-      if (o.contractor_id) {
+      // العمال المتاحين = عمال المقاول في تخصص الطلب، حاضرين النهارده ومش مشغولين في طلب تاني
+      if (o.contractor_id && o.specialty_id) {
         const { data: w } = await supabase.from('workers').select('id, name, work_status')
-          .eq('contractor_id', o.contractor_id).eq('specialty_id', o.specialty_id).eq('active', true).eq('work_status', 'available')
-        setAvailableWorkers(w || [])
+          .eq('contractor_id', o.contractor_id).eq('specialty_id', o.specialty_id).eq('active', true).neq('work_status', 'busy')
+        const assignedIds = new Set((aw || []).map(x => x.worker_id))
+        const candidates = (w || []).filter(x => !assignedIds.has(x.id))
+        let presentIds = new Set()
+        if (candidates.length) {
+          const { data: att } = await supabase.from('attendance').select('worker_id')
+            .eq('attendance_date', new Date().toISOString().slice(0, 10)).eq('status', 'present')
+            .in('worker_id', candidates.map(x => x.id))
+          presentIds = new Set((att || []).map(a => a.worker_id))
+        }
+        setAvailableWorkers(candidates.filter(x => presentIds.has(x.id)))
+        setNotPresentWorkers(candidates.filter(x => !presentIds.has(x.id)))
+      } else {
+        setAvailableWorkers([])
+        setNotPresentWorkers([])
       }
     }
     if (isAdmin) {
@@ -359,7 +374,7 @@ export default function OrderDetail() {
           )}
           {/* فورم المعاينة الميدانية — للمقاول */}
           {isContractor && order.contractor_id === profile.contractor_id && !order.specialty_id && order.status === 'assigned' && (
-            <InspectionForm orderId={id} specialties={specialties} onDone={load} />
+            <InspectionForm order={order} specialties={specialties} onDone={load} />
           )}
 
           {canManage && order.contractor_id && ['assigned', 'scheduled', 'awaiting_workers', 'in_progress'].includes(order.status) && (
@@ -375,8 +390,15 @@ export default function OrderDetail() {
                   ))}
                 </div>
               )}
-              {availableWorkers.length === 0 ? (
-                <div className="alert alert-bad" style={{ marginBottom: 0 }}>لا يوجد عمال متاحون حالياً بهذا التخصص لدى هذا المقاول.</div>
+              {!order.specialty_id ? (
+                <div className="alert alert-amber" style={{ marginBottom: 0 }}>
+                  {isAdmin ? 'حدد تخصص الطلب أولاً (من زر ✏️ تعديل) علشان يظهر عمال المقاول.' : 'حدد التخصص في المعاينة الميدانية أولاً علشان يظهر العمال.'}
+                </div>
+              ) : availableWorkers.length === 0 ? (
+                <div className="alert alert-bad" style={{ marginBottom: 0 }}>
+                  لا يوجد عمال حاضرين ومتاحين النهارده في تخصص {order.specialties?.name} لدى هذا المقاول.
+                  {notPresentWorkers.length > 0 && <> يوجد {notPresentWorkers.length} عامل لم يُسجل حضورهم اليوم ({notPresentWorkers.map(w => w.name).join('، ')}) — سجّل حضورهم من صفحة <Link to="/attendance">الحضور</Link>.</>}
+                </div>
               ) : (
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {availableWorkers.map(w => (
@@ -760,7 +782,8 @@ function ImagesPanel({ orderId, images, onChange, actorId }) {
   )
 }
 
-function InspectionForm({ orderId, specialties, onDone }) {
+function InspectionForm({ order, specialties, onDone }) {
+  const orderId = order.id
   const { profile } = useAuth()
   const [specialtyId, setSpecialtyId] = useState('')
   const [workersRequired, setWorkersRequired] = useState(1)
@@ -789,18 +812,24 @@ function InspectionForm({ orderId, specialties, onDone }) {
     if (!specialtyId) return alert('يجب اختيار التخصص الأساسي')
     setSaving(true)
     const specialty = specialties.find(s => s.id === specialtyId)
-    const durationMinutes = specialty?.default_duration_normal_minutes || 480
+    const durationMinutes = (order.priority === 'urgent'
+      ? specialty?.default_duration_urgent_minutes
+      : specialty?.default_duration_normal_minutes) || 480
     const startTime = new Date()
     const deadline = new Date(startTime.getTime() + durationMinutes * 60000)
 
-    await supabase.from('orders').update({
+    const update = {
       specialty_id: specialtyId,
       workers_required: workersRequired,
       status: 'awaiting_workers',
-      start_time: startTime.toISOString(),
-      deadline_time: deadline.toISOString(),
-      planned_duration_minutes: durationMinutes,
-    }).eq('id', orderId)
+    }
+    // لو المشرف محدد موعد نهائي من الأول، منغيرهوش
+    if (!order.deadline_time) {
+      update.start_time = startTime.toISOString()
+      update.deadline_time = deadline.toISOString()
+      update.planned_duration_minutes = durationMinutes
+    }
+    await supabase.from('orders').update(update).eq('id', orderId)
 
     logAction(profile.id, 'inspection_completed', {
       specialty_id: specialtyId,
@@ -832,7 +861,7 @@ function InspectionForm({ orderId, specialties, onDone }) {
           <label>التخصص الأساسي</label>
           <select value={specialtyId} onChange={e => setSpecialtyId(e.target.value)} required>
             <option value="">اختر التخصص...</option>
-            {mySpecialties.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {(mySpecialties.length ? mySpecialties : specialties).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </div>
         <div className="field">
@@ -945,6 +974,13 @@ function ContractorPrices({ orderId, order, onChange }) {
   )
 }
 
+// تحويل التاريخ لقيمة datetime-local بالتوقيت المحلي
+function toLocalInput(iso) {
+  const d = new Date(iso)
+  const pad = n => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 function EditOrderForm({ order, specialties, onSave, onCancel }) {
   const [form, setForm] = useState({
     unit_number: order.unit_number || '',
@@ -954,7 +990,8 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
     priority: order.priority || 'normal',
     status: order.status || 'new',
     workers_required: order.workers_required || 1,
-    deadline_time: order.deadline_time ? new Date(order.deadline_time).toISOString().slice(0, 16) : '',
+    specialty_id: order.specialty_id || '',
+    deadline_time: order.deadline_time ? toLocalInput(order.deadline_time) : '',
   })
   const [saving, setSaving] = useState(false)
 
@@ -979,6 +1016,7 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
       priority: form.priority,
       status: form.status,
       workers_required: form.workers_required,
+      specialty_id: form.specialty_id || null,
     }
     if (form.deadline_time) update.deadline_time = new Date(form.deadline_time).toISOString()
     await onSave(update)
@@ -1010,6 +1048,12 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
         <div className="field"><label>عدد العمال المطلوب</label>
           <input type="number" min={1} max={20} value={form.workers_required} onChange={e => setForm({...form, workers_required: +e.target.value})} />
         </div>
+      </div>
+      <div className="field"><label>التخصص</label>
+        <select value={form.specialty_id} onChange={e => setForm({...form, specialty_id: e.target.value})}>
+          <option value="">— لم يُحدد (يحدده المقاول في المعاينة)</option>
+          {specialties.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
       </div>
       <div className="field"><label>الموعد النهائي</label>
         <input type="datetime-local" value={form.deadline_time} onChange={e => setForm({...form, deadline_time: e.target.value})} />
