@@ -665,3 +665,17 @@ body.glass.on-login .login-card .form-row input{background:rgba(255,255,255,.7);
 
 /* حركة دخول الصفحة: ما تمسكش transform بعد ما تخلص (عشان النوافذ المنبثقة تغطي الشاشة كلها) */
 #tab-body.tab-enter{animation-fill-mode:backwards;}
+
+/* ===== خلفية Zed West (صورة المشروع) — واضحة في الدخول ومبلورة جوه السيستم ===== */
+body::before{
+  background:#0E3A6E url('./assets/zw-bg.jpg') center/cover no-repeat !important;
+  opacity:1 !important;
+}
+/* شاشة الدخول: الصورة واضحة مع ظل خفيف تحت بس عشان الكارت يبان */
+body.on-login::before{filter:blur(3px) !important;transform:scale(1.03) !important;}
+body.on-login::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,30,62,.10) 0%,rgba(8,30,62,.18) 55%,rgba(8,30,62,.45) 100%) !important;}
+/* جوه السيستم: نفس الصورة مبلورة + طبقة فاتحة عشان القراءة */
+body:not(.on-login)::before{filter:blur(32px) saturate(1.1) !important;transform:scale(1.2) !important;}
+body:not(.on-login)::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(232,240,252,.45),rgba(238,244,254,.55) 45%,rgba(240,246,255,.65) 100%) !important;}
