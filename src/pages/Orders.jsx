@@ -169,8 +169,8 @@ function NewOrderModal({ onClose, onCreated }) {
     setPasteText('')
   }
 
-  // التخصصات المتاحة: لو المقاول مختار ن filtre ب専门اته، لو لأ نورّي كل التخصصات
-  const availableSpecialties = form.contractor_id
+  // التخصصات المتاحة: لو المقاول مختار نعرض تخصصاته، ولو ملوش تخصصات مسجلة نعرض الكل
+  const availableSpecialties = form.contractor_id && contractorSpecialties.length > 0
     ? specialties.filter(s => contractorSpecialties.some(cs => cs.id === s.id))
     : specialties
 
@@ -184,7 +184,7 @@ function NewOrderModal({ onClose, onCreated }) {
     if (form.deadline_time) {
       deadline = new Date(form.deadline_time).toISOString()
       durationMinutes = Math.round((new Date(form.deadline_time) - new Date()) / 60000)
-    } else {
+    } else if (form.specialty_id) {
       const specialty = specialties.find(s => s.id === form.specialty_id)
       durationMinutes = form.priority === 'urgent' ? specialty?.default_duration_urgent_minutes : specialty?.default_duration_normal_minutes
       const startTime = new Date()
@@ -203,7 +203,7 @@ function NewOrderModal({ onClose, onCreated }) {
       contractor_id: form.contractor_id || null,
       status: form.contractor_id ? 'assigned' : 'new',
       planned_duration_minutes: durationMinutes,
-      start_time: new Date().toISOString(),
+      start_time: deadline ? new Date().toISOString() : null,
       deadline_time: deadline || null,
       created_by: profile.id,
     }
@@ -266,7 +266,7 @@ function NewOrderModal({ onClose, onCreated }) {
             <div className="form-grid">
               <div className="field">
                 <label>المقاول</label>
-                <select value={form.contractor_id} onChange={e => setForm({ ...form, contractor_id: e.target.value })}>
+                <select value={form.contractor_id} onChange={e => setForm({ ...form, contractor_id: e.target.value, specialty_id: '' })}>
                   <option value="">بدون مقاول (يُسند لاحقاً)</option>
                   {allContractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -280,7 +280,25 @@ function NewOrderModal({ onClose, onCreated }) {
               </div>
             </div>
 
-            <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ التخصص وعدد العمال هيتم تحديدها من المقاول أثناء المعاينة الميدانية.</div>
+            {/* التخصص + عدد العمال (اختياري) */}
+            <div className="form-grid">
+              <div className="field">
+                <label>التخصص (اختياري)</label>
+                <select value={form.specialty_id} onChange={e => setForm({ ...form, specialty_id: e.target.value })}>
+                  <option value="">يحدده المقاول في المعاينة</option>
+                  {availableSpecialties.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </div>
+              {form.specialty_id && (
+                <div className="field">
+                  <label>عدد العمال المطلوب</label>
+                  <input type="number" min={1} max={20} value={form.workers_required} onChange={e => setForm({ ...form, workers_required: Math.max(1, +e.target.value || 1) })} />
+                </div>
+              )}
+            </div>
+            {!form.specialty_id && (
+              <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ لو سبت التخصص فاضي، المقاول هيحدده هو وعدد العمال أثناء المعاينة الميدانية.</div>
+            )}
 
             {/* الموعد النهائي - الأدمن بس يقدر يحدده */}
             {isAdmin && (
