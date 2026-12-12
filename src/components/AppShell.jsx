@@ -5,7 +5,8 @@ import { useTheme, ROLE_LABEL } from '../lib/theme'
 import Sidebar, { NavItem, linksForRole } from './Sidebar'
 import NotificationBell from './NotificationBell'
 import Icon from './icons'
-import zedLogo from '../assets/zed-west-ivory.png'
+import ZedWestLogo from './ZedWestLogo'
+import { useLang } from '../lib/i18n'
 import oraLogo from '../assets/ora-ivory.png'
 
 function todayLabel() {
@@ -42,6 +43,10 @@ export default function AppShell({ children }) {
   const { profile, signOut } = useAuth()
   const [theme, toggleTheme] = useTheme()
   const isLight = theme === 'light'
+  const [lang, toggleLang] = useLang()
+  const isEn = lang === 'en'
+  // تغيير اللغة: نعيد رسم الصفحة عشان التواريخ والأرقام تتظبط
+  function switchLang() { toggleLang(); setRefreshKey(k => k + 1) }
   const [drawer, setDrawer] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const location = useLocation()
@@ -75,12 +80,13 @@ export default function AppShell({ children }) {
           <div className="brand-logos">
             <img className="ora" src={oraLogo} alt="ORA" />
             <span className="sep" />
-            <img className="zed" src={zedLogo} alt="ZED West" />
+            <ZedWestLogo className="zed" />
           </div>
           <div className="brand-text"><div className="t1">Ora Engineering Department</div><div className="t2">Zed West</div></div>
         </div>
         <div className="tb-date" style={{ fontSize: 12 }}><Icon name="clock" size={13} /> {todayLabel()}</div>
         <div className="tb-right" style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative' }}>
+          <button id="lang-btn" className="tb-btn lang-btn" title={isEn ? 'العربية' : 'English (UK)'} aria-label="تغيير اللغة" onClick={switchLang} data-no-i18n>{isEn ? 'ع' : 'EN'}</button>
           <button id="theme-btn" className="tb-btn" title={isLight ? 'الوضع الداكن' : 'الوضع الفاتح'} aria-label="تبديل الثيم" onClick={toggleTheme}><Icon name={isLight ? 'moon' : 'sun'} size={15} /></button>
           <button id="refresh-btn" className="tb-btn" title="تحديث البيانات" onClick={() => setRefreshKey(k => k + 1)}><Icon name="refresh" size={15} /></button>
           <NotificationBell />
@@ -125,6 +131,9 @@ export default function AppShell({ children }) {
         <div className="drawer-foot">
           <button className="ghost-btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={toggleTheme}>
             <Icon name={isLight ? 'moon' : 'sun'} size={15} /> {isLight ? 'الوضع الداكن' : 'الوضع الفاتح'}
+          </button>
+          <button className="ghost-btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={switchLang} data-no-i18n>
+            🌐 {isEn ? 'العربية' : 'English (UK)'}
           </button>
           <button className="ghost-btn danger" style={{ width: '100%', justifyContent: 'center' }} onClick={signOut}>تسجيل الخروج</button>
         </div>

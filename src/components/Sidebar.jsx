@@ -22,11 +22,12 @@ export function linksForRole(role) {
 const cls = ({ isActive }) => (isActive ? 'active' : '')
 
 export function NavItem({ link, size = 16, short = false, onClick, i = 0 }) {
-  const label = short && link.label.length > 11 ? link.label.slice(0, 10) + '…' : link.label
+  // الاختصار بقى بالـ CSS (عشان الترجمة تشتغل على الاسم الكامل)
+  const label = link.label
   return (
     <NavLink to={link.to} end={link.to === '/'} className={cls} onClick={onClick} style={{ '--i': Math.min(i, 16) }}>
       <Icon name={link.icon} size={size} />
-      <span>{label}</span>
+      <span className={short ? 'nav-short' : undefined}>{label}</span>
     </NavLink>
   )
 }
