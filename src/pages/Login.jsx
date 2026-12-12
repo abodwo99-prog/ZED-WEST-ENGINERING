@@ -5,8 +5,8 @@ import { toLoginEmail } from '../lib/username'
 import { useLoginScreen } from '../lib/theme'
 import { parseQrToken, loginWithQrToken, decodeQrFromFile, takePendingQr } from '../lib/qrLogin'
 import QrScanner from '../components/QrScanner'
-import zedLogo from '../assets/zed-west.png'
-import oraLogo from '../assets/ora.png'
+import zedLogo from '../assets/zed-west-ivory.png'
+import oraLogo from '../assets/ora-ivory.png'
 
 function translateAuthError(msg = '') {
   if (/invalid login credentials/i.test(msg)) return 'اسم المستخدم أو الباسورد غلط'
@@ -73,17 +73,17 @@ export default function Login() {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={handleSubmit}>
-        <div style={{ textAlign: 'center', marginBottom: 20 }}>
+        <div className="login-head">
           <div className="login-logos">
-            <img src={zedLogo} alt="ZED West" />
-            <span className="login-sep" />
             <img className="ora" src={oraLogo} alt="ORA" />
+            <span className="login-sep" />
+            <img className="zed" src={zedLogo} alt="ZED West" />
           </div>
-          <div style={{ fontFamily: 'Cairo', fontWeight: 900, fontSize: 16, color: 'var(--ink)', marginTop: 14 }}>ORA SOFT SERVICES</div>
-          <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>Operations</div>
+          <div className="login-title">Ora Engineering Department</div>
+          <div className="login-sub">Zed West</div>
           <span className="opm-chip">OPM — Ora Property Management</span>
         </div>
-        <h3 style={{ textAlign: 'center', margin: '0 0 16px', fontSize: 16 }}>تسجيل الدخول</h3>
+        <h3 className="login-h">تسجيل الدخول</h3>
         <div className="form-row">
           <label>اسم المستخدم</label>
           <input id="auth-email" type="text" dir="ltr" autoComplete="username" autoCapitalize="none" value={username} onChange={e => setUsername(e.target.value)} autoFocus />
@@ -93,7 +93,7 @@ export default function Login() {
           <input id="auth-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
         </div>
         {info && <div className="auth-info">{info}</div>}
-        {error && <div style={{ background: 'var(--coral-light)', color: 'var(--coral)', padding: '9px 12px', borderRadius: 9, fontSize: 12.5, marginBottom: 10 }}>{error}</div>}
+        {error && <div className="login-error">{error}</div>}
         <button className="primary-btn" style={{ width: '100%', justifyContent: 'center' }} disabled={busy}>
           {busy ? '...' : 'دخول'}
         </button>
@@ -117,7 +117,7 @@ export default function Login() {
             )}
           </>
         )}
-        <div style={{ textAlign: 'center', marginTop: 14, fontSize: 12, color: 'var(--text-dim)' }}>
+        <div className="login-note">
           الحسابات بتتعمل من الإدارة بس — لو معاكش حساب كلّم مدير النظام.
         </div>
       </form>

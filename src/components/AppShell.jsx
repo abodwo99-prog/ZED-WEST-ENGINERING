@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { useGlass, ROLE_LABEL } from '../lib/theme'
+import { useTheme, ROLE_LABEL } from '../lib/theme'
 import Sidebar, { NavItem, linksForRole } from './Sidebar'
 import NotificationBell from './NotificationBell'
 import Icon from './icons'
-import zedLogo from '../assets/zed-west.png'
+import zedLogo from '../assets/zed-west-ivory.png'
+import oraLogo from '../assets/ora-ivory.png'
 
 function todayLabel() {
   return new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -26,9 +27,9 @@ function enhanceTables(root) {
   })
 }
 
-// دخول تدريجي للعناصر في المظهر الزجاجي
-function glassIntro(root, glass) {
-  if (!glass || !root) return
+// دخول تدريجي للعناصر
+function introMotion(root) {
+  if (!root) return
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   root.querySelectorAll('.page-header, .stat-card, .card').forEach((el, i) => {
     if (i > 40) return
@@ -39,7 +40,8 @@ function glassIntro(root, glass) {
 
 export default function AppShell({ children }) {
   const { profile, signOut } = useAuth()
-  const [glass, toggleGlass] = useGlass()
+  const [theme, toggleTheme] = useTheme()
+  const isLight = theme === 'light'
   const [drawer, setDrawer] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const location = useLocation()
@@ -54,7 +56,7 @@ export default function AppShell({ children }) {
   const hr = new Date().getHours()
 
   useEffect(() => { setDrawer(false) }, [location.pathname])
-  useEffect(() => { glassIntro(bodyRef.current, glass) }, [location.pathname, refreshKey])
+  useEffect(() => { introMotion(bodyRef.current) }, [location.pathname, refreshKey])
 
   useEffect(() => {
     const el = shellRef.current
@@ -70,16 +72,20 @@ export default function AppShell({ children }) {
       <div className="topbar">
         <button className="tb-menu" title="القائمة" onClick={() => setDrawer(true)}><Icon name="menu" size={20} stroke={2.2} /></button>
         <div className="brand">
-          <img src={zedLogo} alt="ZED West" />
-          <div className="brand-text"><div className="t1">ORA SOFT SERVICES</div><div className="t2">Operations</div></div>
+          <div className="brand-logos">
+            <img className="ora" src={oraLogo} alt="ORA" />
+            <span className="sep" />
+            <img className="zed" src={zedLogo} alt="ZED West" />
+          </div>
+          <div className="brand-text"><div className="t1">Ora Engineering Department</div><div className="t2">Zed West</div></div>
         </div>
-        <div className="tb-date" style={{ fontSize: 12, color: '#BCD6F4' }}><Icon name="clock" size={13} /> {todayLabel()}</div>
+        <div className="tb-date" style={{ fontSize: 12 }}><Icon name="clock" size={13} /> {todayLabel()}</div>
         <div className="tb-right" style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative' }}>
-          <button id="glass-btn" className="tb-btn" title="المظهر الزجاجي" onClick={toggleGlass}>✨</button>
+          <button id="theme-btn" className="tb-btn" title={isLight ? 'الوضع الداكن' : 'الوضع الفاتح'} aria-label="تبديل الثيم" onClick={toggleTheme}><Icon name={isLight ? 'moon' : 'sun'} size={15} /></button>
           <button id="refresh-btn" className="tb-btn" title="تحديث البيانات" onClick={() => setRefreshKey(k => k + 1)}><Icon name="refresh" size={15} /></button>
           <NotificationBell />
           <span className="role-badge">{ROLE_LABEL[profile?.role] || profile?.role}</span>
-          <span className="tb-name" style={{ fontSize: 12, color: '#BCD6F4' }}>{name}</span>
+          <span className="tb-name" style={{ fontSize: 12 }}>{name}</span>
           <button className="tb-btn" title="تسجيل الخروج" onClick={signOut}><Icon name="x" size={13} /></button>
         </div>
       </div>
@@ -117,8 +123,8 @@ export default function AppShell({ children }) {
           {links.map((l, i) => <NavItem key={l.to} link={l} size={20} i={i} onClick={() => setDrawer(false)} />)}
         </div>
         <div className="drawer-foot">
-          <button className="ghost-btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={toggleGlass}>
-            ✨ المظهر الزجاجي: {glass ? 'شغّال' : 'مقفول'}
+          <button className="ghost-btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={toggleTheme}>
+            <Icon name={isLight ? 'moon' : 'sun'} size={15} /> {isLight ? 'الوضع الداكن' : 'الوضع الفاتح'}
           </button>
           <button className="ghost-btn danger" style={{ width: '100%', justifyContent: 'center' }} onClick={signOut}>تسجيل الخروج</button>
         </div>

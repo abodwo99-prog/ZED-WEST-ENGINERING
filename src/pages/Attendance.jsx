@@ -77,7 +77,7 @@ export default function Attendance() {
                     <td>
                       {a?.status === 'present' && <span className="badge badge-capacity-green">حاضر</span>}
                       {a?.status === 'absent' && <span className="badge badge-capacity-red">غائب</span>}
-                      {(!a || a.status === 'not_recorded') && <span className="badge" style={{ background: '#eee', color: '#666' }}>لم يُسجل</span>}
+                      {(!a || a.status === 'not_recorded') && <span className="badge" style={{ background: 'var(--sand)', color: 'var(--text-dim)' }}>لم يُسجل</span>}
                     </td>
                     <td className="muted">{a?.confirmed_at ? new Date(a.confirmed_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
                     <td style={{ display: 'flex', gap: 6 }}>
