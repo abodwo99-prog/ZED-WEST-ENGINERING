@@ -70,7 +70,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div style={{ position: 'absolute', top: 42, left: 0, width: 300, maxWidth: '86vw', maxHeight: 380, overflowY: 'auto', background: '#fff', borderRadius: 12, textAlign: 'right', boxShadow: '0 12px 40px rgba(0,0,0,0.25)', zIndex: 60 }}>
+        <div style={{ position: 'absolute', top: 42, left: 0, width: 300, maxWidth: '86vw', maxHeight: 380, overflowY: 'auto', background: 'var(--sheet-bg)', border: '1px solid var(--line)', backdropFilter: 'blur(18px)', borderRadius: 14, textAlign: 'right', boxShadow: '0 12px 40px rgba(0,0,0,0.25)', zIndex: 60 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
             <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--ink)' }}>الإشعارات</span>
             {unreadCount > 0 && <button onClick={markAllRead} style={{ background: 'none', border: 'none', color: 'var(--brand)', fontSize: 12, cursor: 'pointer' }}>تعليم الكل كمقروء</button>}
@@ -80,7 +80,7 @@ export default function NotificationBell() {
             <div
               key={item.id}
               onClick={() => markRead(item)}
-              style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)', cursor: 'pointer', background: item.read ? '#fff' : 'var(--mint-light)', fontSize: 12.5, fontWeight: 700, color: 'var(--text)' }}
+              style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)', cursor: 'pointer', background: item.read ? 'transparent' : 'var(--mint-light)', fontSize: 12.5, fontWeight: 700, color: 'var(--text)' }}
             >
               <div>{item.message}</div>
               <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>{new Date(item.created_at).toLocaleString('ar-EG')}</div>

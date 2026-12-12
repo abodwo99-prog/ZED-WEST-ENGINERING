@@ -1,33 +1,35 @@
 import { useEffect, useState } from 'react'
 
-// المظهر الزجاجي (زي Zed East) — شغّال افتراضياً ويتحفظ في المتصفح
-const KEY = 'zw_glass'
+// ثيمين بس: dark (الافتراضي) و light — بيتحفظ في المتصفح
+const KEY = 'zw_theme'
 
-function readGlass() {
-  try { return localStorage.getItem(KEY) !== '0' } catch { return true }
+export function readTheme() {
+  try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark' } catch { return 'dark' }
 }
 
-export function applyGlass(on) {
-  document.body.classList.toggle('glass', on)
+export function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme)
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f8f3ea' : '#0f0d0b')
 }
 
-export function useGlass() {
-  const [glass, setGlass] = useState(readGlass)
-  useEffect(() => { applyGlass(glass) }, [glass])
+export function useTheme() {
+  const [theme, setTheme] = useState(readTheme)
+  useEffect(() => { applyTheme(theme) }, [theme])
   function toggle() {
-    setGlass(g => {
-      const next = !g
-      try { localStorage.setItem(KEY, next ? '1' : '0') } catch { /* ignore */ }
+    setTheme(t => {
+      const next = t === 'light' ? 'dark' : 'light'
+      try { localStorage.setItem(KEY, next) } catch { /* ignore */ }
       return next
     })
   }
-  return [glass, toggle]
+  return [theme, toggle]
 }
 
-// خلفية شاشة الدخول
+// علامة شاشة الدخول على الـ body
 export function useLoginScreen(active) {
   useEffect(() => {
-    applyGlass(readGlass())
+    applyTheme(readTheme())
     document.body.classList.toggle('on-login', !!active)
     return () => document.body.classList.remove('on-login')
   }, [active])
