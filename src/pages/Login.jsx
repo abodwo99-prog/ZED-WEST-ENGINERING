@@ -5,7 +5,8 @@ import { toLoginEmail } from '../lib/username'
 import { useLoginScreen } from '../lib/theme'
 import { parseQrToken, loginWithQrToken, decodeQrFromFile, takePendingQr } from '../lib/qrLogin'
 import QrScanner from '../components/QrScanner'
-import zedLogo from '../assets/zed-west-ivory.png'
+import ZedWestLogo from '../components/ZedWestLogo'
+import { useLang } from '../lib/i18n'
 import oraLogo from '../assets/ora-ivory.png'
 
 function translateAuthError(msg = '') {
@@ -24,6 +25,7 @@ export default function Login() {
   const [scan, setScan] = useState(false)
   const [info, setInfo] = useState('')
   useLoginScreen(!session)
+  const [lang, toggleLang] = useLang()
 
   async function qrLogin(token) {
     setScan(false); setBusy(true); setError(''); setInfo('جارِ تسجيل الدخول بالـ QR…')
@@ -72,12 +74,13 @@ export default function Login() {
 
   return (
     <div className="login-wrap">
+      <button type="button" className="login-lang" onClick={toggleLang} aria-label="تغيير اللغة" data-no-i18n>🌐 {lang === 'en' ? 'العربية' : 'English (UK)'}</button>
       <form className="login-card" onSubmit={handleSubmit}>
         <div className="login-head">
           <div className="login-logos">
             <img className="ora" src={oraLogo} alt="ORA" />
             <span className="login-sep" />
-            <img className="zed" src={zedLogo} alt="ZED West" />
+            <ZedWestLogo className="zed" />
           </div>
           <div className="login-title">Ora Engineering Department</div>
           <div className="login-sub">Zed West</div>
