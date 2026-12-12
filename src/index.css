@@ -451,7 +451,6 @@ tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:mid
 :root{
   --fg:255,253,248;                       /* لون النص كـ RGB عشان الشفافيات */
   --bg-0:#0f0d0b; --bg-1:#1b1511; --bg-2:#33271e;
-  --bg-glow:rgba(122,92,62,.38); --orb-op:.08;
   --ivory:#fffdf8; --muted:#b0ada6; --accent:#f58a4b; --accent-2:#fb9a5e;
   --line:rgba(255,253,248,.12);
   --glass-a:rgba(255,253,248,.09); --glass-b:rgba(255,253,248,.03);
@@ -485,7 +484,6 @@ tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:mid
 html[data-theme="light"]{
   --fg:58,42,30;
   --bg-0:#f8f3ea; --bg-1:#f4ede2; --bg-2:#ece2d3;
-  --bg-glow:rgba(176,132,92,.16); --orb-op:.10;
   --ivory:#2b2119; --muted:#7a6e62; --accent:#f58a4b; --accent-2:#fb9a5e;
   --line:rgba(58,42,30,.12);
   --glass-a:rgba(255,253,248,.92); --glass-b:rgba(253,249,242,.80);
@@ -504,19 +502,9 @@ html[data-theme="light"]{
   color-scheme:light;
 }
 
-/* ---------- الخلفية: بدون صورة، أسود/بني + توهج برتقالي خفيف جداً ---------- */
+/* ---------- الخلفية: لون أساسي (الصورة الضبابية في آخر الملف) ---------- */
 html{background:var(--bg-0) !important;}
 body{color:var(--ivory) !important;font-family:'Tajawal','Montserrat',system-ui,sans-serif !important;}
-body::before,body.on-login::before,body:not(.on-login)::before{
-  content:'' !important;position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:
-    radial-gradient(900px 600px at 0% 100%,var(--bg-glow),transparent 70%),
-    linear-gradient(125deg,var(--bg-0) 0%,var(--bg-1) 45%,var(--bg-2) 100%) !important;
-  opacity:1 !important;filter:none !important;transform:none !important;}
-body::after,body.on-login::after,body:not(.on-login)::after{
-  content:'' !important;position:fixed;z-index:-1;pointer-events:none;
-  top:-160px;inset-inline-end:-120px;left:auto;bottom:auto;width:420px;height:420px;border-radius:50%;
-  background:var(--accent) !important;opacity:var(--orb-op);filter:blur(90px);}
 h1,h2,h3,h4,.display{font-family:'Tajawal','Montserrat',sans-serif !important;color:var(--ivory);}
 a{color:inherit;}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -802,4 +790,26 @@ html[dir="ltr"] .tb-right div[style*="width: 300px"]{left:auto !important;right:
 @media(max-width:430px){
   body .topbar .role-badge{display:none;}
   .brand-logos img.ora{height:18px !important;}
+}
+
+/* ==========================================================================
+   خلفية ضبابية (صورة المشروع) خلف شاشة الدخول وجوه النظام + محتوى أعرض
+   ========================================================================== */
+body::before{content:'' !important;position:fixed !important;inset:-30px !important;width:auto !important;height:auto !important;border-radius:0 !important;opacity:1 !important;z-index:-2;background:url('./assets/bg.jpg') center/cover no-repeat;filter:blur(10px) saturate(1.05);transform:scale(1.04);pointer-events:none;}
+body::after{display:block !important;content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(15,13,11,.62),rgba(15,13,11,.80));}
+html[data-theme="light"] body::after{background:linear-gradient(180deg,rgba(246,240,230,.72),rgba(246,240,230,.86));}
+body.on-login::before{filter:blur(4px) saturate(1.1);}
+body.on-login::after{background:linear-gradient(180deg,rgba(15,13,11,.50),rgba(15,13,11,.78));}
+html[data-theme="light"] body.on-login::after{background:linear-gradient(180deg,rgba(246,240,230,.55),rgba(246,240,230,.82));}
+body{background:transparent !important;}
+@media print{body::before,body::after{display:none !important;}}
+
+/* عرض المحتوى على الكمبيوتر: من غير فراغات كبيرة على الجانبين */
+@media(min-width:901px){
+  .shell{max-width:1760px;padding-left:24px;padding-right:24px;}
+  .wrap{max-width:1600px;padding-left:24px;padding-right:24px;}
+  body .topbar{margin-left:max(14px,calc((100% - 1736px) / 2));margin-right:max(14px,calc((100% - 1736px) / 2));}
+}
+@media(max-width:900px){
+  .shell,.wrap{padding-left:10px;padding-right:10px;}
 }
