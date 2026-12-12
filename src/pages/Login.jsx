@@ -8,6 +8,11 @@ import QrScanner from '../components/QrScanner'
 import ZedWestLogo from '../components/ZedWestLogo'
 import { useLang } from '../lib/i18n'
 import oraLogo from '../assets/ora-ivory.png'
+import '../lib/oraAuthFx'
+
+function fxCard() { return document.querySelector('.login-card') }
+async function fxOk() { try { const c = fxCard(); if (c) await window.OraAuthFx.ok(c) } catch (e) { /* ignore */ } }
+async function fxBad(msg) { try { const c = fxCard(); if (c) await window.OraAuthFx.bad(c, { sub: msg || '' }) } catch (e) { /* ignore */ } }
 
 function translateAuthError(msg = '') {
   if (/invalid login credentials/i.test(msg)) return 'اسم المستخدم أو الباسورد غلط'
@@ -24,15 +29,20 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [scan, setScan] = useState(false)
   const [info, setInfo] = useState('')
-  useLoginScreen(!session)
+  const [hold, setHold] = useState(false) // يمسك التحويل لحد ما حركة الدخول تخلص
+  useLoginScreen(!session || hold)
   const [lang, toggleLang] = useLang()
 
-  async function qrLogin(token) {
+  async function qrLogin(token, silent) {
     setScan(false); setBusy(true); setError(''); setInfo('جارِ تسجيل الدخول بالـ QR…')
+    if (!silent) setHold(true)
     try {
       await loginWithQrToken(token)
+      if (!silent) { await fxOk(); setHold(false) }
     } catch (e) {
-      setError((e && e.message) || 'تعذّر تسجيل الدخول بالكود')
+      const msg = (e && e.message) || 'تعذّر تسجيل الدخول بالكود'
+      if (!silent) { setInfo(''); await fxBad(msg); setHold(false) }
+      setError(msg)
     }
     setInfo(''); setBusy(false)
   }
@@ -40,7 +50,7 @@ export default function Login() {
   // دخول من لينك الكود (?qr=...)
   useEffect(() => {
     const t = takePendingQr()
-    if (t) qrLogin(t)
+    if (t) qrLogin(t, true)
   }, [])
 
   function onScan(text) {
@@ -60,15 +70,24 @@ export default function Login() {
     else setError('الصورة مفيهاش كود دخول صالح — جرّب صورة أوضح للكود')
   }
 
-  if (session) return <Navigate to="/" replace />
+  if (session && !hold) return <Navigate to="/" replace />
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (!username.trim() || !password) { setError('اكتب اسم المستخدم والباسورد'); return }
     setBusy(true)
     setError('')
+    setHold(true)
     const err = await signIn(toLoginEmail(username), password)
-    if (err) setError(translateAuthError(err.message))
+    if (err) {
+      const msg = translateAuthError(err.message)
+      await fxBad(msg)
+      setHold(false)
+      setError(msg)
+    } else {
+      await fxOk()
+      setHold(false)
+    }
     setBusy(false)
   }
 
