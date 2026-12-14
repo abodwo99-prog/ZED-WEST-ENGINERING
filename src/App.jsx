@@ -8,6 +8,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Orders from './pages/Orders'
 import OrderDetail from './pages/OrderDetail'
+import Units from './pages/Units'
 import Capacity from './pages/Capacity'
 import Attendance from './pages/Attendance'
 import Workers from './pages/Workers'
@@ -32,6 +33,7 @@ function AppRoutes() {
       <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Layout><Orders /></Layout></ProtectedRoute>} />
       <Route path="/orders/:id" element={<ProtectedRoute><Layout><OrderDetail /></Layout></ProtectedRoute>} />
+      <Route path="/units" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><Units /></Layout></ProtectedRoute>} />
       <Route path="/capacity" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'provider_admin']}><Layout><Capacity /></Layout></ProtectedRoute>} />
       <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'provider_admin']}><Layout><Attendance /></Layout></ProtectedRoute>} />
       <Route path="/workers" element={<ProtectedRoute roles={['admin', 'viewer', 'provider_dispatcher', 'provider_admin', 'provider_site_manager']}><Layout><Workers /></Layout></ProtectedRoute>} />

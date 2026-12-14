@@ -46,3 +46,5 @@ export const PAYMENT_LABELS = {
   compensation_pending: 'Compensation — في انتظار موافقة المدير',
   compensation_approved: 'Compensation — معتمد',
 }
+
+export const CUSTOMER_TYPES = { owner: 'مالك الوحدة', tenant: 'مستأجر' }
