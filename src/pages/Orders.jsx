@@ -178,7 +178,7 @@ function NewOrderModal({ onClose, onCreated }) {
     setSaving(true)
 
     // الموعد النهائي بيتحسب تلقائي في قاعدة البيانات من الأولوية
-    // (شيفت 8 ساعات في اليوم ومن غير الإجازات الرسمية)
+    // (يوم العمل = شيفت من 9 ص لـ 5 م، ومن غير الإجازات الرسمية)
     let durationMinutes = null
     if (form.specialty_id) {
       const specialty = specialties.find(s => s.id === form.specialty_id)
@@ -287,7 +287,7 @@ function NewOrderModal({ onClose, onCreated }) {
               <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ لو سبت التخصص فاضي، المقاول هيحدده هو وعدد العمال أثناء المعاينة الميدانية.</div>
             )}
 
-            <div className="alert alert-info" style={{ fontSize: 13 }}>⏰ الموعد النهائي بيتحسب تلقائي من الأولوية بساعات العمل (شيفت 8 ساعات في اليوم)، ومن غير أيام الإجازات الرسمية.</div>
+            <div className="alert alert-info" style={{ fontSize: 13 }}>⏰ الموعد النهائي بيتحسب تلقائي من الأولوية بأيام العمل (اليوم = شيفت من 9 ص لـ 5 م)، ومن غير الجمعة والسبت والإجازات الرسمية.</div>
 
             {/* تنبيه الطاقة */}
             {capacity && (
