@@ -93,9 +93,9 @@ export default function Holidays() {
       <div className="card card-pad" style={{ marginBottom: 20 }}>
         <div className="section-title" style={{ marginTop: 0 }}>⏰ مهلة الطلبات حسب الأولوية</div>
         <div className="muted" style={{ fontSize: 13.5, lineHeight: 1.9 }}>
-          <div>أولوية 1 = 24 ساعة عمل (3 أيام عمل)</div>
-          <div>أولوية 2 = 72 ساعة عمل (9 أيام عمل)</div>
-          <div>أولوية 3 = 120 ساعة عمل (15 يوم عمل)</div>
+          <div>أولوية 1 = 24 ساعة (يوم عمل واحد)</div>
+          <div>أولوية 2 = 72 ساعة (3 أيام عمل)</div>
+          <div>أولوية 3 = 120 ساعة (5 أيام عمل)</div>
         </div>
         {cal && (
           <>
@@ -107,7 +107,7 @@ export default function Holidays() {
                 <input type="number" min={1} max={24} step={0.5} value={cal.shift_hours} onChange={e => setCal({ ...cal, shift_hours: e.target.value })} />
               </div>
             </div>
-            <div className="field"><label>إجازة أسبوعية ثابتة (اختياري)</label>
+            <div className="field"><label>الإجازة الأسبوعية (الجمعة افتراضياً)</label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 {DAYS.map(d => (
                   <label key={d.v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500 }}>

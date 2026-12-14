@@ -536,7 +536,7 @@ function describeAction(action, details) {
   return map[action] || action
 }
 
-// الوقت المتبقي بساعات العمل (شيفت 8 ساعات، من غير الإجازات الرسمية)
+// الوقت المتبقي بأيام العمل (يوم العمل = شيفت 8 ساعات من 9 ص لـ 5 م، من غير الإجازات الرسمية)
 function WorkHoursLeft({ deadline }) {
   const [hours, setHours] = useState(null)
   useEffect(() => {
@@ -545,9 +545,14 @@ function WorkHoursLeft({ deadline }) {
       .then(({ data, error }) => { if (!error && data != null) setHours(Number(data)) })
   }, [deadline])
   if (hours == null) return null
+  const abs = Math.abs(hours)
+  const days = Math.floor(abs / 8 + 1e-9)
+  const rest = Math.round((abs - days * 8) * 10) / 10
   return (
     <div className={hours >= 0 ? 'muted' : undefined} style={{ fontSize: 12.5, color: hours < 0 ? 'var(--bad)' : undefined }}>
-      <span>{hours >= 0 ? 'المتبقي:' : 'متأخر بمقدار:'}</span> <b>{Math.abs(hours).toFixed(1)}</b> <span>ساعة عمل</span>
+      <span>{hours >= 0 ? 'المتبقي:' : 'متأخر بمقدار:'}</span>{' '}
+      {days > 0 && <><b>{days}</b> <span>يوم عمل</span>{rest > 0 && ' + '}</>}
+      {(rest > 0 || days === 0) && <><b>{rest}</b> <span>ساعة</span></>}
     </div>
   )
 }
