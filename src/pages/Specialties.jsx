@@ -52,7 +52,7 @@ export default function Specialties() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>التخصص</th><th>مدة عادي</th><th>مدة عاجل</th><th>حد التنبيه الأصفر</th><th>الحالة</th></tr>
+              <tr><th>التخصص</th><th>مدة أولوية 2 و 3</th><th>مدة أولوية 1</th><th>حد التنبيه الأصفر</th><th>الحالة</th></tr>
             </thead>
             <tbody>
               {loading && <tr><td colSpan={5} className="muted" style={{ padding: 20 }}>جارِ التحميل...</td></tr>}
@@ -78,8 +78,8 @@ export default function Specialties() {
               <div className="modal-body">
                 <div className="field"><label>اسم التخصص</label><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required /></div>
                 <div className="form-grid cols-3">
-                  <div className="field"><label>مدة عادي (دقيقة)</label><input type="number" value={form.default_duration_normal_minutes} onChange={e => setForm({ ...form, default_duration_normal_minutes: +e.target.value })} /></div>
-                  <div className="field"><label>مدة عاجل (دقيقة)</label><input type="number" value={form.default_duration_urgent_minutes} onChange={e => setForm({ ...form, default_duration_urgent_minutes: +e.target.value })} /></div>
+                  <div className="field"><label>مدة أولوية 2 و 3 (دقيقة)</label><input type="number" value={form.default_duration_normal_minutes} onChange={e => setForm({ ...form, default_duration_normal_minutes: +e.target.value })} /></div>
+                  <div className="field"><label>مدة أولوية 1 (دقيقة)</label><input type="number" value={form.default_duration_urgent_minutes} onChange={e => setForm({ ...form, default_duration_urgent_minutes: +e.target.value })} /></div>
                   <div className="field"><label>حد التنبيه الأصفر</label><input type="number" value={form.low_capacity_threshold} onChange={e => setForm({ ...form, low_capacity_threshold: +e.target.value })} /></div>
                 </div>
               </div>

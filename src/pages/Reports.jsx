@@ -157,7 +157,7 @@ export default function Reports() {
     if (tab === 'orders') {
       rows = orders.map(o => ({
         'رقم الطلب': o.order_number, 'الوحدة': o.unit_number, 'العميل': o.customer_name,
-        'التخصص': o.specialties?.name, 'المقاول': o.contractors?.name, 'الأولوية': o.priority === 'urgent' ? 'عاجل' : 'عادي',
+        'التخصص': o.specialties?.name, 'المقاول': o.contractors?.name, 'الأولوية': o.priority,
         'الحالة': STATUS_LABELS[o.status], 'تاريخ الإنشاء': new Date(o.created_at).toLocaleDateString('ar-EG'),
       }))
       filename = 'تقرير_الطلبات'

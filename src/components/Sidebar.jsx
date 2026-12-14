@@ -4,7 +4,7 @@ import Icon from './icons'
 
 export const LINKS = [
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ['admin', 'contractor', 'viewer'] },
-  { to: '/orders', label: 'طلبات الإصلاح', icon: 'orders', roles: ['admin', 'contractor', 'viewer'] },
+  { to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ['admin', 'contractor', 'viewer'] },
   { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer'] },
   { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'contractor'] },
   { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'contractor', 'viewer'] },
@@ -12,6 +12,7 @@ export const LINKS = [
   { to: '/reports', label: 'التقارير', icon: 'reports', roles: ['admin', 'viewer'] },
   { to: '/order-log', label: 'سجل الطلبات', icon: 'log', roles: ['admin', 'viewer'] },
   { to: '/specialties', label: 'التخصصات', icon: 'specialties', roles: ['admin'] },
+  { to: '/holidays', label: 'الإجازات الرسمية', icon: 'attendance', roles: ['admin'] },
   { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
 ]
 

@@ -374,7 +374,9 @@ tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:mid
 .badge-overdue{background:var(--coral-light);color:var(--coral);}
 .badge-amber{background:var(--amber-light);color:var(--amber);}
 .badge-priority-urgent{background:var(--coral-light);color:var(--coral);}
-.badge-priority-normal{background:var(--sand);color:var(--text-dim);}
+.badge-priority-1{background:var(--coral-light);color:var(--coral);}
+.badge-priority-2{background:var(--amber-light);color:var(--amber);}
+.badge-priority-normal,.badge-priority-3{background:var(--sand);color:var(--text-dim);}
 .badge-capacity-green{background:#E1F5E6;color:#17803A;}
 .badge-capacity-amber{background:var(--amber-light);color:var(--amber);}
 .badge-capacity-red{background:var(--coral-light);color:var(--coral);}
@@ -613,12 +615,12 @@ body td a:hover{text-decoration:underline;}
 .badge-new{background:rgba(245,138,75,.14) !important;border-color:rgba(245,138,75,.3) !important;color:var(--b-new) !important;}
 .badge-assigned{background:rgba(140,110,255,.14) !important;border-color:rgba(140,110,255,.3) !important;color:var(--b-assigned) !important;}
 .badge-scheduled{background:rgba(90,170,255,.14) !important;border-color:rgba(90,170,255,.3) !important;color:var(--b-scheduled) !important;}
-.badge-awaiting_workers,.badge-amber,.badge-capacity-amber,.badge.pending{background:rgba(240,180,70,.14) !important;border-color:rgba(240,180,70,.3) !important;color:var(--b-amber) !important;}
+.badge-awaiting_workers,.badge-amber,.badge-priority-2,.badge-capacity-amber,.badge.pending{background:rgba(240,180,70,.14) !important;border-color:rgba(240,180,70,.3) !important;color:var(--b-amber) !important;}
 .badge-in_progress,.badge.progress{background:rgba(70,200,215,.14) !important;border-color:rgba(70,200,215,.3) !important;color:var(--b-progress) !important;}
 .badge-stopped{background:rgba(var(--fg),.08) !important;border-color:rgba(var(--fg),.2) !important;color:var(--b-stopped) !important;}
 .badge-completed,.badge-capacity-green,.badge.done{background:rgba(63,174,94,.14) !important;border-color:rgba(63,174,94,.3) !important;color:var(--b-done) !important;}
-.badge-overdue,.badge-priority-urgent,.badge-capacity-red,.badge.postponed{background:rgba(239,83,80,.14) !important;border-color:rgba(239,83,80,.3) !important;color:var(--b-bad) !important;}
-.badge-priority-normal{background:rgba(var(--fg),.07) !important;border-color:var(--line) !important;color:var(--muted) !important;}
+.badge-overdue,.badge-priority-urgent,.badge-priority-1,.badge-capacity-red,.badge.postponed{background:rgba(239,83,80,.14) !important;border-color:rgba(239,83,80,.3) !important;color:var(--b-bad) !important;}
+.badge-priority-normal,.badge-priority-3{background:rgba(var(--fg),.07) !important;border-color:var(--line) !important;color:var(--muted) !important;}
 select.st-scheduled,select.st-pending{background:rgba(240,180,70,.14) !important;color:var(--b-amber) !important;border-color:rgba(240,180,70,.35) !important;}
 select.st-in_progress{background:rgba(70,200,215,.14) !important;color:var(--b-progress) !important;border-color:rgba(70,200,215,.35) !important;}
 select.st-completed,select.st-done{background:rgba(63,174,94,.14) !important;color:var(--b-done) !important;border-color:rgba(63,174,94,.35) !important;}
