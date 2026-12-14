@@ -4,7 +4,7 @@ import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import WorkflowPanel from '../components/WorkflowPanel'
-import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER } from '../lib/roles'
+import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER, CUSTOMER_TYPES } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { WHATSAPP_TEMPLATES } from '../lib/whatsapp'
@@ -200,7 +200,7 @@ export default function OrderDetail() {
           <div className="card card-pad">
             <div className="section-title" style={{ marginTop: 0 }}>بيانات الطلب</div>
             <div className="form-grid" style={{ fontSize: 13.5 }}>
-              <div><b>العميل:</b> {order.customer_name}</div>
+              <div><b>العميل:</b> {order.customer_name}{order.customer_type && <> — {CUSTOMER_TYPES[order.customer_type]}</>}</div>
               <div><b>الهاتف:</b> {order.customer_phone || '—'}</div>
               <div><b>التخصص:</b> {order.specialties?.name || '—'}</div>
               <div><b>المقاول:</b> {order.contractors?.name || '— لم يُسند بعد'}</div>

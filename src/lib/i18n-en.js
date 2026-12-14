@@ -1,5 +1,17 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "سجل الوحدات": "Unit history",
+ "تاريخ كل وحدة: العملاء وطلباتهم": "Each unit: customers and their orders",
+ "بحث برقم الوحدة": "Search by unit number",
+ "لا توجد وحدات مطابقة": "No matching units",
+ "مالك الوحدة": "Unit owner",
+ "مستأجر": "Tenant",
+ "غير محدد": "Not set",
+ "صفة العميل": "Customer type",
+ "اختار...": "Choose...",
+ "هاتف العميل": "Customer phone",
+ "تعديل السجل — طلب #": "Edit record — order #",
+ "خطأ في تحميل السجل: ": "Failed to load history: ",
  "ماينفعش تحذفه: يا إما متخصص على طلب شغال، يا إما مالكش صلاحية.": "Cannot delete: either assigned to an active order, or you lack permission.",
  "ليس لديك صلاحية لتعديل العامل": "You don't have permission to edit this worker",
  "إنشاء وإرسال للمقاول": "Create and send to contractor",

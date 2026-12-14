@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
-import { STAGE_LABELS } from '../lib/roles'
+import { STAGE_LABELS, CUSTOMER_TYPES } from '../lib/roles'
 
 
 export default function Orders() {
@@ -106,7 +106,7 @@ function NewOrderModal({ onClose, onCreated }) {
   const [capacity, setCapacity] = useState(null)
   const [pasteText, setPasteText] = useState('')
   const [form, setForm] = useState({
-    unit_number: '', unit_stage: '', customer_name: '', customer_phone: '',
+    unit_number: '', unit_stage: '', customer_name: '', customer_phone: '', customer_type: '',
     problem_description: '', contractor_id: '', specialty_id: '', priority: '2',
     workers_required: 1,
   })
@@ -189,7 +189,8 @@ function NewOrderModal({ onClose, onCreated }) {
       unit_number: form.unit_number,
       unit_stage: form.unit_stage,
       customer_name: form.customer_name,
-      customer_phone: form.customer_phone,
+      customer_phone: form.customer_phone.trim(),
+      customer_type: form.customer_type,
       problem_description: form.problem_description,
       specialty_id: form.specialty_id || null,
       priority: form.priority,
@@ -244,7 +245,14 @@ function NewOrderModal({ onClose, onCreated }) {
             </div>
             <div className="form-grid">
               <div className="field"><label>اسم العميل</label><input value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} required /></div>
-              <div className="field"><label>هاتف العميل (اختياري)</label><input value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} /></div>
+              <div className="field"><label>هاتف العميل</label><input type="tel" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} required /></div>
+            </div>
+            <div className="field">
+              <label>صفة العميل</label>
+              <select value={form.customer_type} onChange={e => setForm({ ...form, customer_type: e.target.value })} required>
+                <option value="">اختار...</option>
+                {Object.entries(CUSTOMER_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
             </div>
             <div className="field"><label>وصف المشكلة</label><textarea rows={3} value={form.problem_description} onChange={e => setForm({ ...form, problem_description: e.target.value })} required /></div>
 
