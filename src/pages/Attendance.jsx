@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
+import { isProviderRole } from '../lib/roles'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -13,7 +14,7 @@ export default function Attendance() {
   async function load() {
     setLoading(true)
     let query = supabase.from('workers').select('id, name, code, specialty_id, specialties(name), contractor_id, contractors(name)').eq('active', true)
-    if (profile?.role === 'contractor') query = query.eq('contractor_id', profile.contractor_id)
+    if (isProviderRole(profile?.role)) query = query.eq('contractor_id', profile.contractor_id)
     const { data: w } = await query
     setWorkers(w || [])
 

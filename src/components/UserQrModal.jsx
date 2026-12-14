@@ -1,8 +1,8 @@
+import { ROLE_LABEL } from '../lib/roles'
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { qrUrl, qrDataUrl } from '../lib/qrLogin'
 
-const ROLE = { admin: 'مدير', contractor: 'مقاول', viewer: 'مشاهد' }
 
 // كود الدخول السريع لمستخدم (عرض / طباعة / تجديد / إلغاء) — للمدير بس
 export default function UserQrModal({ account, onClose }) {
@@ -51,7 +51,7 @@ export default function UserQrModal({ account, onClose }) {
       <div style="font-size:13px;color:#555;margin-bottom:24px;">كود الدخول السريع</div>
       <img src="${img}" style="width:320px;height:320px;">
       <div style="font-weight:bold;font-size:22px;margin-top:20px;">${esc(account.full_name)}</div>
-      <div style="font-size:14px;color:#555;margin-top:4px;">${esc(ROLE[account.role] || account.role)}</div>
+      <div style="font-size:14px;color:#555;margin-top:4px;">${esc(ROLE_LABEL[account.role] || account.role)}</div>
       <div style="font-size:12px;color:#888;margin-top:24px;">الكود ده شخصي — ما تشاركوش مع حد.</div>
       </div><script>window.onload=function(){setTimeout(function(){window.print()},200)}<\/script></body></html>`)
     w.document.close()
@@ -69,7 +69,7 @@ export default function UserQrModal({ account, onClose }) {
             <>
               {img && <img className="uqr-img" src={img} alt="QR" />}
               <div style={{ fontFamily: 'Cairo', fontWeight: 800 }}>{account.full_name}</div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-dim)', margin: '4px 0 12px' }}>{ROLE[account.role] || account.role}{used}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-dim)', margin: '4px 0 12px' }}>{ROLE_LABEL[account.role] || account.role}{used}</div>
               <div style={{ background: 'var(--amber-light)', color: 'var(--amber)', borderRadius: 9, padding: '9px 12px', fontSize: 12, textAlign: 'right', marginBottom: 12, lineHeight: 1.7 }}>
                 الكود ده زي باسورد دائم: أي حد معاه الكود يدخل بحساب {account.full_name}. اطبعه وسلّمه لصاحبه بس، ولو اتسرّب اضغط تجديد أو إلغاء.
               </div>

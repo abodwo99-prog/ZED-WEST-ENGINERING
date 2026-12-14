@@ -7,6 +7,7 @@ import NotificationBell from './NotificationBell'
 import Icon from './icons'
 import ZedWestLogo from './ZedWestLogo'
 import { useLang } from '../lib/i18n'
+import { isProviderRole } from '../lib/roles'
 import oraLogo from '../assets/ora-ivory.png'
 
 function todayLabel() {
@@ -57,7 +58,7 @@ export default function AppShell({ children }) {
   const primary = many ? links.slice(0, 4) : links
   const moreActive = many && !primary.some(l => (l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to)))
   const name = profile?.full_name || ''
-  const roleLabel = (ROLE_LABEL[profile?.role] || '') + (profile?.role === 'contractor' && profile?.contractors?.name ? ' — ' + profile.contractors.name : '')
+  const roleLabel = (ROLE_LABEL[profile?.role] || '') + (isProviderRole(profile?.role) && profile?.contractors?.name ? ' — ' + profile.contractors.name : '')
   const hr = new Date().getHours()
 
   useEffect(() => { setDrawer(false) }, [location.pathname])

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
+import { isProviderRole } from '../lib/roles'
 
 const WORK_STATUS_LABELS = { available: 'متاح', busy: 'مشغول', waiting: 'في انتظار', unavailable: 'غير متاح' }
 const WORK_STATUS_COLOR = { available: 'green', busy: 'amber', waiting: 'amber', unavailable: 'red' }
@@ -8,7 +9,7 @@ const WORK_STATUS_COLOR = { available: 'green', busy: 'amber', waiting: 'amber',
 export default function Workers() {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'admin'
-  const canWrite = isAdmin || profile?.role === 'contractor'
+  const canWrite = isAdmin || profile?.role === 'provider_admin'
   const [workers, setWorkers] = useState([])
   const [specialties, setSpecialties] = useState([])
   const [contractors, setContractors] = useState([])
@@ -31,7 +32,7 @@ export default function Workers() {
   async function load() {
     setLoading(true)
     let q = supabase.from('workers').select('*, specialties(name), contractors(name)').order('created_at', { ascending: false })
-    if (profile?.role === 'contractor') q = q.eq('contractor_id', profile.contractor_id)
+    if (isProviderRole(profile?.role)) q = q.eq('contractor_id', profile.contractor_id)
     const [{ data: w }, { data: s }, { data: c }] = await Promise.all([
       q,
       supabase.from('specialties').select('id, name').eq('active', true).order('name'),
@@ -50,7 +51,7 @@ export default function Workers() {
     setSaving(true)
     const payload = {
       ...form,
-      contractor_id: profile.role === 'contractor' ? profile.contractor_id : form.contractor_id,
+      contractor_id: isProviderRole(profile.role) ? profile.contractor_id : form.contractor_id,
     }
     const { error } = await supabase.from('workers').insert(payload)
     if (!error) {

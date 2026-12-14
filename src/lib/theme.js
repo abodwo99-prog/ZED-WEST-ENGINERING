@@ -35,4 +35,4 @@ export function useLoginScreen(active) {
   }, [active])
 }
 
-export const ROLE_LABEL = { admin: 'مدير النظام', contractor: 'مقاول', viewer: 'مشاهد' }
+export { ROLE_LABEL } from './roles'

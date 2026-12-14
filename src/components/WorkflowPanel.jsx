@@ -1,0 +1,240 @@
+import React, { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../context/AuthContext'
+import { PRIORITY_OPTIONS } from './Badges'
+import { STAGE_LABELS, ROLE_LABEL, STAGE_OWNER, isProviderRole } from '../lib/roles'
+import { uploadOrderFile } from '../lib/upload'
+
+const toIso = v => (v ? new Date(v).toISOString() : '')
+
+// إجراءات المرحلة الحالية — بتظهر لصاحب المرحلة (أو المدير) بس
+export default function WorkflowPanel({ order, specialties, images, onDone }) {
+  const { profile } = useAuth()
+  const role = profile?.role
+  const isAdmin = role === 'admin'
+  const mine = !isProviderRole(role) || profile.contractor_id === order.contractor_id
+  const stage = order.stage
+  const [f, setF] = useState({})
+  const [contractors, setContractors] = useState([])
+  const [workers, setWorkers] = useState([])
+  const [free, setFree] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const set = (k, v) => setF(prev => ({ ...prev, [k]: v }))
+  const is = (...roles) => isAdmin || (roles.includes(role) && mine)
+  const specialtyId = f.specialty_id ?? order.specialty_id ?? ''
+
+  useEffect(() => { setF({}) }, [stage, order.id])
+
+  useEffect(() => {
+    if (stage === 'new') supabase.from('contractors').select('id, name').order('name').then(({ data }) => setContractors(data || []))
+    if (stage === 'working_diagnosis' && order.contractor_id) {
+      supabase.from('workers').select('id, name, specialties(name)').eq('contractor_id', order.contractor_id).eq('active', true).order('name')
+        .then(({ data }) => setWorkers(data || []))
+    }
+  }, [stage, order.contractor_id])
+
+  // هل فيه فني متاح للتخصص؟
+  useEffect(() => {
+    setFree(null)
+    if (!['assigned', 'working_client'].includes(stage) || !specialtyId || !order.contractor_id) return
+    supabase.rpc('has_free_worker', { p_contractor: order.contractor_id, p_specialty: specialtyId })
+      .then(({ data, error }) => { if (!error) setFree(!!data) })
+  }, [stage, specialtyId, order.contractor_id])
+
+  async function run(action, data = {}) {
+    setBusy(true)
+    const { error } = await supabase.rpc('order_action', { p_order_id: order.id, p_action: action, p_data: data })
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    setF({})
+    onDone()
+  }
+
+  async function upload(e, opts) {
+    const file = e.target.files[0]
+    if (!file) return
+    setBusy(true)
+    const err = await uploadOrderFile(order.id, file, { ...opts, actorId: profile.id })
+    setBusy(false)
+    if (err) return alert('فشل رفع الملف: ' + err)
+    onDone()
+  }
+
+  const btn = (label, onClick, cls = 'btn-primary', disabled = false) => (
+    <button type="button" className={`btn ${cls}`} disabled={busy || disabled} onClick={onClick}>{label}</button>
+  )
+  const input = (k, label, type = 'text', def = '') => (
+    <div className="field">
+      <label>{label}</label>
+      <input type={type} value={f[k] ?? def} onChange={e => set(k, e.target.value)} />
+    </div>
+  )
+  const note = (label) => (
+    <div className="field"><label>{label}</label><textarea rows={2} value={f.note ?? ''} onChange={e => set('note', e.target.value)} /></div>
+  )
+  const row = children => <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>{children}</div>
+  const noTech = free === false && <div className="alert alert-bad">مفيش فني متاح للتخصص ده دلوقتي — ماينفعش تحدد ميعاد.</div>
+  const hasPop = images.some(i => i.kind === 'pop')
+  const hasAfter = images.some(i => i.stage === 'after')
+
+  let body = null
+
+  if (stage === 'new' && is('fm_dispatcher')) body = <>
+    <div className="form-grid">
+      <div className="field">
+        <label>المقاول</label>
+        <select value={f.contractor_id ?? order.contractor_id ?? ''} onChange={e => set('contractor_id', e.target.value)}>
+          <option value="">اختر مقاولاً...</option>
+          {contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </div>
+      <div className="field">
+        <label>الأولوية</label>
+        <select value={f.priority ?? order.priority} onChange={e => set('priority', e.target.value)}>
+          {PRIORITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      </div>
+    </div>
+    {btn('إرسال لـ Provider Dispatcher', () => run('send_to_provider', { contractor_id: f.contractor_id ?? order.contractor_id ?? '', priority: f.priority ?? order.priority }))}
+  </>
+
+  if (stage === 'assigned' && is('provider_dispatcher')) body = <>
+    <div className="form-grid">
+      <div className="field">
+        <label>التخصص (بعد التأكيد مع العميل)</label>
+        <select value={specialtyId} onChange={e => set('specialty_id', e.target.value)}>
+          <option value="">اختر التخصص...</option>
+          {specialties.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </div>
+      {input('inspection_at', 'ميعاد المعاينة', 'datetime-local')}
+    </div>
+    <div className="field"><label>وصف المطلوب</label><textarea rows={2} value={f.problem_description ?? order.problem_description} onChange={e => set('problem_description', e.target.value)} /></div>
+    {noTech}
+    {btn('تأكيد وإرسال لـ Provider Admin', () => run('confirm_inspection', { specialty_id: specialtyId, inspection_at: toIso(f.inspection_at), problem_description: f.problem_description ?? order.problem_description }), 'btn-primary', free === false)}
+  </>
+
+  if (stage === 'working_diagnosis' && is('provider_admin')) body = <>
+    {order.client_note && <div className="alert alert-amber">مطلوب من Dispatcher: {order.client_note}</div>}
+    <div className="form-grid">
+      <div className="field">
+        <label>الفني اللي عاين</label>
+        <select value={f.inspector_worker_id ?? order.inspector_worker_id ?? ''} onChange={e => set('inspector_worker_id', e.target.value)}>
+          <option value="">اختر...</option>
+          {workers.map(w => <option key={w.id} value={w.id}>{w.name} — {w.specialties?.name}</option>)}
+        </select>
+      </div>
+      {input('estimated_cost', 'التكلفة (ج.م)', 'number', order.estimated_cost ?? '')}
+    </div>
+    <div className="field"><label>التشخيص الحقيقي</label><textarea rows={2} value={f.diagnosis ?? order.diagnosis ?? ''} onChange={e => set('diagnosis', e.target.value)} /></div>
+    <div className="form-grid">
+      {input('parts_needed', 'القطع / الأشياء المطلوبة', 'text', order.parts_needed ?? '')}
+      <div className="field">
+        <label>التوفر</label>
+        <select value={f.parts_available ?? String(order.parts_available ?? true)} onChange={e => set('parts_available', e.target.value)}>
+          <option value="true">متوفرة</option>
+          <option value="false">لسه هتتوفر</option>
+        </select>
+      </div>
+    </div>
+    <div className="form-grid">
+      {input('earliest_start', 'أقرب ميعاد تقدر تطلع فيه', 'datetime-local')}
+      {input('workers_required', 'عدد العمال المطلوب', 'number', order.workers_required)}
+    </div>
+    <div className="field"><label>فيديو (اختياري — أقصى 50 ميجا)</label><input type="file" accept="video/*" disabled={busy} onChange={e => upload(e, { stage: 'before', kind: 'video' })} /></div>
+    {btn('تم التحديد — رجوع لـ Provider Dispatcher', () => run('submit_diagnosis', {
+      inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
+      diagnosis: f.diagnosis ?? order.diagnosis ?? '',
+      estimated_cost: String(f.estimated_cost ?? order.estimated_cost ?? ''),
+      parts_needed: f.parts_needed ?? order.parts_needed ?? '',
+      parts_available: f.parts_available ?? String(order.parts_available ?? true),
+      earliest_start: toIso(f.earliest_start) || order.earliest_start || '',
+      workers_required: String(f.workers_required ?? order.workers_required),
+    }))}
+    <hr style={{ margin: '14px 0', border: 0, borderTop: '1px solid var(--line)' }} />
+    {note('فيه تأخير؟ اكتب السبب بالتفصيل')}
+    {btn('إرسال التأخير لـ Provider Dispatcher', () => run('report_delay', { note: f.note }), 'btn-ghost')}
+  </>
+
+  if (stage === 'working_client' && is('provider_dispatcher')) {
+    const delayed = !!order.delay_reason || !order.diagnosis
+    body = <>
+      {!delayed && <>
+        {input('scheduled_at', 'ميعاد بدء الأعمال', 'datetime-local')}
+        {noTech}
+      </>}
+      {note('ملاحظة (مطلوبة للتأجيل أو الرجوع أو الإلغاء)')}
+      {row(<>
+        {!delayed && btn('العميل وافق — Collecting Cost', () => run('client_approved', { scheduled_at: toIso(f.scheduled_at), note: f.note }), 'btn-primary', free === false)}
+        {btn('تأجيل', () => run('postpone', { note: f.note }), 'btn-ghost')}
+        {btn('رجوع لـ Provider Admin', () => run('return_to_admin', { note: f.note }), 'btn-ghost')}
+        {btn('العميل رفض — إلغاء', () => run('cancel', { note: f.note }), 'btn-danger')}
+      </>)}
+    </>
+  }
+
+  if (stage === 'collecting_cost' && is('fm_admin')) body = <>
+    {order.review_note && <div className="alert alert-amber">{order.review_note}</div>}
+    <div className="form-grid">
+      {input('customer_name', 'اسم العميل', 'text', order.customer_name)}
+      {input('customer_phone', 'هاتف العميل', 'text', order.customer_phone || '')}
+    </div>
+    <div className="form-grid">
+      {input('unit_number', 'رقم الوحدة', 'text', order.unit_number)}
+      {input('estimated_cost', 'التكلفة (ج.م)', 'number', order.estimated_cost ?? '')}
+    </div>
+    {btn('💾 حفظ التعديلات', () => run('fm_edit', { customer_name: f.customer_name, customer_phone: f.customer_phone, unit_number: f.unit_number, estimated_cost: String(f.estimated_cost ?? '') }), 'btn-ghost')}
+    <div className="field" style={{ marginTop: 14 }}><label>إثبات الدفع POP {hasPop && '✅ مرفوع'}</label><input type="file" accept="image/*,application/pdf" disabled={busy} onChange={e => upload(e, { stage: 'before', kind: 'pop' })} /></div>
+    {note('ملاحظة (مطلوبة للـ Compensation أو الإلغاء)')}
+    {row(<>
+      {btn('تم الدفع', () => run('mark_paid'), 'btn-primary', !hasPop)}
+      {btn('تم إبلاغ العميل ولم يدفع', () => run('mark_unpaid', { note: f.note }), 'btn-ghost')}
+      {btn('Compensation (محتاج موافقة المدير)', () => run('request_compensation', { note: f.note }), 'btn-ghost')}
+      {btn('إلغاء الطلب', () => run('cancel', { note: f.note }), 'btn-danger')}
+    </>)}
+  </>
+
+  if (stage === 'compensation_approval' && isAdmin) body = <>
+    {note('ملاحظة (مطلوبة للرفض)')}
+    {row(<>
+      {btn('موافقة على Compensation', () => run('approve_compensation'))}
+      {btn('رفض', () => run('reject_compensation', { note: f.note }), 'btn-danger')}
+    </>)}
+  </>
+
+  if (stage === 'ready' && is('provider_admin')) body = <>
+    <div className="alert alert-info">مدفوع وجاهز للتشغيل. خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابعت للموقع.</div>
+    {btn('إرسال لـ On-site Manager', () => run('send_to_site'))}
+  </>
+
+  if (stage === 'execution' && is('provider_site_manager', 'provider_admin')) {
+    const canFinish = is('provider_site_manager')
+    body = <>
+      {order.review_note && <div className="alert alert-amber">ملاحظات المراجعة: {order.review_note}</div>}
+      {note('بتعملوا إيه النهارده؟')}
+      {canFinish && !hasAfter && <div className="muted" style={{ fontSize: 13 }}>ارفع صورة «بعد انتهاء العمل» من قسم رفع الصور علشان تقدر تنهي.</div>}
+      {row(<>
+        {btn('إضافة تحديث يومي', () => run('daily_update', { note: f.note }), 'btn-ghost')}
+        {canFinish && btn('خلص الشغل — Works Verifying', () => run('finish_work', { note: f.note }), 'btn-primary', !hasAfter)}
+      </>)}
+    </>
+  }
+
+  if (stage === 'verifying' && is('opm_site_eng')) body = <>
+    {note('ملاحظات (مطلوبة لو الشغل محتاج تعديل)')}
+    {row(<>
+      {btn('أؤكد إن الأعمال تمت ومطابقة — إغلاق', () => run('verify_ok', { note: f.note }))}
+      {btn('رجوع للتنفيذ', () => run('verify_reject', { note: f.note }), 'btn-danger')}
+    </>)}
+  </>
+
+  if (stage === 'closed' || stage === 'cancelled') return null
+
+  return (
+    <div className="card card-pad" style={{ marginTop: 16, border: body ? '2px solid var(--brand)' : undefined }}>
+      <div className="section-title" style={{ marginTop: 0 }}>{STAGE_LABELS[stage]}</div>
+      {body || <div className="muted" style={{ fontSize: 13 }}>الطلب دلوقتي عند: <b>{ROLE_LABEL[STAGE_OWNER[stage]]}</b></div>}
+    </div>
+  )
+}

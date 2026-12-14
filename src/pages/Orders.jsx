@@ -1,24 +1,24 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase, logAction, sendNotification } from '../lib/supabaseClient'
+import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { StatusBadge, PriorityBadge, STATUS_LABELS, PRIORITY_OPTIONS } from '../components/Badges'
+import { StageBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
+import { STAGE_LABELS } from '../lib/roles'
 
-const STATUS_OPTIONS = ['new', 'assigned', 'scheduled', 'awaiting_workers', 'in_progress', 'stopped', 'completed', 'overdue']
 
 export default function Orders() {
   const { profile } = useAuth()
-  const isAdmin = profile?.role === 'admin'
+  const canCreate = ['admin', 'fm_dispatcher'].includes(profile?.role)
   const [orders, setOrders] = useState([])
   const [specialties, setSpecialties] = useState([])
   const [loading, setLoading] = useState(true)
-  const [filters, setFilters] = useState({ status: '', specialty_id: '', q: '' })
+  const [filters, setFilters] = useState({ stage: '', specialty_id: '', q: '' })
   const [showForm, setShowForm] = useState(false)
 
   async function load() {
     setLoading(true)
-    let q = supabase.from('orders').select('id, order_number, unit_number, customer_name, priority, status, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
-    if (filters.status) q = q.eq('status', filters.status)
+    let q = supabase.from('orders').select('id, order_number, unit_number, customer_name, priority, status, stage, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
+    if (filters.stage) q = q.eq('stage', filters.stage)
     if (filters.specialty_id) q = q.eq('specialty_id', filters.specialty_id)
     const { data } = await q
     let rows = data || []
@@ -40,16 +40,16 @@ export default function Orders() {
           <h1>طلبات الخدمة المدفوعة</h1>
           <p>{orders.length} طلب مطابق للفلاتر الحالية</p>
         </div>
-        {isAdmin && <button className="btn btn-amber" onClick={() => setShowForm(true)}>+ طلب خدمة مدفوعة جديد</button>}
+        {canCreate && <button className="btn btn-amber" onClick={() => setShowForm(true)}>+ طلب خدمة مدفوعة جديد</button>}
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 16 }}>
         <div className="form-grid cols-3">
           <div className="field" style={{ marginBottom: 0 }}>
-            <label>الحالة</label>
-            <select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}>
+            <label>المرحلة</label>
+            <select value={filters.stage} onChange={e => setFilters({ ...filters, stage: e.target.value })}>
               <option value="">الكل</option>
-              {STATUS_OPTIONS.map(s => <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>)}
+              {Object.entries(STAGE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           <div className="field" style={{ marginBottom: 0 }}>
@@ -70,7 +70,7 @@ export default function Orders() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الأولوية</th><th>الحالة</th><th>تاريخ الإنشاء</th></tr>
+              <tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الأولوية</th><th>المرحلة</th><th>تاريخ الإنشاء</th></tr>
             </thead>
             <tbody>
               {loading && <tr><td colSpan={8} className="muted" style={{ padding: 20 }}>جارِ التحميل...</td></tr>}
@@ -83,7 +83,7 @@ export default function Orders() {
                   <td>{o.specialties?.name}</td>
                   <td>{o.contractors?.name || '—'}</td>
                   <td><PriorityBadge priority={o.priority} /></td>
-                  <td><StatusBadge status={o.status} /></td>
+                  <td><StageBadge stage={o.stage} status={o.status} /></td>
                   <td className="muted">{new Date(o.created_at).toLocaleDateString('ar-EG')}</td>
                 </tr>
               ))}
@@ -99,7 +99,6 @@ export default function Orders() {
 
 function NewOrderModal({ onClose, onCreated }) {
   const { profile } = useAuth()
-  const isAdmin = profile?.role === 'admin'
   const [specialties, setSpecialties] = useState([])
   const [allContractors, setAllContractors] = useState([])
   const [contractorSpecialties, setContractorSpecialties] = useState([])
@@ -195,22 +194,12 @@ function NewOrderModal({ onClose, onCreated }) {
       priority: form.priority,
       workers_required: form.specialty_id ? form.workers_required : 1,
       contractor_id: form.contractor_id || null,
-      status: form.contractor_id ? 'assigned' : 'new',
       planned_duration_minutes: durationMinutes,
       created_by: profile.id,
     }
     const { data, error } = await supabase.from('orders').insert(payload).select().single()
     if (!error) {
       logAction(profile.id, 'order_created', { order_number: data.order_number }, data.id)
-      if (form.contractor_id) {
-        logAction(profile.id, 'order_assigned_to_contractor', { contractor_id: form.contractor_id }, data.id)
-        const [{ data: cp }, { data: cd }] = await Promise.all([
-          supabase.from('profiles').select('id, phone').eq('contractor_id', form.contractor_id).eq('role', 'contractor').single(),
-          supabase.from('contractors').select('phone').eq('id', form.contractor_id).single(),
-        ])
-        const contractorPhone = cp?.phone || cd?.phone
-        if (cp) sendNotification(cp.id, `📋 طلب جديد #${data.order_number} (${form.unit_number}) مُسند إليك. يرجى المعاينة الميدانية.`, data.id, 'order_assigned', contractorPhone)
-      }
       onCreated()
     } else {
       alert('خطأ: ' + error.message)
@@ -272,7 +261,7 @@ function NewOrderModal({ onClose, onCreated }) {
               <div className="field">
                 <label>التخصص (اختياري)</label>
                 <select value={form.specialty_id} onChange={e => setForm({ ...form, specialty_id: e.target.value })}>
-                  <option value="">يحدده المقاول في المعاينة</option>
+                  <option value="">يحدده المقاول</option>
                   {availableSpecialties.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
@@ -284,7 +273,7 @@ function NewOrderModal({ onClose, onCreated }) {
               )}
             </div>
             {!form.specialty_id && (
-              <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ لو سبت التخصص فاضي، المقاول هيحدده هو وعدد العمال أثناء المعاينة الميدانية.</div>
+              <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ لو سبت التخصص فاضي، الـ Provider Dispatcher هيحدده بعد ما يكلم العميل.</div>
             )}
 
             <div className="alert alert-info" style={{ fontSize: 13 }}>⏰ الموعد النهائي بيتحسب تلقائي من الأولوية بأيام العمل (اليوم = شيفت من 9 ص لـ 5 م)، ومن غير يوم الجمعة والإجازات الرسمية.</div>
@@ -292,7 +281,7 @@ function NewOrderModal({ onClose, onCreated }) {
             {/* تنبيه الطاقة */}
             {capacity && (
               noCapacity ? (
-                <div className="alert alert-bad">⚠️ لا يوجد عمال متاحون حالياً في تخصص {capacity.specialty_name} لتنفيذ طلب جديد. سيُنشأ الطلب وسيظهر "في انتظار العمال".</div>
+                <div className="alert alert-bad">⚠️ لا يوجد عمال متاحون حالياً في تخصص {capacity.specialty_name} لتنفيذ طلب جديد. الطلب هيتسجل عادي، بس مش هيتحدد ميعاد لحد ما يبقى فيه فني متاح.</div>
               ) : (
                 <div className="alert alert-info">يوجد {capacity.available_workers} عامل متاح في تخصص {capacity.specialty_name}.</div>
               )

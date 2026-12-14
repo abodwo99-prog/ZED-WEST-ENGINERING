@@ -32,13 +32,13 @@ function AppRoutes() {
       <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Layout><Orders /></Layout></ProtectedRoute>} />
       <Route path="/orders/:id" element={<ProtectedRoute><Layout><OrderDetail /></Layout></ProtectedRoute>} />
-      <Route path="/capacity" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><Capacity /></Layout></ProtectedRoute>} />
-      <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'contractor']}><Layout><Attendance /></Layout></ProtectedRoute>} />
-      <Route path="/workers" element={<ProtectedRoute><Layout><Workers /></Layout></ProtectedRoute>} />
+      <Route path="/capacity" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'provider_admin']}><Layout><Capacity /></Layout></ProtectedRoute>} />
+      <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'provider_admin']}><Layout><Attendance /></Layout></ProtectedRoute>} />
+      <Route path="/workers" element={<ProtectedRoute roles={['admin', 'viewer', 'provider_dispatcher', 'provider_admin', 'provider_site_manager']}><Layout><Workers /></Layout></ProtectedRoute>} />
       <Route path="/contractors" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><Contractors /></Layout></ProtectedRoute>} />
       <Route path="/specialties" element={<ProtectedRoute roles={['admin']}><Layout><Specialties /></Layout></ProtectedRoute>} />
-      <Route path="/reports" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><Reports /></Layout></ProtectedRoute>} />
-      <Route path="/order-log" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><OrderLog /></Layout></ProtectedRoute>} />
+      <Route path="/reports" element={<ProtectedRoute roles={['admin', 'viewer', 'opm_site_eng']}><Layout><Reports /></Layout></ProtectedRoute>} />
+      <Route path="/order-log" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><OrderLog /></Layout></ProtectedRoute>} />
       <Route path="/holidays" element={<ProtectedRoute roles={['admin']}><Layout><Holidays /></Layout></ProtectedRoute>} />
       <Route path="/accounts" element={<ProtectedRoute roles={['admin']}><Layout><Accounts /></Layout></ProtectedRoute>} />
     </Routes>
