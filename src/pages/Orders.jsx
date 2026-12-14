@@ -20,7 +20,8 @@ export default function Orders() {
     let q = supabase.from('orders').select('id, order_number, unit_number, customer_name, priority, status, stage, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
     if (filters.stage) q = q.eq('stage', filters.stage)
     if (filters.specialty_id) q = q.eq('specialty_id', filters.specialty_id)
-    const { data } = await q
+    const { data, error } = await q
+    if (error) alert('خطأ في تحميل الطلبات: ' + error.message)
     let rows = data || []
     if (filters.q) {
       const term = filters.q.trim()
@@ -200,6 +201,14 @@ function NewOrderModal({ onClose, onCreated }) {
     const { data, error } = await supabase.from('orders').insert(payload).select().single()
     if (!error) {
       logAction(profile.id, 'order_created', { order_number: data.order_number }, data.id)
+      // لو المقاول متحدد من الأول، الطلب يتبعت لـ Provider Dispatcher على طول
+      if (form.contractor_id) {
+        const { error: sendError } = await supabase.rpc('order_action', {
+          p_order_id: data.id, p_action: 'send_to_provider',
+          p_data: { contractor_id: form.contractor_id, priority: form.priority },
+        })
+        if (sendError) alert('الطلب اتسجل بس ماتبعتش للمقاول: ' + sendError.message)
+      }
       onCreated()
     } else {
       alert('خطأ: ' + error.message)
@@ -289,7 +298,7 @@ function NewOrderModal({ onClose, onCreated }) {
           </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-ghost" onClick={onClose}>إلغاء</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'جارِ الحفظ...' : 'إنشاء الطلب'}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'جارِ الحفظ...' : form.contractor_id ? 'إنشاء وإرسال للمقاول' : 'إنشاء الطلب'}</button>
           </div>
         </form>
       </div>
