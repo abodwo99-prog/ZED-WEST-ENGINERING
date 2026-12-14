@@ -1,5 +1,6 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "إنشاء وإرسال للمقاول": "Create and send to contractor",
  "ملغي": "Cancelled",
  "المرحلة": "Stage",
  "تبع أنهي مقاول؟": "Which contractor?",
