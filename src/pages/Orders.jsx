@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, logAction, sendNotification } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { StatusBadge, PriorityBadge, STATUS_LABELS } from '../components/Badges'
+import { StatusBadge, PriorityBadge, STATUS_LABELS, PRIORITY_OPTIONS } from '../components/Badges'
 
 const STATUS_OPTIONS = ['new', 'assigned', 'scheduled', 'awaiting_workers', 'in_progress', 'stopped', 'completed', 'overdue']
 
@@ -37,10 +37,10 @@ export default function Orders() {
     <div>
       <div className="page-header">
         <div>
-          <h1>طلبات الإصلاح</h1>
+          <h1>طلبات الخدمة المدفوعة</h1>
           <p>{orders.length} طلب مطابق للفلاتر الحالية</p>
         </div>
-        {isAdmin && <button className="btn btn-amber" onClick={() => setShowForm(true)}>+ طلب إصلاح جديد</button>}
+        {isAdmin && <button className="btn btn-amber" onClick={() => setShowForm(true)}>+ طلب خدمة مدفوعة جديد</button>}
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 16 }}>
@@ -107,8 +107,8 @@ function NewOrderModal({ onClose, onCreated }) {
   const [pasteText, setPasteText] = useState('')
   const [form, setForm] = useState({
     unit_number: '', unit_stage: '', customer_name: '', customer_phone: '',
-    problem_description: '', contractor_id: '', specialty_id: '', priority: 'normal',
-    workers_required: 1, deadline_time: '',
+    problem_description: '', contractor_id: '', specialty_id: '', priority: '2',
+    workers_required: 1,
   })
   const [saving, setSaving] = useState(false)
 
@@ -159,10 +159,9 @@ function NewOrderModal({ onClose, onCreated }) {
     // تحويل الأولوية
     if (data['priority']) {
       const p = data['priority'].toLowerCase()
-      if (['high', 'urgent', 'عاجل', 'مرتفع', 'critical', 'حرج'].includes(p)) newForm.priority = 'urgent'
-      else if (['low', 'منخفض'].includes(p)) newForm.priority = 'normal'
-      else if (['medium', 'متوسط'].includes(p)) newForm.priority = 'normal'
-      else newForm.priority = 'normal'
+      if (['1', 'p1', 'high', 'urgent', 'عاجل', 'مرتفع', 'critical', 'حرج'].includes(p)) newForm.priority = '1'
+      else if (['3', 'p3', 'low', 'منخفض'].includes(p)) newForm.priority = '3'
+      else newForm.priority = '2'
     }
 
     setForm(newForm)
@@ -178,17 +177,12 @@ function NewOrderModal({ onClose, onCreated }) {
     e.preventDefault()
     setSaving(true)
 
-    // حساب الموعد النهائي
-    let deadline = null
+    // الموعد النهائي بيتحسب تلقائي في قاعدة البيانات من الأولوية
+    // (شيفت 8 ساعات في اليوم ومن غير الإجازات الرسمية)
     let durationMinutes = null
-    if (form.deadline_time) {
-      deadline = new Date(form.deadline_time).toISOString()
-      durationMinutes = Math.round((new Date(form.deadline_time) - new Date()) / 60000)
-    } else if (form.specialty_id) {
+    if (form.specialty_id) {
       const specialty = specialties.find(s => s.id === form.specialty_id)
-      durationMinutes = form.priority === 'urgent' ? specialty?.default_duration_urgent_minutes : specialty?.default_duration_normal_minutes
-      const startTime = new Date()
-      deadline = new Date(startTime.getTime() + (durationMinutes || 480) * 60000).toISOString()
+      durationMinutes = (form.priority === '1' ? specialty?.default_duration_urgent_minutes : specialty?.default_duration_normal_minutes) || null
     }
 
     const payload = {
@@ -203,8 +197,6 @@ function NewOrderModal({ onClose, onCreated }) {
       contractor_id: form.contractor_id || null,
       status: form.contractor_id ? 'assigned' : 'new',
       planned_duration_minutes: durationMinutes,
-      start_time: deadline ? new Date().toISOString() : null,
-      deadline_time: deadline || null,
       created_by: profile.id,
     }
     const { data, error } = await supabase.from('orders').insert(payload).select().single()
@@ -228,14 +220,10 @@ function NewOrderModal({ onClose, onCreated }) {
 
   const noCapacity = capacity && capacity.available_workers <= 0
 
-  // تاريخ ووقت للـ deadline input
-  const now = new Date()
-  const minDatetime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}T${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
-
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 700 }}>
-        <div className="modal-header"><h3>طلب إصلاح جديد</h3><button className="modal-close" onClick={onClose}>×</button></div>
+        <div className="modal-header"><h3>طلب خدمة مدفوعة جديد</h3><button className="modal-close" onClick={onClose}>×</button></div>
         <form onSubmit={submit}>
           <div className="modal-body">
             {/* لصق بيانات التذكرة */}
@@ -274,8 +262,7 @@ function NewOrderModal({ onClose, onCreated }) {
               <div className="field">
                 <label>الأولوية</label>
                 <select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}>
-                  <option value="normal">عادي</option>
-                  <option value="urgent">عاجل</option>
+                  {PRIORITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
             </div>
@@ -300,14 +287,7 @@ function NewOrderModal({ onClose, onCreated }) {
               <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ لو سبت التخصص فاضي، المقاول هيحدده هو وعدد العمال أثناء المعاينة الميدانية.</div>
             )}
 
-            {/* الموعد النهائي - الأدمن بس يقدر يحدده */}
-            {isAdmin && (
-              <div className="field">
-                <label>⏰ الموعد النهائي للطلب (اختياري — لو مش محدد هيتحسب تلقائي من التخصص)</label>
-                <input type="datetime-local" value={form.deadline_time} min={minDatetime}
-                  onChange={e => setForm({ ...form, deadline_time: e.target.value })} />
-              </div>
-            )}
+            <div className="alert alert-info" style={{ fontSize: 13 }}>⏰ الموعد النهائي بيتحسب تلقائي من الأولوية بساعات العمل (شيفت 8 ساعات في اليوم)، ومن غير أيام الإجازات الرسمية.</div>
 
             {/* تنبيه الطاقة */}
             {capacity && (

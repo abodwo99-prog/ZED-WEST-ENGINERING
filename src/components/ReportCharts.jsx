@@ -87,9 +87,12 @@ export function StatusDonut({ orders }) {
 }
 
 export function PriorityBar({ orders }) {
-  const u = orders.filter(o => o.priority === 'urgent').length
-  const n = orders.length - u
-  const data = [{ name: 'عاجل', value: u, fill: C.bad }, { name: 'عادي', value: n, fill: C.info }]
+  const count = p => orders.filter(o => String(o.priority) === p).length
+  const data = [
+    { name: 'أولوية 1', value: count('1'), fill: C.bad },
+    { name: 'أولوية 2', value: count('2'), fill: C.amber },
+    { name: 'أولوية 3', value: count('3'), fill: C.info },
+  ]
   return (
     <ChartCard title="الطلبات حسب الأولوية">
       <BarChart data={data}>

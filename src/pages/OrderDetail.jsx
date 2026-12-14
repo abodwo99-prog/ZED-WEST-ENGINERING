@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase, logAction, sendNotification } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { StatusBadge, PriorityBadge } from '../components/Badges'
+import { StatusBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { WHATSAPP_TEMPLATES } from '../lib/whatsapp'
 
@@ -168,14 +168,13 @@ export default function OrderDetail() {
   async function scheduleOrder(appointmentLocal, durationMinutes) {
     const start = new Date(appointmentLocal)
     const duration = Number(durationMinutes) || order.planned_duration_minutes || 480
-    const deadline = new Date(start.getTime() + duration * 60000)
+    // الموعد النهائي ثابت من الأولوية — تحديد موعد الزيارة مابيغيروش
     await supabase.from('orders').update({
       status: 'scheduled',
       scheduled_at: start.toISOString(),
-      deadline_time: deadline.toISOString(),
       planned_duration_minutes: duration,
     }).eq('id', id)
-    logAction(profile.id, 'order_scheduled', { scheduled_at: start.toISOString(), deadline_time: deadline.toISOString(), duration_minutes: duration }, id)
+    logAction(profile.id, 'order_scheduled', { scheduled_at: start.toISOString(), duration_minutes: duration }, id)
     // لو الأدمن هو اللي حدد الموعد، نبعت إشعار للمقاول
     if (isAdmin && order.contractor_id) {
       const [{ data: cp }, { data: cd }] = await Promise.all([
@@ -335,7 +334,7 @@ export default function OrderDetail() {
               <div><b>التخصص:</b> {order.specialties?.name}</div>
               <div><b>المقاول:</b> {order.contractors?.name || '— لم يُسند بعد'}</div>
               <div><b>موعد التنفيذ:</b> {order.scheduled_at ? new Date(order.scheduled_at).toLocaleString('ar-EG') : '—'}</div>
-              <div><b>الموعد النهائي:</b> {order.deadline_time ? new Date(order.deadline_time).toLocaleString('ar-EG') : '—'}</div>
+              <div><b>الموعد النهائي:</b> {order.deadline_time ? new Date(order.deadline_time).toLocaleString('ar-EG') : '—'}{order.status !== 'completed' && <WorkHoursLeft deadline={order.deadline_time} />}</div>
               <div><b>عدد العمال المطلوب:</b> {order.workers_required} — مخصص: {assignedWorkers.length}</div>
               <div><b>سجّله:</b> {creatorLabel || '—'}</div>
             </div>
@@ -462,7 +461,7 @@ export default function OrderDetail() {
 
           {order.status === 'completed' && (
             <div className="card card-pad" style={{ marginTop: 16 }}>
-              <div className="section-title" style={{ marginTop: 0 }}>نتيجة الإصلاح</div>
+              <div className="section-title" style={{ marginTop: 0 }}>نتيجة الخدمة</div>
               <div style={{ fontSize: 13.5, marginBottom: 8 }}>
                 {order.repair_result === 'fully_resolved' && '✅ تم الحل بالكامل'}
                 {order.repair_result === 'partially_resolved' && '🟡 تم الحل جزئياً'}
@@ -537,6 +536,22 @@ function describeAction(action, details) {
   return map[action] || action
 }
 
+// الوقت المتبقي بساعات العمل (شيفت 8 ساعات، من غير الإجازات الرسمية)
+function WorkHoursLeft({ deadline }) {
+  const [hours, setHours] = useState(null)
+  useEffect(() => {
+    if (!deadline) return
+    supabase.rpc('work_hours_between', { p_from: new Date().toISOString(), p_to: deadline })
+      .then(({ data, error }) => { if (!error && data != null) setHours(Number(data)) })
+  }, [deadline])
+  if (hours == null) return null
+  return (
+    <div className={hours >= 0 ? 'muted' : undefined} style={{ fontSize: 12.5, color: hours < 0 ? 'var(--bad)' : undefined }}>
+      <span>{hours >= 0 ? 'المتبقي:' : 'متأخر بمقدار:'}</span> <b>{Math.abs(hours).toFixed(1)}</b> <span>ساعة عمل</span>
+    </div>
+  )
+}
+
 function ScheduleForm({ order, onSchedule }) {
   const [appointment, setAppointment] = useState(
     order.scheduled_at ? new Date(new Date(order.scheduled_at).getTime() - new Date(order.scheduled_at).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''
@@ -579,7 +594,12 @@ function ScheduleForm({ order, onSchedule }) {
       </div>
       {preview && (
         <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
-          الموعد النهائي المتوقع: <b>{preview.toLocaleString('ar-EG')}</b>
+          نهاية التنفيذ المتوقعة: <b>{preview.toLocaleString('ar-EG')}</b>
+        </div>
+      )}
+      {order.deadline_time && (
+        <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
+          الموعد النهائي للطلب (حسب الأولوية): <b>{new Date(order.deadline_time).toLocaleString('ar-EG')}</b>
         </div>
       )}
       <button className="btn btn-primary" disabled={!appointment || saving} onClick={handleSave}>
@@ -775,7 +795,7 @@ function ImagesPanel({ orderId, images, onChange, actorId }) {
       <div className="form-grid cols-3">
         <div className="field"><label>صورة المعاينة (عند زيارة المكان)</label><input type="file" accept="image/*" onChange={e => upload(e, 'before')} disabled={uploading} /></div>
         <div className="field"><label>أثناء التنفيذ</label><input type="file" accept="image/*" onChange={e => upload(e, 'during')} disabled={uploading} /></div>
-        <div className="field"><label>بعد الإصلاح (مطلوبة للإغلاق)</label><input type="file" accept="image/*" onChange={e => upload(e, 'after')} disabled={uploading} /></div>
+        <div className="field"><label>بعد التنفيذ (مطلوبة للإغلاق)</label><input type="file" accept="image/*" onChange={e => upload(e, 'after')} disabled={uploading} /></div>
       </div>
       {uploading && <div className="muted" style={{ fontSize: 12.5 }}>جارِ الرفع...</div>}
     </div>
@@ -812,7 +832,7 @@ function InspectionForm({ order, specialties, onDone }) {
     if (!specialtyId) return alert('يجب اختيار التخصص الأساسي')
     setSaving(true)
     const specialty = specialties.find(s => s.id === specialtyId)
-    const durationMinutes = (order.priority === 'urgent'
+    const durationMinutes = (order.priority === '1'
       ? specialty?.default_duration_urgent_minutes
       : specialty?.default_duration_normal_minutes) || 480
     const startTime = new Date()
@@ -987,12 +1007,13 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
     customer_name: order.customer_name || '',
     customer_phone: order.customer_phone || '',
     problem_description: order.problem_description || '',
-    priority: order.priority || 'normal',
+    priority: order.priority || '2',
     status: order.status || 'new',
     workers_required: order.workers_required || 1,
     specialty_id: order.specialty_id || '',
     deadline_time: order.deadline_time ? toLocalInput(order.deadline_time) : '',
   })
+  const initialDeadline = order.deadline_time ? toLocalInput(order.deadline_time) : ''
   const [saving, setSaving] = useState(false)
 
   const STATUS_OPTIONS = [
@@ -1018,7 +1039,8 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
       workers_required: form.workers_required,
       specialty_id: form.specialty_id || null,
     }
-    if (form.deadline_time) update.deadline_time = new Date(form.deadline_time).toISOString()
+    // نبعت الموعد النهائي بس لو المشرف غيّره بإيده (غير كده بيتحسب تلقائي من الأولوية)
+    if (form.deadline_time && form.deadline_time !== initialDeadline) update.deadline_time = new Date(form.deadline_time).toISOString()
     await onSave(update)
     setSaving(false)
   }
@@ -1034,8 +1056,7 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
         <div className="field"><label>هاتف العميل</label><input value={form.customer_phone} onChange={e => setForm({...form, customer_phone: e.target.value})} /></div>
         <div className="field"><label>الأولوية</label>
           <select value={form.priority} onChange={e => setForm({...form, priority: e.target.value})}>
-            <option value="normal">عادي</option>
-            <option value="urgent">عاجل</option>
+            {PRIORITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
       </div>
@@ -1055,7 +1076,7 @@ function EditOrderForm({ order, specialties, onSave, onCancel }) {
           {specialties.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </div>
-      <div className="field"><label>الموعد النهائي</label>
+      <div className="field"><label>الموعد النهائي (بيتحسب تلقائي من الأولوية — غيّره بس لو عايز تمديد يدوي)</label>
         <input type="datetime-local" value={form.deadline_time} onChange={e => setForm({...form, deadline_time: e.target.value})} />
       </div>
       <div className="field"><label>وصف المشكلة</label>
@@ -1132,7 +1153,7 @@ function CloseForm({ hasAfterImage, onClose, order }) {
   return (
     <div className="card card-pad" style={{ marginTop: 16 }}>
       <div className="section-title" style={{ marginTop: 0 }}>إغلاق الطلب</div>
-      {!hasAfterImage && <div className="alert alert-amber">يجب رفع صورة بعد الإصلاح قبل إغلاق الطلب.</div>}
+      {!hasAfterImage && <div className="alert alert-amber">يجب رفع صورة بعد التنفيذ قبل إغلاق الطلب.</div>}
 
       {/* ملخص الأسعار */}
       {(order?.parts_cost || order?.materials_cost || order?.labor_cost) ? (
@@ -1158,7 +1179,7 @@ function CloseForm({ hasAfterImage, onClose, order }) {
         )}
       </div>
 
-      <div className="field"><label>نتيجة الإصلاح</label>
+      <div className="field"><label>نتيجة الخدمة</label>
         <select value={result} onChange={e => setResult(e.target.value)}>
           <option value="fully_resolved">تم الحل بالكامل</option>
           <option value="partially_resolved">تم الحل جزئياً</option>

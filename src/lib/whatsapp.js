@@ -24,9 +24,9 @@ export function buildWhatsAppLink(phone, message) {
 
 export const WHATSAPP_TEMPLATES = {
   orderCreated: (order) =>
-    `مرحباً ${order.customer_name}،\nتم استلام طلب الإصلاح الخاص بوحدتكم رقم ${order.unit_number} برقم متابعة #${order.order_number}.\nسيتم التواصل معكم لتحديد موعد التنفيذ.`,
+    `مرحباً ${order.customer_name}،\nتم استلام طلب الخدمة المدفوعة الخاص بوحدتكم رقم ${order.unit_number} برقم متابعة #${order.order_number}.\nسيتم التواصل معكم لتحديد موعد التنفيذ.`,
   orderAssigned: (order) =>
-    `مرحباً ${order.customer_name}،\nجاري العمل على طلب الإصلاح رقم #${order.order_number} الخاص بوحدتكم ${order.unit_number}.\nنشكر تعاونكم.`,
+    `مرحباً ${order.customer_name}،\nجاري العمل على طلب الخدمة المدفوعة رقم #${order.order_number} الخاص بوحدتكم ${order.unit_number}.\nنشكر تعاونكم.`,
   ratingRequest: (order, ratingUrl) =>
-    `مرحباً ${order.customer_name}،\nتم الانتهاء من إصلاح وحدتكم رقم ${order.unit_number} (طلب #${order.order_number}).\nنسعد بتقييمكم للخدمة من خلال الرابط التالي:\n${ratingUrl}`,
+    `مرحباً ${order.customer_name}،\nتم الانتهاء من طلب الخدمة الخاص بوحدتكم رقم ${order.unit_number} (طلب #${order.order_number}).\nنسعد بتقييمكم للخدمة من خلال الرابط التالي:\n${ratingUrl}`,
 }

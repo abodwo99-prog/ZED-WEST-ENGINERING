@@ -15,6 +15,7 @@ import Contractors from './pages/Contractors'
 import Specialties from './pages/Specialties'
 import Accounts from './pages/Accounts'
 import OrderLog from './pages/OrderLog'
+import Holidays from './pages/Holidays'
 const Reports = lazy(() => import('./pages/Reports'))
 import PublicRating from './pages/PublicRating'
 
@@ -38,6 +39,7 @@ function AppRoutes() {
       <Route path="/specialties" element={<ProtectedRoute roles={['admin']}><Layout><Specialties /></Layout></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><Reports /></Layout></ProtectedRoute>} />
       <Route path="/order-log" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><OrderLog /></Layout></ProtectedRoute>} />
+      <Route path="/holidays" element={<ProtectedRoute roles={['admin']}><Layout><Holidays /></Layout></ProtectedRoute>} />
       <Route path="/accounts" element={<ProtectedRoute roles={['admin']}><Layout><Accounts /></Layout></ProtectedRoute>} />
     </Routes>
     </Suspense>
