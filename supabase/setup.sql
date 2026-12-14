@@ -1630,7 +1630,7 @@ where status <> 'completed' and deadline_time is distinct from sla_due_at
 notify pgrst, 'reload schema';
 
 -- ========================================================================
--- (16) المهلة بأيام العمل — شيفت 9 ص لـ 5 م + الجمعة والسبت إجازة — نفس ملف supabase/16-sla-working-days-9to5.sql
+-- (16) المهلة بأيام العمل — شيفت 9 ص لـ 5 م + الجمعة إجازة — نفس ملف supabase/16-sla-working-days-9to5.sql
 -- ========================================================================
 
 -- عدد ساعات العمل لكل أولوية = عدد الأيام × ساعات الشيفت
@@ -1640,13 +1640,13 @@ create or replace function priority_hours(p priority_level) returns numeric as $
 $$ language sql stable security definer set search_path = public;
 
 alter table work_calendar alter column shift_start set default '09:00';
-alter table work_calendar alter column weekend_days set default '{5,6}';
+alter table work_calendar alter column weekend_days set default '{5}';
 
--- الجمعة (5) والسبت (6) إجازة أسبوعية دايماً، ولو الشيفت لسه على الافتراضي القديم (8 ص) نخليه 9 ص.
+-- الجمعة (5) إجازة أسبوعية دايماً (السبت يوم عمل)، ولو الشيفت لسه على الافتراضي القديم (8 ص) نخليه 9 ص.
 -- تعديل الصف ده بيعيد حساب مواعيد الطلبات المفتوحة تلقائي.
 update work_calendar
 set shift_start = case when shift_start = '08:00' then '09:00'::time else shift_start end,
-    weekend_days = (select array_agg(distinct d order by d) from unnest(weekend_days || '{5,6}'::int[]) d),
+    weekend_days = '{5}',
     updated_at = now()
 where id = 1;
 

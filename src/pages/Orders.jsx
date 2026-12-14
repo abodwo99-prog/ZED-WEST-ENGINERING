@@ -287,7 +287,7 @@ function NewOrderModal({ onClose, onCreated }) {
               <div className="alert alert-info" style={{ fontSize: 13, marginBottom: 0 }}>ℹ️ لو سبت التخصص فاضي، المقاول هيحدده هو وعدد العمال أثناء المعاينة الميدانية.</div>
             )}
 
-            <div className="alert alert-info" style={{ fontSize: 13 }}>⏰ الموعد النهائي بيتحسب تلقائي من الأولوية بأيام العمل (اليوم = شيفت من 9 ص لـ 5 م)، ومن غير الجمعة والسبت والإجازات الرسمية.</div>
+            <div className="alert alert-info" style={{ fontSize: 13 }}>⏰ الموعد النهائي بيتحسب تلقائي من الأولوية بأيام العمل (اليوم = شيفت من 9 ص لـ 5 م)، ومن غير يوم الجمعة والإجازات الرسمية.</div>
 
             {/* تنبيه الطاقة */}
             {capacity && (

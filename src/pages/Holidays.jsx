@@ -107,7 +107,7 @@ export default function Holidays() {
                 <input type="number" min={1} max={24} step={0.5} value={cal.shift_hours} onChange={e => setCal({ ...cal, shift_hours: e.target.value })} />
               </div>
             </div>
-            <div className="field"><label>الإجازة الأسبوعية (الجمعة والسبت افتراضياً)</label>
+            <div className="field"><label>الإجازة الأسبوعية (الجمعة افتراضياً)</label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 {DAYS.map(d => (
                   <label key={d.v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500 }}>
