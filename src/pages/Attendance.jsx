@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { supabase, logAction } from '../lib/supabaseClient'
+import WorkerActions from '../components/WorkerActions'
 import { useAuth } from '../context/AuthContext'
 import { isProviderRole } from '../lib/roles'
 
@@ -10,6 +11,8 @@ export default function Attendance() {
   const [workers, setWorkers] = useState([])
   const [attendance, setAttendance] = useState({}) // worker_id -> row
   const [loading, setLoading] = useState(true)
+  const [specialties, setSpecialties] = useState([])
+  const canEdit = ['admin', 'provider_admin'].includes(profile?.role)
 
   async function load() {
     setLoading(true)
@@ -17,6 +20,8 @@ export default function Attendance() {
     if (isProviderRole(profile?.role)) query = query.eq('contractor_id', profile.contractor_id)
     const { data: w } = await query
     setWorkers(w || [])
+    const { data: sp } = await supabase.from('specialties').select('id, name').eq('active', true).order('name')
+    setSpecialties(sp || [])
 
     const { data: a } = await supabase.from('attendance').select('*').eq('attendance_date', today())
     const map = {}
@@ -81,9 +86,10 @@ export default function Attendance() {
                       {(!a || a.status === 'not_recorded') && <span className="badge" style={{ background: 'var(--sand)', color: 'var(--text-dim)' }}>لم يُسجل</span>}
                     </td>
                     <td className="muted">{a?.confirmed_at ? new Date(a.confirmed_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
-                    <td style={{ display: 'flex', gap: 6 }}>
+                    <td style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button className="btn btn-sm btn-ghost" style={{ borderColor: 'var(--good)', color: 'var(--good)' }} onClick={() => setStatus(w.id, 'present')}>حاضر</button>
                       <button className="btn btn-sm btn-ghost" style={{ borderColor: 'var(--bad)', color: 'var(--bad)' }} onClick={() => setStatus(w.id, 'absent')}>غائب</button>
+                      {canEdit && <WorkerActions worker={w} specialties={specialties} onDone={load} />}
                     </td>
                   </tr>
                 )

@@ -1,5 +1,7 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "ماينفعش تحذفه: يا إما متخصص على طلب شغال، يا إما مالكش صلاحية.": "Cannot delete: either assigned to an active order, or you lack permission.",
+ "ليس لديك صلاحية لتعديل العامل": "You don't have permission to edit this worker",
  "إنشاء وإرسال للمقاول": "Create and send to contractor",
  "ملغي": "Cancelled",
  "المرحلة": "Stage",
