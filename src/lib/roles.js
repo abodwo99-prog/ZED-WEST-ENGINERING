@@ -9,7 +9,7 @@ export const ROLE_LABEL = {
   provider_dispatcher: 'Provider Dispatcher',
   provider_admin: 'Provider Admin',
   provider_site_manager: 'Provider On-site Manager',
-  opm_site_eng: 'OPM Site Eng',
+  opm_site_eng: 'OPM Site Supervisor',
 }
 
 export const isProviderRole = role => String(role || '').startsWith('provider_')

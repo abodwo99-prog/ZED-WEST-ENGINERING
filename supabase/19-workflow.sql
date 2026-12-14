@@ -71,7 +71,7 @@ create or replace function user_label(p_uid uuid) returns text as $$
     when 'provider_dispatcher' then ' (Provider Dispatcher)'
     when 'provider_admin' then ' (Provider Admin)'
     when 'provider_site_manager' then ' (On-site Manager)'
-    when 'opm_site_eng' then ' (OPM Site Eng)'
+    when 'opm_site_eng' then ' (OPM Site Supervisor)'
     else '' end
   from profiles where id = p_uid;
 $$ language sql stable security definer set search_path = public;
