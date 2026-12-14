@@ -125,9 +125,9 @@ export default function Workers() {
   async function confirmDelete() {
     if (!delW || delText !== 'حذف') return
     setDelSaving(true)
-    const { error } = await supabase.from('workers').delete().eq('id', delW.id)
-    if (error) {
-      alert('خطأ: ' + error.message)
+    const { data: gone, error } = await supabase.from('workers').delete().eq('id', delW.id).select('id')
+    if (error || !gone?.length) {
+      alert('خطأ: ' + (error?.message || 'ماينفعش تحذفه: يا إما متخصص على طلب شغال، يا إما مالكش صلاحية.'))
       setDelSaving(false)
       return
     }
@@ -183,7 +183,7 @@ export default function Workers() {
                     <td>
                       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                         <button className="btn btn-ghost btn-sm" onClick={() => openEdit(w)}>✏️ تعديل</button>
-                        {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => openDelete(w)}>🗑 حذف</button>}
+                        {canWrite && <button className="btn btn-danger btn-sm" onClick={() => openDelete(w)}>🗑 حذف</button>}
                       </div>
                     </td>
                   )}
