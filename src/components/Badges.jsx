@@ -1,4 +1,5 @@
 import React from 'react'
+import { STAGE_LABELS } from '../lib/roles'
 
 export const STATUS_LABELS = {
   new: 'جديد',
@@ -9,10 +10,23 @@ export const STATUS_LABELS = {
   stopped: 'متوقف',
   completed: 'منتهي',
   overdue: 'متأخر',
+  cancelled: 'ملغي',
 }
 
 export function StatusBadge({ status }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABELS[status] || status}</span>
+}
+
+const STAGE_TONE = { closed: 'completed', cancelled: 'overdue', new: 'new', execution: 'in_progress', ready: 'scheduled' }
+
+// متأخر بيظهر جنب المرحلة
+export function StageBadge({ stage, status }) {
+  return (
+    <>
+      <span className={`badge badge-${STAGE_TONE[stage] || 'assigned'}`}>{STAGE_LABELS[stage] || stage}</span>
+      {status === 'overdue' && <> <span className="badge badge-overdue">متأخر</span></>}
+    </>
+  )
 }
 
 // الأولويات: 1 = 24 ساعة (يوم عمل) ، 2 = 72 ساعة (3 أيام عمل) ، 3 = 120 ساعة (5 أيام عمل)

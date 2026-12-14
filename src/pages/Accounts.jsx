@@ -3,8 +3,8 @@ import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { toLoginEmail, toUsername, LOGIN_DOMAIN } from '../lib/username'
 import UserQrModal from '../components/UserQrModal'
+import { ROLES, ROLE_LABEL, isProviderRole } from '../lib/roles'
 
-const ROLES = ['admin', 'contractor', 'viewer']
 
 export default function Accounts() {
   const { profile } = useAuth()
@@ -52,12 +52,13 @@ export default function Accounts() {
   }
 
   async function saveEdit(id) {
+    if (isProviderRole(editForm.role) && !editForm.contractor_id) { alert('لازم تحدد المستخدم ده تبع أنهي مقاول'); return }
     setSaving(true)
     const update = {
       full_name: editForm.full_name,
       phone: editForm.phone || null,
       role: editForm.role,
-      contractor_id: editForm.contractor_id || null,
+      contractor_id: isProviderRole(editForm.role) ? editForm.contractor_id : null,
       active: editForm.active,
     }
     // منع تعطيل أو تحويل آخر أدمن نشط (حماية إضافية قبل قاعدة البيانات)
@@ -184,7 +185,7 @@ export default function Accounts() {
   }
 
   const filtered = search
-    ? accounts.filter(a => (a.full_name || '').includes(search) || (a.email || '').includes(search) || (a.phone || '').includes(search) || (a.role || '').includes(search))
+    ? accounts.filter(a => (a.full_name || '').includes(search) || (a.email || '').includes(search) || (a.phone || '').includes(search) || (ROLE_LABEL[a.role] || '').toLowerCase().includes(search.toLowerCase()))
     : accounts
 
   return (
@@ -234,13 +235,13 @@ export default function Accounts() {
                       </td>
                       <td>
                         <select value={editForm.role} onChange={e => setEditForm({ ...editForm, role: e.target.value })} style={{ width: 100 }}>
-                          {ROLES.map(r => <option key={r} value={r}>{r === 'admin' ? 'مدير' : r === 'contractor' ? 'مقاول' : 'مشاهد'}</option>)}
+                          {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                         </select>
                       </td>
                       <td>
-                        {editForm.role === 'contractor' ? (
+                        {isProviderRole(editForm.role) ? (
                           <select value={editForm.contractor_id} onChange={e => setEditForm({ ...editForm, contractor_id: e.target.value })} style={{ width: 130 }}>
-                            <option value="">بدون</option>
+                            <option value="">اختر مقاولاً...</option>
                             {contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                           </select>
                         ) : <span className="muted">—</span>}
@@ -264,9 +265,8 @@ export default function Accounts() {
                       <td className="muted" style={{ fontSize: 12.5 }}>{acc.email ? toUsername(acc.email) : '—'}</td>
                       <td>{acc.phone || <span className="muted">—</span>}</td>
                       <td>
-                        <span className={`badge ${acc.role === 'admin' ? '' : acc.role === 'contractor' ? 'badge-amber' : ''}`}
-                          style={acc.role === 'admin' ? { background: 'var(--info-soft)', color: 'var(--info)' } : acc.role === 'contractor' ? {} : { background: 'var(--surface-sunken)', color: 'var(--ink-soft)' }}>
-                          {acc.role === 'admin' ? 'مدير' : acc.role === 'contractor' ? 'مقاول' : 'مشاهد'}
+                        <span className="badge" style={acc.role === 'admin' ? { background: 'var(--info-soft)', color: 'var(--info)' } : { background: 'var(--surface-sunken)', color: 'var(--ink-soft)' }}>
+                          {ROLE_LABEL[acc.role] || acc.role}
                         </span>
                       </td>
                       <td>{acc.contractors?.name || <span className="muted">—</span>}</td>
@@ -315,13 +315,13 @@ export default function Accounts() {
                   <div className="field">
                     <label>الدور</label>
                     <select value={createForm.role} onChange={e => setCreateForm({ ...createForm, role: e.target.value })}>
-                      {ROLES.map(r => <option key={r} value={r}>{r === 'admin' ? 'مدير' : r === 'contractor' ? 'مقاول' : 'مشاهد'}</option>)}
+                      {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                     </select>
                   </div>
-                  {createForm.role === 'contractor' && (
+                  {isProviderRole(createForm.role) && (
                     <div className="field">
-                      <label>المقاول المرتبط</label>
-                      <select value={createForm.contractor_id} onChange={e => setCreateForm({ ...createForm, contractor_id: e.target.value })}>
+                      <label>تبع أنهي مقاول؟</label>
+                      <select required value={createForm.contractor_id} onChange={e => setCreateForm({ ...createForm, contractor_id: e.target.value })}>
                         <option value="">اختر مقاولاً...</option>
                         {contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                       </select>
@@ -356,14 +356,14 @@ export default function Accounts() {
                 <div className="field">
                   <label>الدور</label>
                   <select value={advForm.role} onChange={e => setAdvForm({ ...advForm, role: e.target.value })}>
-                    {ROLES.map(r => <option key={r} value={r}>{r === 'admin' ? 'مدير' : r === 'contractor' ? 'مقاول' : 'مشاهد'}</option>)}
+                    {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </select>
                 </div>
-                {advForm.role === 'contractor' && (
+                {isProviderRole(advForm.role) && (
                   <div className="field">
-                    <label>المقاول المرتبط</label>
+                    <label>تبع أنهي مقاول؟</label>
                     <select value={advForm.contractor_id} onChange={e => setAdvForm({ ...advForm, contractor_id: e.target.value })}>
-                      <option value="">بدون</option>
+                      <option value="">اختر مقاولاً...</option>
                       {contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   </div>

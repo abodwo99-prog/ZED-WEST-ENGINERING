@@ -1,0 +1,48 @@
+// الأدوار ومراحل الطلب — نفس القيم اللي في supabase/19-workflow.sql
+export const ROLES = ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'provider_site_manager', 'opm_site_eng']
+
+export const ROLE_LABEL = {
+  admin: 'مدير',
+  viewer: 'مشاهد',
+  fm_dispatcher: 'FM Dispatcher (OPM)',
+  fm_admin: 'FM Admin (OPM)',
+  provider_dispatcher: 'Provider Dispatcher',
+  provider_admin: 'Provider Admin',
+  provider_site_manager: 'Provider On-site Manager',
+  opm_site_eng: 'OPM Site Eng',
+}
+
+export const isProviderRole = role => String(role || '').startsWith('provider_')
+
+export const STAGE_LABELS = {
+  new: 'New Order',
+  assigned: 'Assigned',
+  working_diagnosis: 'Working — التشخيص',
+  working_client: 'Working — رد العميل',
+  collecting_cost: 'Collecting Cost',
+  compensation_approval: 'موافقة Compensation',
+  ready: 'مدفوع — جاهز للتشغيل',
+  execution: 'تحت التنفيذ',
+  verifying: 'Works Verifying',
+  closed: 'مقفول',
+  cancelled: 'ملغي',
+}
+
+export const STAGE_OWNER = {
+  new: 'fm_dispatcher',
+  assigned: 'provider_dispatcher',
+  working_diagnosis: 'provider_admin',
+  working_client: 'provider_dispatcher',
+  collecting_cost: 'fm_admin',
+  compensation_approval: 'admin',
+  ready: 'provider_admin',
+  execution: 'provider_site_manager',
+  verifying: 'opm_site_eng',
+}
+
+export const PAYMENT_LABELS = {
+  unpaid: 'لم يتم الدفع',
+  paid: 'تم الدفع',
+  compensation_pending: 'Compensation — في انتظار موافقة المدير',
+  compensation_approved: 'Compensation — معتمد',
+}

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
-import { StatusBadge, CapacityGauge, capacityColor } from '../components/Badges'
-
-const STATUS_ORDER = ['new', 'assigned', 'scheduled', 'awaiting_workers', 'in_progress', 'stopped', 'overdue', 'completed']
+import { StageBadge, CapacityGauge, capacityColor } from '../components/Badges'
+import { STAGE_LABELS } from '../lib/roles'
 
 export default function Dashboard() {
   const [orderCounts, setOrderCounts] = useState({})
@@ -14,13 +13,16 @@ export default function Dashboard() {
   async function load() {
     setLoading(true)
     const [ordersRes, capacityRes, recentRes] = await Promise.all([
-      supabase.from('orders').select('status'),
+      supabase.from('orders').select('status, stage'),
       supabase.from('specialty_capacity').select('*'),
-      supabase.from('orders').select('id, order_number, unit_number, customer_name, status, priority, created_at, specialties(name)').order('created_at', { ascending: false }).limit(6),
+      supabase.from('orders').select('id, order_number, unit_number, customer_name, status, stage, priority, created_at, specialties(name)').order('created_at', { ascending: false }).limit(6),
     ])
 
     const counts = {}
-    ;(ordersRes.data || []).forEach(o => { counts[o.status] = (counts[o.status] || 0) + 1 })
+    ;(ordersRes.data || []).forEach(o => {
+      counts[o.stage] = (counts[o.stage] || 0) + 1
+      if (o.status === 'overdue') counts.overdue = (counts.overdue || 0) + 1
+    })
     setOrderCounts(counts)
     setCapacity(capacityRes.data || [])
     setRecentOrders(recentRes.data || [])
@@ -29,7 +31,7 @@ export default function Dashboard() {
 
   useEffect(() => { load() }, [])
 
-  const totalOrders = Object.values(orderCounts).reduce((a, b) => a + b, 0)
+  const totalOrders = Object.keys(STAGE_LABELS).reduce((a, k) => a + (orderCounts[k] || 0), 0)
   const lowCapacity = capacity.filter(c => capacityColor(c.available_workers) !== 'green')
 
   return (
@@ -49,12 +51,10 @@ export default function Dashboard() {
 
       <div className="stat-grid">
         <div className="stat-card accent-brand"><div className="n">{totalOrders}</div><div className="l">إجمالي الطلبات</div></div>
-        <div className="stat-card"><div className="n">{orderCounts.new || 0}</div><div className="l">جديد</div></div>
-        <div className="stat-card"><div className="n">{orderCounts.awaiting_workers || 0}</div><div className="l">في انتظار العمال</div></div>
-        <div className="stat-card accent-good"><div className="n">{orderCounts.in_progress || 0}</div><div className="l">قيد التنفيذ</div></div>
-        <div className="stat-card accent-amber"><div className="n">{orderCounts.stopped || 0}</div><div className="l">متوقف</div></div>
+        {Object.entries(STAGE_LABELS).filter(([k]) => orderCounts[k]).map(([k, v]) => (
+          <div key={k} className="stat-card"><div className="n">{orderCounts[k]}</div><div className="l">{v}</div></div>
+        ))}
         <div className="stat-card accent-bad"><div className="n">{orderCounts.overdue || 0}</div><div className="l">متأخر</div></div>
-        <div className="stat-card accent-good"><div className="n">{orderCounts.completed || 0}</div><div className="l">منتهي</div></div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 20 }}>
@@ -66,7 +66,7 @@ export default function Dashboard() {
             <div className="table-wrap">
               <table>
                 <thead>
-                  <tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>الحالة</th></tr>
+                  <tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المرحلة</th></tr>
                 </thead>
                 <tbody>
                   {recentOrders.map(o => (
@@ -75,7 +75,7 @@ export default function Dashboard() {
                       <td>{o.unit_number}</td>
                       <td>{o.customer_name}</td>
                       <td>{o.specialties?.name}</td>
-                      <td><StatusBadge status={o.status} /></td>
+                      <td><StageBadge stage={o.stage} status={o.status} /></td>
                     </tr>
                   ))}
                 </tbody>

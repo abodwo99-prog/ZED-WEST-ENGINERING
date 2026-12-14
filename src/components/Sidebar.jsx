@@ -1,16 +1,17 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import Icon from './icons'
+import { ROLES } from '../lib/roles'
 
 export const LINKS = [
-  { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ['admin', 'contractor', 'viewer'] },
-  { to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ['admin', 'contractor', 'viewer'] },
-  { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer'] },
-  { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'contractor'] },
-  { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'contractor', 'viewer'] },
+  { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ROLES },
+  { to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ROLES },
+  { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'provider_admin'] },
+  { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'provider_admin'] },
+  { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'viewer', 'provider_dispatcher', 'provider_admin', 'provider_site_manager'] },
   { to: '/contractors', label: 'المقاولون', icon: 'contractors', roles: ['admin', 'viewer'] },
-  { to: '/reports', label: 'التقارير', icon: 'reports', roles: ['admin', 'viewer'] },
-  { to: '/order-log', label: 'سجل الطلبات', icon: 'log', roles: ['admin', 'viewer'] },
+  { to: '/reports', label: 'التقارير', icon: 'reports', roles: ['admin', 'viewer', 'opm_site_eng'] },
+  { to: '/order-log', label: 'سجل الطلبات', icon: 'log', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/specialties', label: 'التخصصات', icon: 'specialties', roles: ['admin'] },
   { to: '/holidays', label: 'الإجازات الرسمية', icon: 'attendance', roles: ['admin'] },
   { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
