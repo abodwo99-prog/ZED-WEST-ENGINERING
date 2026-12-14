@@ -223,7 +223,7 @@ export default function OrderDetail() {
             {order.review_note && <div style={{ marginTop: 6, fontSize: 13.5 }}><b>ملاحظة المراجعة:</b> {order.review_note}</div>}
             {order.cancel_reason && <div className="alert alert-bad" style={{ marginTop: 10, marginBottom: 0 }}><b>سبب الإلغاء:</b> {order.cancel_reason}</div>}
 
-            {['admin', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher'].includes(role) && order.customer_phone && !['closed', 'cancelled'].includes(order.stage) && (
+            {isAdmin && order.customer_phone && !['closed', 'cancelled'].includes(order.stage) && (
               <div style={{ marginTop: 12 }}>
                 <WhatsAppButton
                   small
