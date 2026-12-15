@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { useTheme, ROLE_LABEL } from '../lib/theme'
 import Sidebar, { NavItem, linksForRole } from './Sidebar'
 import NotificationBell from './NotificationBell'
+import MediaCleanupCard from './MediaCleanupCard'
+import UploadStatus from './UploadStatus'
 import Icon from './icons'
 import ZedWestLogo from './ZedWestLogo'
 import { useLang } from '../lib/i18n'
@@ -97,6 +99,7 @@ export default function AppShell({ children }) {
         </div>
       </div>
 
+      <UploadStatus />
       <div className="shell" ref={shellRef}>
         <Sidebar links={links} />
         <div className="content tab-enter" id="tab-body" ref={bodyRef} key={location.pathname + '#' + refreshKey}>
@@ -104,6 +107,7 @@ export default function AppShell({ children }) {
             <span style={{ fontWeight: 900, fontSize: 14.5 }}>{hr < 12 ? 'صباح الخير' : 'مساء الخير'} يا {name} 👋</span>
             <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>{todayLabel()}</span>
           </div>
+          {location.pathname === '/' && <MediaCleanupCard />}
           <div>{children}</div>
         </div>
       </div>

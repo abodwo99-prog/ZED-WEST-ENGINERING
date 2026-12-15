@@ -1,7 +1,9 @@
 import { supabase } from './supabaseClient'
+import { prepareFile } from './media'
 
 // رفع ملف (صورة / فيديو / إثبات دفع) وربطه بالطلب. بيرجع رسالة الخطأ أو null
-export async function uploadOrderFile(orderId, file, { stage, kind = null, actorId }) {
+export async function uploadOrderFile(orderId, original, { stage, kind = null, actorId }) {
+  const file = await prepareFile(original)   // ضغط الصور والفيديو لتوفير المساحة
   if (file.size > 50 * 1024 * 1024) return 'أقصى حجم للملف 50 ميجا'
   // أسماء الملفات العربي بيرفضها التخزين، فبنستخدم الامتداد بس
   const ext = (file.name.split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').slice(0, 5)
