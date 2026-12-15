@@ -1,5 +1,6 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "صوت الإشعارات": "Notification sound",
  "سجل الوحدات": "Unit history",
  "تاريخ كل وحدة: العملاء وطلباتهم": "Each unit: customers and their orders",
  "بحث برقم الوحدة": "Search by unit number",
