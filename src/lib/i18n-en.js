@@ -1,5 +1,12 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "صور وفيديوهات عدّى عليها 6 شهور — القرار ليك": "Photos and videos older than 6 months — your decision",
+ "امسح الآن": "Delete now",
+ "أجّل 30 يوم": "Postpone 30 days",
+ "أجّل 3 شهور": "Postpone 3 months",
+ "احتفظ 6 شهور كمان": "Keep for 6 more months",
+ "كمّل المسح": "Continue deleting",
+ "جاري ضغط الصورة…": "Compressing photo…",
  "مراحل الطلب": "Order stages",
  "المرحلة الحالية:": "Current stage:",
  "عند:": "With:",

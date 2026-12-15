@@ -9,6 +9,7 @@ import { uploadOrderFile } from '../lib/upload'
 import StageTracker from '../components/StageTracker'
 import StageHistory from '../components/StageHistory'
 import WhatsAppButton from '../components/WhatsAppButton'
+import { prepareFile } from '../lib/media'
 import { WHATSAPP_TEMPLATES } from '../lib/whatsapp'
 
 // على GitHub Pages الروابط بتمشي بـ # (HashRouter)
@@ -79,7 +80,7 @@ export default function OrderDetail() {
         supabase.rpc('order_activity', { p_order_id: id }),
       ])
       setAssignedWorkers(aw || [])
-      setImages(img || [])
+      setImages((img || []).filter(i => !i.deleted_at))
       setParts(sp || [])
       setMaterials(mat || [])
       setLogs(log || [])
@@ -391,10 +392,11 @@ function PartsMaterials({ orderId, parts, materials, images, onChange, actorId }
   }
 
   async function uploadImageForItem(e, itemType, itemId) {
-    const file = e.target.files[0]
-    if (!file) return
+    const picked = e.target.files[0]
+    if (!picked) return
     setUploadingItem(itemId)
-    const path = `${orderId}/${itemType}-${itemId}-${Date.now()}-${file.name}`
+    const file = await prepareFile(picked)
+    const path = `${orderId}/${itemType}-${itemId}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 5)}`
     const { error: upErr } = await supabase.storage.from('order-images').upload(path, file)
     if (!upErr) {
       const { data } = supabase.storage.from('order-images').getPublicUrl(path)
