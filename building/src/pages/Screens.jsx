@@ -1,12 +1,13 @@
 import React from 'react'
 import ScreenShell from './ScreenShell'
+import PpmDaily from './PpmDaily'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
     title="صيانة المباني"
     subtitle="الصيانة الدورية والتصحيحية"
     tabs={[
-      { key: 'ppm', label: 'الصيانة الدورية', note: 'الصيانة الوقائية المجدولة (Preventive Maintenance) — الجداول والبنود هنحددها بعدين.' },
+      { key: 'ppm', label: 'الصيانة الدورية', render: () => <PpmDaily /> },
       { key: 'cm', label: 'الصيانة التصحيحية', note: 'الصيانة التصحيحية (Corrective Maintenance) — الطلبات ودورة الشغل هنحددها بعدين.' },
     ]}
   />
