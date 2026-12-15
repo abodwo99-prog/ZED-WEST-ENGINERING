@@ -1,5 +1,6 @@
 // نصوص أحداث الطلب (بتتعرض في سجل العمليات)
 export const ACTION_LABELS = {
+  confirm_payment: 'تم تأكيد الدفع بعد المتابعة بدون دفع',
   send_to_provider: 'تم الإرسال للمقاول',
   confirm_inspection: 'تم تأكيد الطلب وتحديد ميعاد المعاينة',
   submit_diagnosis: 'تم التشخيص',
