@@ -19,6 +19,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   const [workers, setWorkers] = useState([])
   const [free, setFree] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [canApprove, setCanApprove] = useState(null)
 
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }))
   const is = (...roles) => isAdmin || (roles.includes(role) && mine)
@@ -41,6 +42,12 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     supabase.rpc('has_free_worker', { p_contractor: order.contractor_id, p_specialty: specialtyId })
       .then(({ data, error }) => { if (!error) setFree(!!data) })
   }, [stage, specialtyId, order.contractor_id])
+
+  useEffect(() => {
+    if (stage !== 'compensation_approval') return
+    setCanApprove(null)
+    supabase.rpc('can_approve').then(({ data, error }) => setCanApprove(error ? false : !!data))
+  }, [stage])
 
   async function run(action, data = {}) {
     setBusy(true)
@@ -153,6 +160,15 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       workers_required: String(f.workers_required ?? order.workers_required),
     }))}
     <hr style={{ margin: '14px 0', border: 0, borderTop: '1px solid var(--line)' }} />
+    <div className="field"><label>الشغل اتعمل أثناء المعاينة؟ اكتب الشغل اللي اتعمل (بعد تعبئة الفني والتشخيص والتكلفة فوق)</label>
+      <textarea rows={2} value={f.done_note ?? ''} onChange={e => set('done_note', e.target.value)} /></div>
+    {btn('الشغل اتعمل أثناء المعاينة — روح لـ Collecting Cost', () => run('work_done_in_inspection', {
+      inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
+      diagnosis: f.diagnosis ?? order.diagnosis ?? '',
+      estimated_cost: String(f.estimated_cost ?? order.estimated_cost ?? ''),
+      note: f.done_note,
+    }), 'btn-ghost')}
+    <hr style={{ margin: '14px 0', border: 0, borderTop: '1px solid var(--line)' }} />
     {note('فيه تأخير؟ اكتب السبب بالتفصيل')}
     {btn('إرسال التأخير لـ Provider Dispatcher', () => run('report_delay', { note: f.note }), 'btn-ghost')}
   </>
@@ -175,6 +191,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   }
 
   if (stage === 'collecting_cost' && is('fm_admin')) body = <>
+    {order.done_in_inspection && <div className="alert alert-info">الشغل اتعمل أثناء المعاينة: {order.execution_notes} — بعد الدفع (أو الموافقة) الطلب هيروح للمراجعة على طول.</div>}
     {order.review_note && <div className="alert alert-amber">{order.review_note}</div>}
     <div className="form-grid">
       {input('customer_name', 'اسم العميل', 'text', order.customer_name)}
@@ -186,25 +203,31 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     </div>
     {btn('💾 حفظ التعديلات', () => run('fm_edit', { customer_name: f.customer_name, customer_phone: f.customer_phone, unit_number: f.unit_number, estimated_cost: String(f.estimated_cost ?? '') }), 'btn-ghost')}
     <div className="field" style={{ marginTop: 14 }}><label>إثبات الدفع POP {hasPop && '✅ مرفوع'}</label><input type="file" accept="image/*,application/pdf" disabled={busy} onChange={e => upload(e, { stage: 'before', kind: 'pop' })} /></div>
-    {note('ملاحظة (مطلوبة للـ Compensation أو الإلغاء)')}
+    {note('ملاحظة (مطلوبة للـ Compensation أو المتابعة بدون دفع أو الإلغاء)')}
     {row(<>
       {btn('تم الدفع', () => run('mark_paid'), 'btn-primary', !hasPop)}
-      {btn('تم إبلاغ العميل ولم يدفع', () => run('mark_unpaid', { note: f.note }), 'btn-ghost')}
+      {btn('تم إبلاغ العميل ولم يدفع — طلب موافقة المدير للمتابعة', () => run('mark_unpaid', { note: f.note }), 'btn-ghost')}
       {btn('Compensation (محتاج موافقة المدير)', () => run('request_compensation', { note: f.note }), 'btn-ghost')}
       {btn('إلغاء الطلب', () => run('cancel', { note: f.note }), 'btn-danger')}
     </>)}
   </>
 
-  if (stage === 'compensation_approval' && isAdmin) body = <>
-    {note('ملاحظة (مطلوبة للرفض)')}
-    {row(<>
-      {btn('موافقة على Compensation', () => run('approve_compensation'))}
-      {btn('رفض', () => run('reject_compensation', { note: f.note }), 'btn-danger')}
-    </>)}
-  </>
+  if (stage === 'compensation_approval' && isAdmin) {
+    const unpaid = order.payment_status === 'unpaid_pending'
+    body = <>
+      <div className="alert alert-amber">{unpaid ? 'طلب المتابعة بدون دفع' : 'طلب Compensation'}{order.review_note ? ` — ${order.review_note}` : ''}</div>
+      {canApprove === false ? <div className="alert alert-info">الموافقة دي من حساب المدير المسؤول عن الموافقات بس.</div> : <>
+        {note('ملاحظة (مطلوبة للرفض)')}
+        {row(<>
+          {btn(unpaid ? 'موافقة — كمّل الطلب بدون دفع' : 'موافقة على Compensation', () => run('approve_compensation'), 'btn-primary', canApprove === null)}
+          {btn('رفض', () => run('reject_compensation', { note: f.note }), 'btn-danger', canApprove === null)}
+        </>)}
+      </>}
+    </>
+  }
 
   if (stage === 'ready' && is('provider_admin')) body = <>
-    <div className="alert alert-info">مدفوع وجاهز للتشغيل. خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابعت للموقع.</div>
+    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابعت للموقع.</div>
     {btn('إرسال لـ On-site Manager', () => run('send_to_site'))}
   </>
 
