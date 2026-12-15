@@ -17,6 +17,23 @@ export function StatusBadge({ status }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABELS[status] || status}</span>
 }
 
+const PAY_BADGE = {
+  paid: ['💳', 'مدفوع', 'var(--good)', 'var(--good-soft)'],
+  unpaid: ['⏳', 'غير مدفوع', 'var(--bad)', 'var(--bad-soft)'],
+  unpaid_pending: ['🕓', 'غير مدفوع — مستني موافقة المدير', 'var(--amber)', 'var(--orange-tint)'],
+  compensation_pending: ['🕓', 'Compensation — مستني الموافقة', 'var(--amber)', 'var(--orange-tint)'],
+  compensation_approved: ['🎁', 'Compensation — معتمد', 'var(--accent)', 'var(--orange-tint)'],
+}
+const BEFORE_COST = ['new', 'assigned', 'working_diagnosis', 'working_client', 'cancelled']
+
+// أيقونة حالة الدفع — بتظهر من مرحلة تحصيل التكلفة وما بعدها. compact = أيقونة بس (للجداول)
+export function PaymentBadge({ order, compact }) {
+  if (!order || BEFORE_COST.includes(order.stage)) return null
+  const [icon, label, color, bg] = PAY_BADGE[order.payment_status] || PAY_BADGE.unpaid
+  if (compact) return <span title={label} aria-label={label} style={{ marginInlineStart: 6, fontSize: 15, cursor: 'help' }}>{icon}</span>
+  return <span className="badge" title={label} style={{ color, background: bg, border: '1px solid ' + color, fontWeight: 700 }}>{icon} {label}</span>
+}
+
 const STAGE_TONE = { closed: 'completed', cancelled: 'overdue', new: 'new', execution: 'in_progress', ready: 'scheduled' }
 
 // متأخر بيظهر جنب المرحلة

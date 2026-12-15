@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { StageBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
+import { StageBadge, PaymentBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import WorkflowPanel from '../components/WorkflowPanel'
 import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER, CUSTOMER_TYPES } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
 import StageTracker from '../components/StageTracker'
+import PaymentPanel from '../components/PaymentPanel'
 import StageHistory from '../components/StageHistory'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { prepareFile } from '../lib/media'
@@ -189,6 +190,7 @@ export default function OrderDetail() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <PriorityBadge priority={order.priority} />
           <StageBadge stage={order.stage} status={order.status} />
+          <PaymentBadge order={order} />
           {isAdmin && (
             <>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowEditOrder(true)}>✏️ تعديل</button>
@@ -199,6 +201,7 @@ export default function OrderDetail() {
       </div>
 
       <StageTracker order={order} logs={logs} />
+      <PaymentPanel order={order} images={images} onDone={load} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 20, alignItems: 'start' }}>
         <div>

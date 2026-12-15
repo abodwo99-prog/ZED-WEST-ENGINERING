@@ -1,5 +1,12 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "غير مدفوع — مستني موافقة المدير": "Unpaid — awaiting manager approval",
+ "⏳ الطلب ده ماشي بدون دفع": "⏳ This order is proceeding without payment",
+ "لو العميل دفع: ارفع إثبات الدفع (POP) واضغط «تأكيد الدفع» وهتتحول الحالة لـ «مدفوع».": "If the client has paid: upload the proof of payment (POP) and press “Confirm payment” — the status will change to “Paid”.",
+ "عرض الإثبات المرفوع": "View uploaded proof",
+ "تأكيد الدفع": "Confirm payment",
+ "ملاحظة (اختياري)": "Note (optional)",
+ "تم تأكيد الدفع بعد المتابعة بدون دفع": "Payment confirmed after proceeding unpaid",
  "صور وفيديوهات عدّى عليها 6 شهور — القرار ليك": "Photos and videos older than 6 months — your decision",
  "امسح الآن": "Delete now",
  "أجّل 30 يوم": "Postpone 30 days",

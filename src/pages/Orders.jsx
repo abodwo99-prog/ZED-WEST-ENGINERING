@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { StageBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
+import { StageBadge, PaymentBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import { STAGE_LABELS, CUSTOMER_TYPES } from '../lib/roles'
 
 
@@ -17,7 +17,7 @@ export default function Orders() {
 
   async function load() {
     setLoading(true)
-    let q = supabase.from('orders').select('id, order_number, unit_number, customer_name, priority, status, stage, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
+    let q = supabase.from('orders').select('id, order_number, unit_number, customer_name, priority, status, stage, payment_status, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
     if (filters.stage) q = q.eq('stage', filters.stage)
     if (filters.specialty_id) q = q.eq('specialty_id', filters.specialty_id)
     const { data, error } = await q
@@ -84,7 +84,7 @@ export default function Orders() {
                   <td>{o.specialties?.name}</td>
                   <td>{o.contractors?.name || '—'}</td>
                   <td><PriorityBadge priority={o.priority} /></td>
-                  <td><StageBadge stage={o.stage} status={o.status} /></td>
+                  <td><StageBadge stage={o.stage} status={o.status} /><PaymentBadge order={o} compact /></td>
                   <td className="muted">{new Date(o.created_at).toLocaleDateString('ar-EG')}</td>
                 </tr>
               ))}
