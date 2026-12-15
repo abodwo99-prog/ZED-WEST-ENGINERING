@@ -19,12 +19,16 @@ export default function ScreenShell({ title, subtitle, tabs, note }) {
           ))}
         </div>
       )}
+      {cur && cur.render ? (
+        <div className="tab-enter" key={tab}>{cur.render()}</div>
+      ) : (
       <div className="card card-pad tab-enter" key={tab || 'main'}>
         <div className="empty-state">
           {cur && <h3 style={{ margin: '0 0 6px' }}>{cur.label}</h3>}
           <div>{(cur && cur.note) || note || 'الشاشة جاهزة — البنود والجداول هنتفق عليها بعدين.'}</div>
         </div>
       </div>
+      )}
     </div>
   )
 }
