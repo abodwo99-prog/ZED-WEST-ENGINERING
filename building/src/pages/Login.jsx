@@ -1,8 +1,10 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { toLoginEmail } from '../lib/username'
 import { useLoginScreen } from '../lib/theme'
+import { parseQrToken, loginWithQrToken, decodeQrFromFile, takePendingQr } from '../lib/qrLogin'
+import QrScanner from '../components/QrScanner'
 import BpmLogo from '../components/BpmLogo'
 import { useLang } from '../lib/i18n'
 import oraLogo from '../assets/ora-ivory.png'
@@ -25,9 +27,17 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [scan, setScan] = useState(false)
+  const [info, setInfo] = useState('')
   const [hold, setHold] = useState(false) // يمسك التحويل لحد ما حركة الدخول تخلص
   useLoginScreen(!session || hold)
   const [lang, toggleLang] = useLang()
+
+  // دخول من لينك الكود (?qr=...)
+  useEffect(() => {
+    const t = takePendingQr()
+    if (t) qrLogin(t, true)
+  }, [])
 
   if (session && !hold) return <Navigate to="/" replace />
 
@@ -48,6 +58,37 @@ export default function Login() {
       setHold(false)
     }
     setBusy(false)
+  }
+
+  async function qrLogin(token, silent) {
+    setScan(false); setBusy(true); setError(''); setInfo('جارِ تسجيل الدخول بالـ QR…')
+    if (!silent) setHold(true)
+    try {
+      await loginWithQrToken(token)
+      if (!silent) { await fxOk(); setHold(false) }
+    } catch (e) {
+      const msg = (e && e.message) || 'تعذّر تسجيل الدخول بالكود'
+      if (!silent) { setInfo(''); await fxBad(msg); setHold(false) }
+      setError(msg)
+    }
+    setInfo(''); setBusy(false)
+  }
+
+  function onScan(text) {
+    const tok = parseQrToken(text)
+    if (!tok) return false
+    qrLogin(tok)
+    return true
+  }
+
+  async function onQrFile(e) {
+    const file = e.target.files && e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    const data = await decodeQrFromFile(file)
+    const tok = data ? parseQrToken(data) : null
+    if (tok) qrLogin(tok)
+    else setError('الصورة مفيهاش كود دخول صالح — جرّب صورة أوضح للكود')
   }
 
   return (
@@ -73,10 +114,31 @@ export default function Login() {
           <label>الباسورد</label>
           <input id="auth-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
         </div>
+        {info && <div className="auth-info">{info}</div>}
         {error && <div className="login-error">{error}</div>}
         <button className="primary-btn" style={{ width: '100%', justifyContent: 'center' }} disabled={busy}>
           {busy ? '...' : 'دخول'}
         </button>
+        {!busy && (
+          <>
+            <div className="qr-or"><span>أو</span></div>
+            {scan ? (
+              <>
+                <QrScanner onResult={onScan} />
+                <label className="ghost-btn file-btn" style={{ display: 'block', textAlign: 'center', marginTop: 10 }}>
+                  ⬆️ أو ارفع صورة للكود
+                  <input type="file" accept="image/*" onChange={onQrFile} />
+                </label>
+                <button type="button" className="ghost-btn" style={{ width: '100%', marginTop: 8 }} onClick={() => setScan(false)}>إلغاء</button>
+              </>
+            ) : (
+              <button type="button" className="ghost-btn" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }} onClick={() => { setError(''); setScan(true) }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3M21 14v.01M14 21h7v-4" /></svg>
+                الدخول بكود QR
+              </button>
+            )}
+          </>
+        )}
         <div className="login-note">
           الحسابات بتتعمل من الإدارة بس — لو معاكش حساب كلّم مدير النظام.
         </div>
