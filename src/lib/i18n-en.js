@@ -41,7 +41,7 @@ export const EN = {
  "حالة العمال": "Workers status",
  "العمال النشطين دلوقتي": "Active workers now",
  "منتظر": "Waiting",
- "حضور النهاردة": "Today"s attendance",
+ "حضور النهاردة": "Today's attendance",
  "غايب": "Absent",
  "أقدم الطلبات المفتوحة": "Oldest open orders",
  "بقالها": "Open for",
