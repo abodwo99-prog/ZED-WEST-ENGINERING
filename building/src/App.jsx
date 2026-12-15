@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import Accounts from './pages/Accounts'
 import { BuildingMaintenance, Snaglist, LeakagesCompensations, PaymentTracking, DlpPqa, Reports, ServiceRequests } from './pages/Screens'
 
 function Layout({ children }) { return <AppShell>{children}</AppShell> }
@@ -24,6 +25,7 @@ function AppRoutes() {
         <Route path="/dlp-pqa" element={<ProtectedRoute><Layout><DlpPqa /></Layout></ProtectedRoute>} />
         <Route path="/service-requests" element={<ProtectedRoute><Layout><ServiceRequests /></Layout></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute><Layout><Reports /></Layout></ProtectedRoute>} />
+        <Route path="/accounts" element={<ProtectedRoute roles={['admin']}><Layout><Accounts /></Layout></ProtectedRoute>} />
       </Routes>
     </Suspense>
   )

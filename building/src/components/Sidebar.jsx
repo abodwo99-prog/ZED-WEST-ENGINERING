@@ -13,6 +13,7 @@ export const LINKS = [
   { to: '/dlp-pqa', label: 'DLP & PQA', icon: 'specialties', roles: ROLES },
   { to: '/service-requests', label: "Service Requests", icon: 'bell', roles: ROLES },
   { to: '/reports', label: 'التقارير', icon: 'reports', roles: ROLES },
+  { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
 ]
 
 export function linksForRole(role) { return LINKS.filter(l => l.roles.includes(role)) }
