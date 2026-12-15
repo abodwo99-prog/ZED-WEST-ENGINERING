@@ -117,6 +117,16 @@ export default function PpmDaily() {
   const [genBusy, setGenBusy] = useState(false)
   const [error, setError] = useState('')
 
+  // أول فتح: لو النهارده مفيهوش مهام نروح لأقرب يوم فيه مهام
+  useEffect(() => {
+    (async () => {
+      const { count } = await supabase.from('ppm_tasks').select('id', { count: 'exact', head: true }).eq('due_date', today)
+      if (count) return
+      const { data } = await supabase.from('ppm_tasks').select('due_date').gte('due_date', today).order('due_date').limit(1)
+      if (data && data[0]) setDate(data[0].due_date)
+    })()
+  }, [])
+
   useEffect(() => {
     supabase.from('ppm_buildings').select('code').order('sort').then(({ data }) => setBuildings((data || []).map(b => b.code)))
   }, [])
