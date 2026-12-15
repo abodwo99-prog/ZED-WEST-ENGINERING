@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { toLoginEmail, toUsername, LOGIN_DOMAIN } from '../lib/username'
+import UserQrModal from '../components/UserQrModal'
 import { ROLES, ROLE_LABEL } from '../lib/roles'
 
 
@@ -20,6 +21,7 @@ export default function Accounts() {
   const [advAcc, setAdvAcc] = useState(null)
   const [advForm, setAdvForm] = useState({ full_name: '', phone: '', email: '', role: 'viewer', active: true, password: '' })
   const [advSaving, setAdvSaving] = useState(false)
+  const [qrAcc, setQrAcc] = useState(null)
   const [delAcc, setDelAcc] = useState(null)
   const [delText, setDelText] = useState('')
   const [delSaving, setDelSaving] = useState(false)
@@ -252,6 +254,7 @@ export default function Accounts() {
                           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                             <button className="btn btn-ghost btn-sm" onClick={() => startEdit(acc)}>✏️ تعديل</button>
                             <button className="btn btn-ghost btn-sm" onClick={() => openAdvanced(acc)}>⚙️ متقدم</button>
+                            <button className="btn btn-ghost btn-sm" onClick={() => setQrAcc(acc)}>📱 كود QR</button>
                             <button className="btn btn-danger btn-sm" onClick={() => { setDelAcc(acc); setDelText('') }}>🗑 حذف</button>
                           </div>
                         </td>
@@ -264,6 +267,8 @@ export default function Accounts() {
           </table>
         </div>
       </div>
+
+      {qrAcc && <UserQrModal account={qrAcc} onClose={() => setQrAcc(null)} />}
 
       {/* إنشاء حساب جديد */}
       {showCreate && (
