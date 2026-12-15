@@ -6,6 +6,8 @@ import { StageBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badge
 import WorkflowPanel from '../components/WorkflowPanel'
 import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER, CUSTOMER_TYPES } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
+import StageTracker from '../components/StageTracker'
+import StageHistory from '../components/StageHistory'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { WHATSAPP_TEMPLATES } from '../lib/whatsapp'
 
@@ -195,6 +197,8 @@ export default function OrderDetail() {
         </div>
       </div>
 
+      <StageTracker order={order} logs={logs} />
+
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 20, alignItems: 'start' }}>
         <div>
           <div className="card card-pad">
@@ -341,64 +345,10 @@ export default function OrderDetail() {
           )}
         </div>
 
-        <div className="card card-pad">
-          <div className="section-title" style={{ marginTop: 0 }}>سجل العمليات</div>
-          <div className="timeline">
-            {logs.length === 0 && <div className="muted" style={{ fontSize: 13 }}>لا توجد أحداث بعد</div>}
-            {logs.map(l => (
-              <div key={l.id} className="timeline-item">
-                <div className="t">{new Date(l.created_at).toLocaleString('ar-EG')}</div>
-                {l.actor_label && <div className="a">{l.actor_label}</div>}
-                <div className="d">{describeAction(l.action, l.details)}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <StageHistory order={order} logs={logs} workerNames={assignedWorkers.map(a => a.workers?.name).filter(Boolean)} />
       </div>
     </div>
   )
-}
-
-const ACTION_LABELS = {
-  send_to_provider: 'تم الإرسال للمقاول',
-  confirm_inspection: 'تم تأكيد الطلب وتحديد ميعاد المعاينة',
-  submit_diagnosis: 'تم التشخيص',
-  report_delay: 'يوجد تأخير',
-  work_done_in_inspection: 'الشغل اتعمل أثناء المعاينة',
-  client_approved: 'العميل وافق',
-  postpone: 'تأجيل',
-  return_to_admin: 'رجع لـ Provider Admin',
-  fm_edit: 'FM Admin عدّل بيانات الطلب',
-  mark_unpaid: 'العميل اتبلغ بالتكلفة ولم يدفع — اتطلبت موافقة المدير للمتابعة بدون دفع',
-  mark_paid: 'تم الدفع',
-  request_compensation: 'طلب Compensation',
-  approve_compensation: 'المدير وافق (Compensation / المتابعة بدون دفع)',
-  reject_compensation: 'المدير رفض Compensation',
-  send_to_site: 'تم الإرسال للموقع',
-  daily_update: 'تحديث يومي',
-  finish_work: 'خلص الشغل',
-  verify_ok: 'OPM أكد المطابقة وتم الإغلاق',
-  verify_reject: 'OPM رجّع الشغل بملاحظات',
-  cancel: 'تم إلغاء الطلب',
-}
-
-function describeAction(action, details) {
-  const map = {
-    order_created: 'تم إنشاء الطلب',
-    order_assigned_to_contractor: 'تم إسناد الطلب لمقاول',
-    order_scheduled: `تم تحديد موعد التنفيذ${details?.scheduled_at ? ' — ' + new Date(details.scheduled_at).toLocaleString('ar-EG') : ''}`,
-    order_started: 'تم بدء تنفيذ الطلب',
-    worker_assigned: 'تم تخصيص عامل للطلب',
-    worker_released: 'تم تحرير عامل من الطلب',
-    order_stopped: `تم إيقاف الطلب${details?.reason ? ' — ' + details.reason : ''}`,
-    order_resumed: 'تم استئناف التنفيذ',
-    order_closed: 'تم إغلاق الطلب',
-    order_reopened: 'تم إعادة فتح الطلب',
-    order_updated: 'تم تعديل الطلب',
-    deadline_extended: 'تم تمديد المهلة',
-    stage_action: `${ACTION_LABELS[details?.action] || details?.action || ''}${details?.note ? ' — ' + details.note : ''}`,
-  }
-  return map[action] || action
 }
 
 // الوقت المتبقي بأيام العمل (يوم العمل = شيفت 8 ساعات من 9 ص لـ 5 م، من غير الإجازات الرسمية)
