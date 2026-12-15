@@ -1,5 +1,9 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "الشغل اتعمل أثناء المعاينة؟ اكتب الشغل اللي اتعمل (بعد تعبئة الفني والتشخيص والتكلفة فوق)": "Work done during the inspection? Describe it (after filling technician, diagnosis and cost above)",
+ "الشغل اتعمل أثناء المعاينة — روح لـ Collecting Cost": "Work done during inspection — go to Collecting Cost",
+ "الشغل اتعمل أثناء المعاينة": "Work done during the inspection",
+ "الشغل اتعمل أثناء المعاينة:": "Work done during the inspection:",
  "تم إبلاغ العميل ولم يدفع — طلب موافقة المدير للمتابعة": "Client informed, not paid — request manager approval to continue",
  "ملاحظة (مطلوبة للـ Compensation أو المتابعة بدون دفع أو الإلغاء)": "Note (required for Compensation, continuing unpaid, or cancelling)",
  "موافقة المدير (Compensation / بدون دفع)": "Manager approval (Compensation / unpaid)",

@@ -160,6 +160,15 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       workers_required: String(f.workers_required ?? order.workers_required),
     }))}
     <hr style={{ margin: '14px 0', border: 0, borderTop: '1px solid var(--line)' }} />
+    <div className="field"><label>الشغل اتعمل أثناء المعاينة؟ اكتب الشغل اللي اتعمل (بعد تعبئة الفني والتشخيص والتكلفة فوق)</label>
+      <textarea rows={2} value={f.done_note ?? ''} onChange={e => set('done_note', e.target.value)} /></div>
+    {btn('الشغل اتعمل أثناء المعاينة — روح لـ Collecting Cost', () => run('work_done_in_inspection', {
+      inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
+      diagnosis: f.diagnosis ?? order.diagnosis ?? '',
+      estimated_cost: String(f.estimated_cost ?? order.estimated_cost ?? ''),
+      note: f.done_note,
+    }), 'btn-ghost')}
+    <hr style={{ margin: '14px 0', border: 0, borderTop: '1px solid var(--line)' }} />
     {note('فيه تأخير؟ اكتب السبب بالتفصيل')}
     {btn('إرسال التأخير لـ Provider Dispatcher', () => run('report_delay', { note: f.note }), 'btn-ghost')}
   </>
@@ -182,6 +191,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   }
 
   if (stage === 'collecting_cost' && is('fm_admin')) body = <>
+    {order.done_in_inspection && <div className="alert alert-info">الشغل اتعمل أثناء المعاينة: {order.execution_notes} — بعد الدفع (أو الموافقة) الطلب هيروح للمراجعة على طول.</div>}
     {order.review_note && <div className="alert alert-amber">{order.review_note}</div>}
     <div className="form-grid">
       {input('customer_name', 'اسم العميل', 'text', order.customer_name)}

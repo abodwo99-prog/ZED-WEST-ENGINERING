@@ -218,6 +218,7 @@ export default function OrderDetail() {
             <div style={{ marginTop: 10, fontSize: 13.5 }}><b>وصف المشكلة:</b> {order.problem_description}</div>
             {order.diagnosis && <div style={{ marginTop: 6, fontSize: 13.5 }}><b>التشخيص:</b> {order.diagnosis}</div>}
             {order.parts_needed && <div style={{ marginTop: 6, fontSize: 13.5 }}><b>القطع المطلوبة:</b> {order.parts_needed} — {order.parts_available ? 'متوفرة' : 'لسه هتتوفر'}</div>}
+            {order.done_in_inspection && <div className="alert alert-info" style={{ marginTop: 10, marginBottom: 0 }}><b>الشغل اتعمل أثناء المعاينة:</b> {order.execution_notes}</div>}
             {order.delay_reason && <div className="alert alert-amber" style={{ marginTop: 10, marginBottom: 0 }}><b>سبب التأخير:</b> {order.delay_reason}</div>}
             {order.client_note && <div style={{ marginTop: 6, fontSize: 13.5 }}><b>ملاحظة على العميل:</b> {order.client_note}</div>}
             {order.review_note && <div style={{ marginTop: 6, fontSize: 13.5 }}><b>ملاحظة المراجعة:</b> {order.review_note}</div>}
@@ -363,6 +364,7 @@ const ACTION_LABELS = {
   confirm_inspection: 'تم تأكيد الطلب وتحديد ميعاد المعاينة',
   submit_diagnosis: 'تم التشخيص',
   report_delay: 'يوجد تأخير',
+  work_done_in_inspection: 'الشغل اتعمل أثناء المعاينة',
   client_approved: 'العميل وافق',
   postpone: 'تأجيل',
   return_to_admin: 'رجع لـ Provider Admin',
