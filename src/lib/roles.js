@@ -20,7 +20,7 @@ export const STAGE_LABELS = {
   working_diagnosis: 'Working — التشخيص',
   working_client: 'Working — رد العميل',
   collecting_cost: 'Collecting Cost',
-  compensation_approval: 'موافقة Compensation',
+  compensation_approval: 'موافقة المدير (Compensation / بدون دفع)',
   ready: 'مدفوع — جاهز للتشغيل',
   execution: 'تحت التنفيذ',
   verifying: 'Works Verifying',
@@ -43,6 +43,7 @@ export const STAGE_OWNER = {
 export const PAYMENT_LABELS = {
   unpaid: 'لم يتم الدفع',
   paid: 'تم الدفع',
+  unpaid_pending: 'لم يتم الدفع — في انتظار موافقة المدير على المتابعة',
   compensation_pending: 'Compensation — في انتظار موافقة المدير',
   compensation_approved: 'Compensation — معتمد',
 }

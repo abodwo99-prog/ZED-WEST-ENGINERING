@@ -1,5 +1,17 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "تم إبلاغ العميل ولم يدفع — طلب موافقة المدير للمتابعة": "Client informed, not paid — request manager approval to continue",
+ "ملاحظة (مطلوبة للـ Compensation أو المتابعة بدون دفع أو الإلغاء)": "Note (required for Compensation, continuing unpaid, or cancelling)",
+ "موافقة المدير (Compensation / بدون دفع)": "Manager approval (Compensation / unpaid)",
+ "لم يتم الدفع — في انتظار موافقة المدير على المتابعة": "Not paid — waiting for manager approval to continue",
+ "طلب المتابعة بدون دفع": "Request to continue unpaid",
+ "طلب Compensation": "Compensation request",
+ "الموافقة دي من حساب المدير المسؤول عن الموافقات بس.": "Only the manager account in charge of approvals can approve this.",
+ "موافقة — كمّل الطلب بدون دفع": "Approve — continue unpaid",
+ "حصلت مشكلة في عرض الصفحة": "Something went wrong showing this page",
+ "صوّر الشاشة دي وابعتها لنا:": "Please screenshot this and send it to us:",
+ "الرجوع للرئيسية": "Back to home",
+ "جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).": "Ready — not paid (client informed).",
  "صوت الإشعارات": "Notification sound",
  "سجل الوحدات": "Unit history",
  "تاريخ كل وحدة: العملاء وطلباتهم": "Each unit: customers and their orders",

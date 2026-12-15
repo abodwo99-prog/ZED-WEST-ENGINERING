@@ -367,10 +367,10 @@ const ACTION_LABELS = {
   postpone: 'تأجيل',
   return_to_admin: 'رجع لـ Provider Admin',
   fm_edit: 'FM Admin عدّل بيانات الطلب',
-  mark_unpaid: 'العميل اتبلغ بالتكلفة ولم يتم الدفع',
+  mark_unpaid: 'العميل اتبلغ بالتكلفة ولم يدفع — اتطلبت موافقة المدير للمتابعة بدون دفع',
   mark_paid: 'تم الدفع',
   request_compensation: 'طلب Compensation',
-  approve_compensation: 'المدير وافق على Compensation',
+  approve_compensation: 'المدير وافق (Compensation / المتابعة بدون دفع)',
   reject_compensation: 'المدير رفض Compensation',
   send_to_site: 'تم الإرسال للموقع',
   daily_update: 'تحديث يومي',
@@ -738,6 +738,51 @@ function DeleteOrderConfirm({ order, onConfirm, onCancel }) {
         </button>
         <button className="btn btn-ghost" onClick={onCancel}>إلغاء</button>
       </div>
+    </div>
+  )
+}
+
+function CustomerRatingPanel({ order }) {
+  const [rating, setRating] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    supabase.from('order_ratings').select('*').eq('order_id', order.id).maybeSingle().then(({ data }) => {
+      setRating(data)
+      setLoading(false)
+    })
+  }, [order.id])
+
+  const ratingUrl = `${RATING_BASE_URL}/rate/${order.rating_token}`
+
+  return (
+    <div className="card card-pad" style={{ marginTop: 16 }}>
+      <div className="section-title" style={{ marginTop: 0 }}>تقييم العميل</div>
+      {loading && <div className="muted" style={{ fontSize: 13 }}>جارِ التحميل...</div>}
+
+      {!loading && rating && (
+        <div>
+          <div style={{ fontSize: 20, color: 'var(--amber)', letterSpacing: 3 }}>
+            {'★'.repeat(rating.rating)}{'☆'.repeat(5 - rating.rating)}
+          </div>
+          {rating.comment && <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>"{rating.comment}"</div>}
+          <div className="muted" style={{ fontSize: 11.5, marginTop: 6 }}>{new Date(rating.created_at).toLocaleString('ar-EG')}</div>
+        </div>
+      )}
+
+      {!loading && !rating && (
+        <div>
+          <p className="muted" style={{ fontSize: 13, marginBottom: 10 }}>لم يقيّم العميل الخدمة بعد. ابعتله رابط التقييم:</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {order.customer_phone ? (
+              <WhatsAppButton small phone={order.customer_phone} label="إرسال رابط التقييم عبر واتساب" message={WHATSAPP_TEMPLATES.ratingRequest(order, ratingUrl)} />
+            ) : (
+              <span className="muted" style={{ fontSize: 12.5 }}>لا يوجد رقم هاتف مسجل للعميل</span>
+            )}
+            <button className="btn btn-ghost btn-sm" onClick={() => { navigator.clipboard.writeText(ratingUrl); alert('تم نسخ الرابط') }}>نسخ الرابط</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
