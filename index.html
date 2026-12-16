@@ -35,15 +35,31 @@
   <h1>اختار القسم</h1>
   <p class="sub">كل قسم نظام مستقل بحساباته وبياناته</p>
   <div class="grid">
-    <a class="card" href="./paid/">
+    <a class="card" id="cp" href="./paid/">
       <div class="ic">🛠️</div><div class="t">الخدمات المدفوعة</div><div class="e">Paid Service</div>
       <div class="d">طلبات الخدمة المدفوعة والمقاولين</div>
     </a>
-    <a class="card" href="./building/">
+    <a class="card" id="cb" href="./building/">
       <div class="ic">🏢</div><div class="t">المباني والصيانة العامة</div><div class="e">Building &amp; Public Maintenance</div>
       <div class="d">صيانة المباني والأماكن العامة</div>
     </a>
   </div>
 </main>
+<script>
+  // دخول من بوابة ORA Hub: qp = توكن الخدمات المدفوعة، qb = توكن المباني (0 = مسموح بدون توكن). القسم اللي مش في اللينك بيتخفى.
+  (function(){
+    try{
+      var P=new URLSearchParams(location.search),qp=P.get('qp'),qb=P.get('qb');
+      if(qp===null&&qb===null)return;
+      var ok=function(v){return v!==null&&/^([a-f0-9]{64}|0)$/.test(v)};
+      var go=function(id,dir,v){var a=document.getElementById(id);if(!ok(v)){a.style.display='none';return null}
+        var u='./'+dir+'/'+(v!=='0'?'?qr='+v:'');a.href=u;return u};
+      var up=go('cp','paid',qp),ub=go('cb','building',qb);
+      var only=up&&!ub?up:(ub&&!up?ub:null);
+      if(only){location.replace(only);return}
+      document.querySelector('.grid').style.gridTemplateColumns=(up&&ub)?'':'1fr';
+    }catch(e){}
+  })();
+</script>
 </body>
 </html>
