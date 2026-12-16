@@ -1,18 +1,19 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import Icon from './icons'
-import { ROLES } from '../lib/roles'
+import { ROLES, STAFF } from '../lib/roles'
 
 // ضيف شاشات القسم هنا: { to, label, icon, roles }
 export const LINKS = [
-  { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ROLES },
-  { to: '/maintenance', label: 'صيانة المباني', icon: 'orders', roles: ROLES },
+  { to: '/', label: 'لوحة التحكم', icon: 'home', roles: STAFF },
+  { to: '/maintenance', label: 'صيانة المباني', icon: 'orders', roles: STAFF },
   { to: '/snaglist', label: 'قائمة العيوب', icon: 'log', roles: ROLES },
-  { to: '/leakages', label: 'تعويضات التسريبات', icon: 'capacity', roles: ROLES },
-  { to: '/payments', label: 'متابعة الدفع', icon: 'accounts', roles: ROLES },
-  { to: '/dlp-pqa', label: 'الضمان والجودة', icon: 'specialties', roles: ROLES },
-  { to: '/service-requests', label: 'طلبات الخدمة', icon: 'bell', roles: ROLES },
-  { to: '/reports', label: 'التقارير', icon: 'reports', roles: ROLES },
+  { to: '/contractors', label: 'المقاولين', icon: 'specialties', roles: STAFF },
+  { to: '/leakages', label: 'تعويضات التسريبات', icon: 'capacity', roles: STAFF },
+  { to: '/payments', label: 'متابعة الدفع', icon: 'accounts', roles: STAFF },
+  { to: '/dlp-pqa', label: 'الضمان والجودة', icon: 'specialties', roles: STAFF },
+  { to: '/service-requests', label: 'طلبات الخدمة', icon: 'bell', roles: STAFF },
+  { to: '/reports', label: 'التقارير', icon: 'reports', roles: STAFF },
   { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
 ]
 

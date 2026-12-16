@@ -2,6 +2,8 @@ import React from 'react'
 import ScreenShell from './ScreenShell'
 import PpmDaily from './PpmDaily'
 import CmRequests from './CmRequests'
+import WorkOrders from './WorkOrders'
+import ContractorsPage from './Contractors'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -18,7 +20,7 @@ export const Snaglist = () => (
   <ScreenShell
     title="قائمة العيوب"
     subtitle="أوامر الشغل للمقاول"
-    tabs={[{ key: 'wo', label: 'أوامر الشغل', note: 'أوامر الشغل للمقاول — الشكل والبنود هنتفق عليهم بعدين.' }]}
+    tabs={[{ key: 'wo', label: 'أوامر الشغل', render: () => <WorkOrders /> }]}
   />
 )
 
@@ -64,3 +66,5 @@ export const ServiceRequests = () => (
     note="هنتفق على شغل الشاشة دي بعدين."
   />
 )
+
+export const Contractors = () => <ContractorsPage />
