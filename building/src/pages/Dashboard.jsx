@@ -5,8 +5,8 @@ import Icon from '../components/icons'
 
 // ألوان الشارتات (من لوحة الألوان المعتمدة، خطوة للفاتح وخطوة للغامق)
 const VIZ_CSS = `
-.viz{--v-done:#0aac23;--v-pending:#d28e05;--v-bad:#eb6263;--v-bar:#338ced;--v-dim:rgba(var(--fg),.62);--v-track:rgba(var(--fg),.12);--v-gap:var(--bg-1,#1a1a1a)}
-html[data-theme="light"] .viz{--v-done:#008a17;--v-pending:#f2a600;--v-bad:#ec4647;--v-bar:#257de0;--v-gap:var(--bg-1,#f4ede2)}
+.viz{--v-done:#7cc4e8;--v-pending:rgba(var(--fg),.30);--v-bad:#f58a4b;--v-bar:#7cc4e8;--v-dim:rgba(var(--fg),.62);--v-track:rgba(var(--fg),.12);--v-gap:var(--bg-1,#1a1a1a)}
+html[data-theme="light"] .viz{--v-done:#2a86b8;--v-pending:rgba(var(--fg),.26);--v-bad:#e5703a;--v-bar:#2a86b8;--v-gap:var(--bg-1,#f4ede2)}
 .viz-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
 .viz-ring{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px 12px;border-radius:16px;border:1px solid rgba(var(--fg),.14);background:rgba(var(--fg),.05);text-decoration:none;color:inherit;transition:.15s}
 .viz-ring:hover{border-color:var(--accent);transform:translateY(-2px)}
