@@ -48,6 +48,7 @@ export default function Accounts() {
       role: acc.role || 'viewer',
       contractor_id: acc.contractor_id || '',
       active: acc.active !== false,
+      zone_access: !!acc.zone_access,
     })
   }
 
@@ -61,6 +62,8 @@ export default function Accounts() {
       contractor_id: isProviderRole(editForm.role) ? editForm.contractor_id : null,
       active: editForm.active,
     }
+    // يتبعت فقط لو اتغير (علشان الحفظ يشتغل حتى قبل تنفيذ SQL 32)
+    if (!!editForm.zone_access !== !!accounts.find(a => a.id === id)?.zone_access) update.zone_access = !!editForm.zone_access
     // منع تعطيل أو تحويل آخر أدمن نشط (حماية إضافية قبل قاعدة البيانات)
     const target = accounts.find(a => a.id === id)
     const activeAdmins = accounts.filter(a => a.role === 'admin' && a.active !== false)
@@ -251,6 +254,10 @@ export default function Accounts() {
                           <input type="checkbox" checked={editForm.active} onChange={e => setEditForm({ ...editForm, active: e.target.checked })} />
                           {editForm.active ? 'نشط' : 'معطل'}
                         </label>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, cursor: 'pointer' }}>
+                          <input type="checkbox" checked={!!editForm.zone_access} onChange={e => setEditForm({ ...editForm, zone_access: e.target.checked })} />
+                          شاشة Zone Owner
+                        </label>
                       </td>
                       <td>
                         <div style={{ display: 'flex', gap: 4 }}>
@@ -268,6 +275,7 @@ export default function Accounts() {
                         <span className="badge" style={acc.role === 'admin' ? { background: 'var(--info-soft)', color: 'var(--info)' } : { background: 'var(--surface-sunken)', color: 'var(--ink-soft)' }}>
                           {ROLE_LABEL[acc.role] || acc.role}
                         </span>
+                        {acc.zone_access && <span className="badge" style={{ marginInlineStart: 4 }}>Zone</span>}
                       </td>
                       <td>{acc.contractors?.name || <span className="muted">—</span>}</td>
                       <td>

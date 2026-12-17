@@ -55,7 +55,7 @@ export default function AppShell({ children }) {
   const location = useLocation()
   const bodyRef = useRef(null)
   const shellRef = useRef(null)
-  const links = linksForRole(profile?.role)
+  const links = linksForRole(profile?.role, profile)
   const many = links.length > 5
   const primary = many ? links.slice(0, 4) : links
   const moreActive = many && !primary.some(l => (l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to)))
