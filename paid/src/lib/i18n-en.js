@@ -1,5 +1,14 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "إضافة SR": "Add SR",
+ "تعديل": "Edit",
+ "جاري التنفيذ": "In progress",
+ "تم": "Completed",
+ "كل الحالات": "All statuses",
+ "لا توجد سجلات": "No records",
+ "اختار أو اكتب": "Choose or type",
+ "سجل": "records",
+ "إجمالي التكلفة": "Total cost",
  "غير مدفوع — مستني موافقة المدير": "Unpaid — awaiting manager approval",
  "⏳ الطلب ده ماشي بدون دفع": "⏳ This order is proceeding without payment",
  "لو العميل دفع: ارفع إثبات الدفع (POP) واضغط «تأكيد الدفع» وهتتحول الحالة لـ «مدفوع».": "If the client has paid: upload the proof of payment (POP) and press “Confirm payment” — the status will change to “Paid”.",
