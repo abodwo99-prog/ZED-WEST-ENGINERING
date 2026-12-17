@@ -22,6 +22,8 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   const [busy, setBusy] = useState(false)
   const [canApprove, setCanApprove] = useState(null)
   const [showQuote, setShowQuote] = useState(false)
+  const [team, setTeam] = useState(null)       // العمال المختارين للمعاينة
+  const [link, setLink] = useState('')
 
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }))
   const is = (...roles) => isAdmin || (roles.includes(role) && mine)
@@ -60,13 +62,39 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     onDone()
   }
 
+  async function rpcRun(fn, args) {
+    setBusy(true)
+    const { error } = await supabase.rpc(fn, args)
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    setF({})
+    onDone()
+  }
+
   async function upload(e, opts) {
     const file = e.target.files[0]
     if (!file) return
     setBusy(true)
-    const err = await uploadOrderFile(order.id, file, { ...opts, actorId: profile.id })
+    const kind = opts.kind === 'auto' ? (file.type.startsWith('video/') ? 'video' : null) : opts.kind
+    const err = await uploadOrderFile(order.id, file, { ...opts, kind, actorId: profile.id })
     setBusy(false)
     if (err) return alert('فشل رفع الملف: ' + err)
+    onDone()
+  }
+
+  async function makeLink() {
+    setBusy(true)
+    const { data, error } = await supabase.rpc('create_upload_link', { p_order_id: order.id })
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    setLink(`${window.location.origin}${window.location.pathname}#/upload/${data}`)
+  }
+
+  async function dispatchTeam() {
+    setBusy(true)
+    const { error } = await supabase.rpc('dispatch_inspection', { p_order_id: order.id, p_workers: team ?? order.inspection_team ?? [] })
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
     onDone()
   }
 
@@ -126,6 +154,20 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
 
   if (stage === 'working_diagnosis' && is('provider_admin')) body = <>
     {order.client_note && <div className="alert alert-amber">مطلوب من Dispatcher: {order.client_note}</div>}
+    <div className="field">
+      <label>العمال اللي هيطلعوا المعاينة</label>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {workers.map(w => {
+          const sel = (team ?? order.inspection_team ?? []).includes(w.id)
+          return <label key={w.id} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" style={{ width: 'auto' }} checked={sel} onChange={() => setTeam(sel ? (team ?? order.inspection_team ?? []).filter(x => x !== w.id) : [...(team ?? order.inspection_team ?? []), w.id])} />
+            {w.name} — {w.specialties?.name}
+          </label>
+        })}
+      </div>
+      {btn('🚗 العمالة في الطريق للمعاينة — إشعار للكل', dispatchTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length)}
+      {order.inspection_dispatched_at && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اتبعت إشعار الخروج {new Date(order.inspection_dispatched_at).toLocaleString('ar-EG')}</div>}
+    </div>
     <div className="form-grid">
       <div className="field">
         <label>الفني اللي عاين</label>
@@ -151,7 +193,23 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       {input('earliest_start', 'أقرب ميعاد تقدر تطلع فيه', 'datetime-local')}
       {input('workers_required', 'عدد العمال المطلوب', 'number', order.workers_required)}
     </div>
-    <div className="field"><label>فيديو (اختياري — أقصى 50 ميجا)</label><input type="file" accept="video/*" disabled={busy} onChange={e => upload(e, { stage: 'before', kind: 'video' })} /></div>
+    <div className="field"><label>صورة أو فيديو (اختياري — أقصى 50 ميجا)</label><input type="file" accept="image/*,video/*" disabled={busy} onChange={e => upload(e, { stage: 'before', kind: 'auto' })} /></div>
+    <div className="field">
+      <button type="button" className="btn btn-ghost" disabled={busy} onClick={makeLink}>🔗 لينك رفع للفني (من غير تسجيل دخول)</button>
+      {link && <div className="alert alert-info" style={{ marginTop: 8, wordBreak: 'break-all' }}>
+        {link}
+        <div style={{ marginTop: 6, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(link)}>نسخ</button>
+          <a className="btn btn-ghost btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent('ارفع صور/فيديو المعاينة لطلب #' + order.order_number + ' من هنا:\n' + link)}`}>إرسال واتساب</a>
+        </div>
+        <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اللينك صالح 48 ساعة، والملفات بتظهر لك للموافقة الأول.</div>
+      </div>}
+    </div>
+    <div style={{ borderTop: '1px dashed var(--line)', margin: '14px 0', paddingTop: 10 }}>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>لو الحالة تسريب (Leakage) بتتحول لمسار Leakage Compensations — بتحتاج موافقة FM Dispatcher وبعدها Zone Owners بيتابعوها.</div>
+      {note('سبب التحويل لـ Leakage Compensations (مطلوب)')}
+      {btn('💧 تحويل لـ Leakage Compensations', () => rpcRun('leakage_request', { p_order_id: order.id, p_reason: f.note ?? '' }), 'btn-ghost')}
+    </div>
     {btn('تم التحديد — رجوع لـ Provider Dispatcher', () => run('submit_diagnosis', {
       inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
       diagnosis: f.diagnosis ?? order.diagnosis ?? '',
@@ -231,12 +289,12 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   }
 
   if (stage === 'ready' && is('provider_admin')) body = <>
-    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابعت للموقع.</div>
-    {btn('إرسال لـ On-site Manager', () => run('send_to_site'))}
+    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابدأ التنفيذ.</div>
+    {btn('بدء التنفيذ', () => run('send_to_site'))}
   </>
 
-  if (stage === 'execution' && is('provider_site_manager', 'provider_admin')) {
-    const canFinish = is('provider_site_manager')
+  if (stage === 'execution' && is('provider_admin')) {
+    const canFinish = is('provider_admin')
     body = <>
       {order.review_note && <div className="alert alert-amber">ملاحظات المراجعة: {order.review_note}</div>}
       {note('بتعملوا إيه النهارده؟')}
@@ -247,6 +305,25 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       </>)}
     </>
   }
+
+  if (stage === 'leakage_approval' && is('fm_dispatcher')) body = <>
+    <div className="alert alert-amber">Provider Admin طلب تحويل الطلب لـ Leakage Compensations — {order.leakage_reason}</div>
+    {input('leakage_zone', 'Zone (اختياري)', 'text', '')}
+    {note('ملاحظة (مطلوبة للرفض)')}
+    {row(<>
+      {btn('موافقة — حوّل لـ Zone Owners', () => rpcRun('leakage_decide', { p_order_id: order.id, p_approve: true, p_note: f.note ?? null, p_zone: f.leakage_zone ?? null }))}
+      {btn('رفض — رجوع للمعاينة', () => rpcRun('leakage_decide', { p_order_id: order.id, p_approve: false, p_note: f.note ?? null, p_zone: null }), 'btn-danger')}
+    </>)}
+  </>
+
+  if (stage === 'leakage' && is('zone_owner')) body = <>
+    <div className="alert alert-info">سبب التحويل: {order.leakage_reason}{order.leakage_zone ? ` — Zone: ${order.leakage_zone}` : ''}</div>
+    {note('تحديث الشغل (مطلوب)')}
+    {row(<>
+      {btn('إضافة تحديث — جاري', () => rpcRun('leakage_update', { p_order_id: order.id, p_status: 'in_progress', p_note: f.note ?? null }), 'btn-ghost')}
+      {btn('تم — إقفال الطلب', () => rpcRun('leakage_update', { p_order_id: order.id, p_status: 'completed', p_note: f.note ?? null }))}
+    </>)}
+  </>
 
   if (stage === 'verifying' && is('opm_site_eng')) body = <>
     {note('ملاحظات (مطلوبة لو الشغل محتاج تعديل)')}

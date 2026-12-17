@@ -6,6 +6,7 @@ export const TRACKER_LABELS = {
   new: 'طلب جديد', assigned: 'إسناد للمقاول', working_diagnosis: 'المعاينة والتشخيص', working_client: 'رد العميل',
   collecting_cost: 'تحصيل التكلفة', compensation_approval: 'موافقة المدير', ready: 'جاهز للتشغيل',
   execution: 'التنفيذ', verifying: 'مراجعة الأعمال', closed: 'مقفول',
+  leakage_approval: 'موافقة التحويل', leakage: 'Leakage Compensations',
 }
 const MAIN = ['new', 'assigned', 'working_diagnosis', 'working_client', 'collecting_cost', 'ready', 'execution', 'verifying', 'closed']
 
@@ -16,7 +17,9 @@ export default function StageTracker({ order, logs }) {
   const cancelled = stage === 'cancelled'
   const hadApproval = stage === 'compensation_approval'
     || logs.some(l => l.action === 'stage_action' && ['mark_unpaid', 'request_compensation'].includes(l.details?.action))
-  const steps = hadApproval ? [...MAIN.slice(0, 5), 'compensation_approval', ...MAIN.slice(5)] : MAIN
+  const leakageBranch = ['leakage_approval', 'leakage'].includes(stage) || !!order.leakage_status
+  const steps = leakageBranch ? ['new', 'assigned', 'working_diagnosis', 'leakage_approval', 'leakage', 'closed']
+    : hadApproval ? [...MAIN.slice(0, 5), 'compensation_approval', ...MAIN.slice(5)] : MAIN
 
   // لو الطلب اتلغى، آخر مرحلة وصلها
   const cancelFrom = [...logs].reverse().find(l => l.action === 'stage_action' && l.details?.action === 'cancel')?.details?.from

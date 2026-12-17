@@ -1,5 +1,5 @@
 // الأدوار ومراحل الطلب — نفس القيم اللي في supabase/19-workflow.sql
-export const ROLES = ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'provider_site_manager', 'opm_site_eng']
+export const ROLES = ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng', 'zone_owner']
 
 export const ROLE_LABEL = {
   admin: 'مدير',
@@ -10,6 +10,7 @@ export const ROLE_LABEL = {
   provider_admin: 'Provider Admin',
   provider_site_manager: 'Provider On-site Manager',
   opm_site_eng: 'OPM Site Supervisor',
+  zone_owner: 'Zone Owner',
 }
 
 export const isProviderRole = role => String(role || '').startsWith('provider_')
@@ -24,6 +25,8 @@ export const STAGE_LABELS = {
   ready: 'مدفوع — جاهز للتشغيل',
   execution: 'تحت التنفيذ',
   verifying: 'Works Verifying',
+  leakage_approval: 'موافقة تحويل Leakage Compensations',
+  leakage: 'Leakage Compensations',
   closed: 'مقفول',
   cancelled: 'ملغي',
 }
@@ -36,7 +39,9 @@ export const STAGE_OWNER = {
   collecting_cost: 'fm_admin',
   compensation_approval: 'admin',
   ready: 'provider_admin',
-  execution: 'provider_site_manager',
+  execution: 'provider_admin',
+  leakage_approval: 'fm_dispatcher',
+  leakage: 'zone_owner',
   verifying: 'opm_site_eng',
 }
 
