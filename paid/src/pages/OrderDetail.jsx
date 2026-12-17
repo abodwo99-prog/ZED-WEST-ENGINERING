@@ -58,8 +58,8 @@ export default function OrderDetail() {
   const s = order?.stage
   const photoStages = isAdmin ? ['before', 'during', 'after']
     : (role === 'fm_dispatcher' && s === 'new') || (role === 'provider_dispatcher' && ['assigned', 'working_client'].includes(s)) ? ['before']
-    : role === 'provider_admin' && ['working_diagnosis', 'ready', 'execution'].includes(s) ? ['before', 'during']
-    : role === 'provider_site_manager' && s === 'execution' ? ['during', 'after']
+    : role === 'provider_admin' && ['working_diagnosis', 'ready'].includes(s) ? ['before', 'during']
+    : role === 'provider_admin' && s === 'execution' ? ['before', 'during', 'after']
     : role === 'opm_site_eng' && s === 'verifying' ? ['during']
     : []
 
