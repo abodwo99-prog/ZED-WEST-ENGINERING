@@ -62,6 +62,15 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     onDone()
   }
 
+  async function rpcRun(fn, args) {
+    setBusy(true)
+    const { error } = await supabase.rpc(fn, args)
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    setF({})
+    onDone()
+  }
+
   async function upload(e, opts) {
     const file = e.target.files[0]
     if (!file) return
@@ -196,6 +205,11 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
         <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اللينك صالح 48 ساعة، والملفات بتظهر لك للموافقة الأول.</div>
       </div>}
     </div>
+    <div style={{ borderTop: '1px dashed var(--line)', margin: '14px 0', paddingTop: 10 }}>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>لو الحالة تسريب (Leakage) بتتحول لمسار Leakage Compensations — بتحتاج موافقة FM Dispatcher وبعدها Zone Owners بيتابعوها.</div>
+      {note('سبب التحويل لـ Leakage Compensations (مطلوب)')}
+      {btn('💧 تحويل لـ Leakage Compensations', () => rpcRun('leakage_request', { p_order_id: order.id, p_reason: f.note ?? '' }), 'btn-ghost')}
+    </div>
     {btn('تم التحديد — رجوع لـ Provider Dispatcher', () => run('submit_diagnosis', {
       inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
       diagnosis: f.diagnosis ?? order.diagnosis ?? '',
@@ -275,12 +289,12 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   }
 
   if (stage === 'ready' && is('provider_admin')) body = <>
-    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابعت للموقع.</div>
-    {btn('إرسال لـ On-site Manager', () => run('send_to_site'))}
+    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابدأ التنفيذ.</div>
+    {btn('بدء التنفيذ', () => run('send_to_site'))}
   </>
 
-  if (stage === 'execution' && is('provider_site_manager', 'provider_admin')) {
-    const canFinish = is('provider_site_manager')
+  if (stage === 'execution' && is('provider_admin')) {
+    const canFinish = is('provider_admin')
     body = <>
       {order.review_note && <div className="alert alert-amber">ملاحظات المراجعة: {order.review_note}</div>}
       {note('بتعملوا إيه النهارده؟')}
@@ -291,6 +305,25 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       </>)}
     </>
   }
+
+  if (stage === 'leakage_approval' && is('fm_dispatcher')) body = <>
+    <div className="alert alert-amber">Provider Admin طلب تحويل الطلب لـ Leakage Compensations — {order.leakage_reason}</div>
+    {input('leakage_zone', 'Zone (اختياري)', 'text', '')}
+    {note('ملاحظة (مطلوبة للرفض)')}
+    {row(<>
+      {btn('موافقة — حوّل لـ Zone Owners', () => rpcRun('leakage_decide', { p_order_id: order.id, p_approve: true, p_note: f.note ?? null, p_zone: f.leakage_zone ?? null }))}
+      {btn('رفض — رجوع للمعاينة', () => rpcRun('leakage_decide', { p_order_id: order.id, p_approve: false, p_note: f.note ?? null, p_zone: null }), 'btn-danger')}
+    </>)}
+  </>
+
+  if (stage === 'leakage' && is('zone_owner')) body = <>
+    <div className="alert alert-info">سبب التحويل: {order.leakage_reason}{order.leakage_zone ? ` — Zone: ${order.leakage_zone}` : ''}</div>
+    {note('تحديث الشغل (مطلوب)')}
+    {row(<>
+      {btn('إضافة تحديث — جاري', () => rpcRun('leakage_update', { p_order_id: order.id, p_status: 'in_progress', p_note: f.note ?? null }), 'btn-ghost')}
+      {btn('تم — إقفال الطلب', () => rpcRun('leakage_update', { p_order_id: order.id, p_status: 'completed', p_note: f.note ?? null }))}
+    </>)}
+  </>
 
   if (stage === 'verifying' && is('opm_site_eng')) body = <>
     {note('ملاحظات (مطلوبة لو الشغل محتاج تعديل)')}
