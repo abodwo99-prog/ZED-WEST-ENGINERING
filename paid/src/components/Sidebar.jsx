@@ -8,13 +8,12 @@ export const LINKS = [
   { group: 'Home Maintenance Services', to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ROLES },
   { group: 'Home Maintenance Services', to: '/leakage', label: 'Leakage Compensations', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng', 'zone_owner'] },
   { to: '/units', label: 'سجل الوحدات', icon: 'home', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
-  { to: '/zone', label: 'شاشة Zone Owner', icon: 'workers', roles: ['admin', 'zone_owner'] },
-  { to: '/unpaid-report', label: 'تقرير غير المدفوع', icon: 'reports', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin'] },
+  { to: '/zone', label: 'شاشة Zone Owner', icon: 'workers', roles: ['admin', 'zone_owner'], flag: 'zone_access' },
   { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin'] },
   { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'provider_admin'] },
   { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'viewer', 'provider_dispatcher', 'provider_admin'] },
   { to: '/contractors', label: 'المقاولون', icon: 'contractors', roles: ['admin', 'viewer'] },
-  { to: '/reports', label: 'التقارير', icon: 'reports', roles: ['admin', 'viewer', 'opm_site_eng'] },
+  { to: '/reports', label: 'التقارير', icon: 'reports', roles: ['admin', 'viewer', 'opm_site_eng', 'fm_dispatcher', 'fm_admin'] },
   { to: '/order-log', label: 'سجل الطلبات', icon: 'log', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/specialties', label: 'التخصصات', icon: 'specialties', roles: ['admin'] },
   { to: '/holidays', label: 'الإجازات الرسمية', icon: 'attendance', roles: ['admin'] },
@@ -44,8 +43,8 @@ export function NavList({ links, size, onClick, short = false }) {
   })
 }
 
-export function linksForRole(role) {
-  return LINKS.filter(l => l.roles.includes(role))
+export function linksForRole(role, profile) {
+  return LINKS.filter(l => l.roles.includes(role) || (l.flag && profile?.[l.flag]))
 }
 
 const cls = ({ isActive }) => (isActive ? 'active' : '')

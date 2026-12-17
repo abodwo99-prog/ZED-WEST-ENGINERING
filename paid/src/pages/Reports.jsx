@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import * as XLSX from 'xlsx'
+import UnpaidReport from './UnpaidReport'
 import { supabase } from '../lib/supabaseClient'
 import { STATUS_LABELS } from '../components/Badges'
 import {
@@ -15,6 +16,7 @@ const TABS = [
   { key: 'specialties', label: 'تقرير التخصصات' },
   { key: 'parts', label: 'قطع الغيار والخامات' },
   { key: 'ratings', label: 'تقييمات العملاء' },
+  { key: 'unpaid', label: 'غير المدفوع' },
 ]
 
 export default function Reports() {
@@ -237,6 +239,8 @@ export default function Reports() {
       </div>
 
       {loading && <div className="muted">جارِ تحميل التقرير...</div>}
+
+      {tab === 'unpaid' && <UnpaidReport />}
 
       {!loading && tab === 'orders' && (
         <>

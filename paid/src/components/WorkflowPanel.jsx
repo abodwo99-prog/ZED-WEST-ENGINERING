@@ -316,7 +316,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     </>)}
   </>
 
-  if (stage === 'leakage' && is('zone_owner')) body = <>
+  if (stage === 'leakage' && (is('zone_owner') || profile?.zone_access)) body = <>
     <div className="alert alert-info">سبب التحويل: {order.leakage_reason}{order.leakage_zone ? ` — Zone: ${order.leakage_zone}` : ''}</div>
     {note('تحديث الشغل (مطلوب)')}
     {row(<>

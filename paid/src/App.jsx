@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
@@ -11,6 +11,7 @@ import Orders from './pages/Orders'
 import OrderDetail from './pages/OrderDetail'
 import Units from './pages/Units'
 import UnpaidReport from './pages/UnpaidReport'
+const ReportsEntry = () => (['fm_dispatcher', 'fm_admin'].includes(useAuth().profile?.role) ? <UnpaidReport /> : <Reports />)
 import Capacity from './pages/Capacity'
 import Attendance from './pages/Attendance'
 import Workers from './pages/Workers'
@@ -39,16 +40,16 @@ function AppRoutes() {
       <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Layout><Orders /></Layout></ProtectedRoute>} />
       <Route path="/orders/:id" element={<ProtectedRoute><Layout><OrderDetail /></Layout></ProtectedRoute>} />
-      <Route path="/unpaid-report" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin']}><Layout><UnpaidReport /></Layout></ProtectedRoute>} />
+      <Route path="/unpaid-report" element={<Navigate to="/reports" replace />} />
       <Route path="/leakage" element={<ProtectedRoute><Layout><Leakage /></Layout></ProtectedRoute>} />
-      <Route path="/zone" element={<ProtectedRoute roles={['admin', 'zone_owner']}><Layout><ZoneOwner /></Layout></ProtectedRoute>} />
+      <Route path="/zone" element={<ProtectedRoute roles={['admin', 'zone_owner']} flag="zone_access"><Layout><ZoneOwner /></Layout></ProtectedRoute>} />
       <Route path="/units" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><Units /></Layout></ProtectedRoute>} />
       <Route path="/capacity" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin']}><Layout><Capacity /></Layout></ProtectedRoute>} />
       <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'provider_admin']}><Layout><Attendance /></Layout></ProtectedRoute>} />
       <Route path="/workers" element={<ProtectedRoute roles={['admin', 'viewer', 'provider_dispatcher', 'provider_admin']}><Layout><Workers /></Layout></ProtectedRoute>} />
       <Route path="/contractors" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><Contractors /></Layout></ProtectedRoute>} />
       <Route path="/specialties" element={<ProtectedRoute roles={['admin']}><Layout><Specialties /></Layout></ProtectedRoute>} />
-      <Route path="/reports" element={<ProtectedRoute roles={['admin', 'viewer', 'opm_site_eng']}><Layout><Reports /></Layout></ProtectedRoute>} />
+      <Route path="/reports" element={<ProtectedRoute roles={['admin', 'viewer', 'opm_site_eng', 'fm_dispatcher', 'fm_admin']}><Layout><ReportsEntry /></Layout></ProtectedRoute>} />
       <Route path="/order-log" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><OrderLog /></Layout></ProtectedRoute>} />
       <Route path="/holidays" element={<ProtectedRoute roles={['admin']}><Layout><Holidays /></Layout></ProtectedRoute>} />
       <Route path="/accounts" element={<ProtectedRoute roles={['admin']}><Layout><Accounts /></Layout></ProtectedRoute>} />
