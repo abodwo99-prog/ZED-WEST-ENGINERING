@@ -21,6 +21,8 @@ import OrderLog from './pages/OrderLog'
 import Holidays from './pages/Holidays'
 const Reports = lazy(() => import('./pages/Reports'))
 import PublicRating from './pages/PublicRating'
+import Leakage from './pages/Leakage'
+import ZoneOwner from './pages/ZoneOwner'
 
 function Layout({ children }) {
   return <AppShell>{children}</AppShell>
@@ -36,6 +38,8 @@ function AppRoutes() {
       <Route path="/orders" element={<ProtectedRoute><Layout><Orders /></Layout></ProtectedRoute>} />
       <Route path="/orders/:id" element={<ProtectedRoute><Layout><OrderDetail /></Layout></ProtectedRoute>} />
       <Route path="/sr" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><ServiceRequests /></Layout></ProtectedRoute>} />
+      <Route path="/leakage" element={<ProtectedRoute><Layout><Leakage /></Layout></ProtectedRoute>} />
+      <Route path="/zone" element={<ProtectedRoute roles={['admin', 'zone_owner']}><Layout><ZoneOwner /></Layout></ProtectedRoute>} />
       <Route path="/units" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><Units /></Layout></ProtectedRoute>} />
       <Route path="/capacity" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin']}><Layout><Capacity /></Layout></ProtectedRoute>} />
       <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'provider_admin']}><Layout><Attendance /></Layout></ProtectedRoute>} />

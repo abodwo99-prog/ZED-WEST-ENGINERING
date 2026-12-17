@@ -1,5 +1,18 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "💧 تحويل لـ Leakage Compensations": "💧 Transfer to Leakage Compensations",
+ "شاشة Zone Owner": "Zone Owner screen",
+ "Leakage Compensations": "Leakage Compensations",
+ "بانتظار موافقة FM Dispatcher": "Awaiting FM Dispatcher approval",
+ "جديد — عند Zone Owners": "New — with Zone Owners",
+ "جاري": "In progress",
+ "لا يوجد": "None",
+ "موافقة — حوّل لـ Zone Owners": "Approve — send to Zone Owners",
+ "رفض — رجوع للمعاينة": "Reject — back to inspection",
+ "تم — إقفال الطلب": "Done — close order",
+ "إضافة تحديث — جاري": "Add update — in progress",
+ "تحديث / إقفال": "Update / Close",
+ "مفيش طلبات Leakage دلوقتي.": "No Leakage orders right now.",
  "بدء التنفيذ": "Start execution",
  "متابعة اليوم — طلبات في التنفيذ": "Today's follow-up — orders in execution",
  "📞 سجّل المتابعة": "📞 Log follow-up",

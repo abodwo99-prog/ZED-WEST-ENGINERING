@@ -1,5 +1,9 @@
 // نصوص أحداث الطلب (بتتعرض في سجل العمليات)
 export const ACTION_LABELS = {
+  leakage_request: 'طلب تحويل لـ Leakage Compensations',
+  leakage_approved: 'تمت الموافقة على التحويل لـ Leakage Compensations',
+  leakage_rejected: 'تم رفض التحويل لـ Leakage Compensations',
+  leakage_update: 'تحديث من Zone Owner',
   quotation_sent: 'تم إرسال عرض سعر للعميل',
   confirm_payment: 'تم تأكيد الدفع بعد المتابعة بدون دفع',
   send_to_provider: 'تم الإرسال للمقاول',

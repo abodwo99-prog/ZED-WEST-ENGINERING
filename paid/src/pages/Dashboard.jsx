@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import ExecutionFollowups from '../components/ExecutionFollowups'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import {
   ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, PieChart, Pie, Cell,
@@ -72,6 +72,12 @@ function Donut({ data, unit = 'طلب' }) {
 }
 
 export default function Dashboard() {
+  const { profile } = useAuth()
+  if (profile?.role === 'zone_owner') return <Navigate to="/zone" replace />
+  return <DashboardInner />
+}
+
+function DashboardInner() {
   const { profile } = useAuth()
   const role = profile?.role
   const [orders, setOrders] = useState([])
