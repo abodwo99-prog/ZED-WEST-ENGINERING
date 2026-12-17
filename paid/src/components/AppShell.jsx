@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTheme, ROLE_LABEL } from '../lib/theme'
-import Sidebar, { NavItem, linksForRole } from './Sidebar'
+import Sidebar, { NavItem, NavList, linksForRole } from './Sidebar'
 import NotificationBell from './NotificationBell'
 import MediaCleanupCard from './MediaCleanupCard'
 import UploadStatus from './UploadStatus'
@@ -131,7 +131,7 @@ export default function AppShell({ children }) {
           <button className="tb-menu" style={{ display: 'inline-flex' }} onClick={() => setDrawer(false)}>✕</button>
         </div>
         <div className="drawer-list">
-          {links.map((l, i) => <NavItem key={l.to} link={l} size={20} i={i} onClick={() => setDrawer(false)} />)}
+          <NavList links={links} size={20} onClick={() => setDrawer(false)} />
         </div>
         <div className="drawer-foot">
           <button className="ghost-btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={toggleTheme}>
