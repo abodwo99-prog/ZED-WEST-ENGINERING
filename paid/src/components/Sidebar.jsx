@@ -5,10 +5,10 @@ import { ROLES } from '../lib/roles'
 
 export const LINKS = [
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ROLES },
-  { to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ROLES },
-  { to: '/leakage', label: 'Leakage Compensations', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng', 'zone_owner'] },
+  { group: 'Home Maintenance Services', to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ROLES },
+  { group: 'Home Maintenance Services', to: '/leakage', label: 'Leakage Compensations', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng', 'zone_owner'] },
+  { group: 'Home Maintenance Services', to: '/units', label: 'سجل الوحدات', icon: 'home', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/zone', label: 'شاشة Zone Owner', icon: 'workers', roles: ['admin', 'zone_owner'] },
-  { to: '/units', label: 'سجل الوحدات', icon: 'home', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/unpaid-report', label: 'تقرير غير المدفوع', icon: 'reports', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin'] },
   { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin'] },
   { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'provider_admin'] },
@@ -20,6 +20,16 @@ export const LINKS = [
   { to: '/holidays', label: 'الإجازات الرسمية', icon: 'attendance', roles: ['admin'] },
   { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
 ]
+
+// عنوان القسم بيظهر قبل أول شاشة فيه (الشاشات المتجمعة لازم تكون ورا بعض في LINKS)
+export function NavList({ links, size, onClick, short = false }) {
+  let last = null
+  return links.map((l, i) => {
+    const head = l.group && l.group !== last ? <div key={'g-' + l.group} className="nav-group">{l.group}</div> : null
+    last = l.group || null
+    return <React.Fragment key={l.to}>{head}<NavItem link={l} size={size} i={i} short={short} onClick={onClick} /></React.Fragment>
+  })
+}
 
 export function linksForRole(role) {
   return LINKS.filter(l => l.roles.includes(role))
@@ -41,7 +51,7 @@ export function NavItem({ link, size = 16, short = false, onClick, i = 0 }) {
 export default function Sidebar({ links }) {
   return (
     <nav className="sidebar">
-      {links.map((l, i) => <NavItem key={l.to} link={l} i={i} />)}
+      <NavList links={links} />
     </nav>
   )
 }
