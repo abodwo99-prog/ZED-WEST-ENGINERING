@@ -1,5 +1,14 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "حاسبة التكلفة": "Cost calculator",
+ "(داخلية — مش بتظهر للعميل)": "(internal — not shown to the customer)",
+ "تكلفة العمالة": "Labor cost",
+ "المبلغ (ج.م)": "Amount (EGP)",
+ "Provider Margin 10% (إجباري)": "Provider Margin 10% (mandatory)",
+ "التكلفة الواصلة (من Provider)": "Cost received (from Provider)",
+ "+ Provider Margin 10% (إجباري)": "+ Provider Margin 10% (mandatory)",
+ "+ تكلفة العمالة": "+ Labor cost",
+ "Service Price (قبل الضريبة — من الحاسبة)": "Service Price (before tax — from calculator)",
  "إضافة SR": "Add SR",
  "تعديل": "Edit",
  "جاري التنفيذ": "In progress",
