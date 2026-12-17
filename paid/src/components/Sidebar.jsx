@@ -10,7 +10,7 @@ export const LINKS = [
   { to: '/sr', label: 'SR', icon: 'log', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin'] },
   { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'provider_admin'] },
-  { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'viewer', 'provider_dispatcher', 'provider_admin', 'provider_site_manager'] },
+  { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'viewer', 'provider_dispatcher', 'provider_admin'] },
   { to: '/contractors', label: 'المقاولون', icon: 'contractors', roles: ['admin', 'viewer'] },
   { to: '/reports', label: 'التقارير', icon: 'reports', roles: ['admin', 'viewer', 'opm_site_eng'] },
   { to: '/order-log', label: 'سجل الطلبات', icon: 'log', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },

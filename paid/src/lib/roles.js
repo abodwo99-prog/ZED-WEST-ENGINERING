@@ -1,5 +1,5 @@
 // الأدوار ومراحل الطلب — نفس القيم اللي في supabase/19-workflow.sql
-export const ROLES = ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'provider_site_manager', 'opm_site_eng']
+export const ROLES = ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng']
 
 export const ROLE_LABEL = {
   admin: 'مدير',
@@ -36,7 +36,7 @@ export const STAGE_OWNER = {
   collecting_cost: 'fm_admin',
   compensation_approval: 'admin',
   ready: 'provider_admin',
-  execution: 'provider_site_manager',
+  execution: 'provider_admin',
   verifying: 'opm_site_eng',
 }
 

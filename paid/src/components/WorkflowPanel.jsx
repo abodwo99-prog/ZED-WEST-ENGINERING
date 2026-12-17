@@ -231,12 +231,12 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   }
 
   if (stage === 'ready' && is('provider_admin')) body = <>
-    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابعت للموقع.</div>
-    {btn('إرسال لـ On-site Manager', () => run('send_to_site'))}
+    <div className="alert alert-info">{order.payment_status === 'paid' ? 'مدفوع وجاهز للتشغيل.' : 'جاهز للتشغيل — لم يتم الدفع (العميل اتبلغ).'} خصص الفنيين والعمال من «تخصيص العمال» وبعدين ابدأ التنفيذ.</div>
+    {btn('بدء التنفيذ', () => run('send_to_site'))}
   </>
 
-  if (stage === 'execution' && is('provider_site_manager', 'provider_admin')) {
-    const canFinish = is('provider_site_manager')
+  if (stage === 'execution' && is('provider_admin')) {
+    const canFinish = is('provider_admin')
     body = <>
       {order.review_note && <div className="alert alert-amber">ملاحظات المراجعة: {order.review_note}</div>}
       {note('بتعملوا إيه النهارده؟')}

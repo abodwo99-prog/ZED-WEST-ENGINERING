@@ -39,7 +39,7 @@ function AppRoutes() {
       <Route path="/units" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><Units /></Layout></ProtectedRoute>} />
       <Route path="/capacity" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin']}><Layout><Capacity /></Layout></ProtectedRoute>} />
       <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'provider_admin']}><Layout><Attendance /></Layout></ProtectedRoute>} />
-      <Route path="/workers" element={<ProtectedRoute roles={['admin', 'viewer', 'provider_dispatcher', 'provider_admin', 'provider_site_manager']}><Layout><Workers /></Layout></ProtectedRoute>} />
+      <Route path="/workers" element={<ProtectedRoute roles={['admin', 'viewer', 'provider_dispatcher', 'provider_admin']}><Layout><Workers /></Layout></ProtectedRoute>} />
       <Route path="/contractors" element={<ProtectedRoute roles={['admin', 'viewer']}><Layout><Contractors /></Layout></ProtectedRoute>} />
       <Route path="/specialties" element={<ProtectedRoute roles={['admin']}><Layout><Specialties /></Layout></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute roles={['admin', 'viewer', 'opm_site_eng']}><Layout><Reports /></Layout></ProtectedRoute>} />

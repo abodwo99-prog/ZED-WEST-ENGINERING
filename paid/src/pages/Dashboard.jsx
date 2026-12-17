@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import ExecutionFollowups from '../components/ExecutionFollowups'
 import { Link } from 'react-router-dom'
 import {
   ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -218,6 +219,8 @@ export default function Dashboard() {
           ))}
         </div>
       </div>
+
+      {['provider_dispatcher', 'admin'].includes(role) && <ExecutionFollowups />}
 
       {!loading && lowCapacity.length > 0 && (
         <div className="alert alert-amber">

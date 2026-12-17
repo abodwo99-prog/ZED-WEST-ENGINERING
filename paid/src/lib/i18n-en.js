@@ -1,5 +1,12 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "بدء التنفيذ": "Start execution",
+ "متابعة اليوم — طلبات في التنفيذ": "Today's follow-up — orders in execution",
+ "📞 سجّل المتابعة": "📞 Log follow-up",
+ "الشغل لسه مكمّلش": "Work not finished yet",
+ "الشغل استكمل": "Work completed",
+ "هيطلعوا للاستكمال إمتى؟": "When will they return to continue?",
+ "ملاحظة": "Note",
  "إضافة SR": "Add SR",
  "تعديل": "Edit",
  "جاري التنفيذ": "In progress",

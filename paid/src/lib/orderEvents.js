@@ -39,6 +39,7 @@ export function describeAction(action, details) {
     order_updated: 'تم تعديل الطلب',
     deadline_extended: 'تم تمديد المهلة',
     quotation_sent: 'تم إرسال عرض سعر للعميل',
+    execution_followup: `متابعة يومية من Provider Dispatcher${details?.completed ? ' — الشغل استكمل' : details?.next_visit_at ? ' — الطلوع ' + new Date(details.next_visit_at).toLocaleString('ar-EG') : ''}${details?.note ? ' — ' + details.note : ''}`,
     stage_action: `${ACTION_LABELS[details?.action] || details?.action || ''}${details?.note ? ' — ' + details.note : ''}`,
   }
   return map[action] || action
