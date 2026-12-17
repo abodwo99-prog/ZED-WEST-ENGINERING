@@ -10,7 +10,6 @@ export const LINKS = [
   { to: '/zone', label: 'شاشة Zone Owner', icon: 'workers', roles: ['admin', 'zone_owner'] },
   { to: '/units', label: 'سجل الوحدات', icon: 'home', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/unpaid-report', label: 'تقرير غير المدفوع', icon: 'reports', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin'] },
-  { to: '/sr', label: 'SR', icon: 'log', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin'] },
   { to: '/attendance', label: 'الحضور اليومي', icon: 'attendance', roles: ['admin', 'provider_admin'] },
   { to: '/workers', label: 'العمال', icon: 'workers', roles: ['admin', 'viewer', 'provider_dispatcher', 'provider_admin'] },

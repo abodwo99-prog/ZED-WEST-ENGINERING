@@ -11,7 +11,6 @@ import Orders from './pages/Orders'
 import OrderDetail from './pages/OrderDetail'
 import Units from './pages/Units'
 import UnpaidReport from './pages/UnpaidReport'
-import ServiceRequests from './pages/ServiceRequests'
 import Capacity from './pages/Capacity'
 import Attendance from './pages/Attendance'
 import Workers from './pages/Workers'
@@ -40,7 +39,6 @@ function AppRoutes() {
       <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Layout><Orders /></Layout></ProtectedRoute>} />
       <Route path="/orders/:id" element={<ProtectedRoute><Layout><OrderDetail /></Layout></ProtectedRoute>} />
-      <Route path="/sr" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng']}><Layout><ServiceRequests /></Layout></ProtectedRoute>} />
       <Route path="/unpaid-report" element={<ProtectedRoute roles={['admin', 'viewer', 'fm_dispatcher', 'fm_admin']}><Layout><UnpaidReport /></Layout></ProtectedRoute>} />
       <Route path="/leakage" element={<ProtectedRoute><Layout><Leakage /></Layout></ProtectedRoute>} />
       <Route path="/zone" element={<ProtectedRoute roles={['admin', 'zone_owner']}><Layout><ZoneOwner /></Layout></ProtectedRoute>} />
