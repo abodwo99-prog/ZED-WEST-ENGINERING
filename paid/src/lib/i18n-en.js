@@ -1,5 +1,11 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "تقرير الطلبات غير المدفوعة": "Unpaid orders report",
+ "تقرير غير المدفوع": "Unpaid report",
+ "⬇ تصدير Excel (CSV)": "⬇ Export Excel (CSV)",
+ "⬇ تصدير تقرير سجل الوحدات": "⬇ Export unit history report",
+ "كل المراحل": "All stages",
+ "لا توجد طلبات غير مدفوعة": "No unpaid orders",
  "حاسبة التكلفة": "Cost calculator",
  "(داخلية — مش بتظهر للعميل)": "(internal — not shown to the customer)",
  "تكلفة العمالة": "Labor cost",

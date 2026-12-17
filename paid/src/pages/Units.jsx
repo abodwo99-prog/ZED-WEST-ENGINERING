@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge } from '../components/Badges'
-import { CUSTOMER_TYPES } from '../lib/roles'
+import { CUSTOMER_TYPES, STAGE_LABELS } from '../lib/roles'
+import { downloadCsv, fetchAll } from '../lib/exportCsv'
 
 const unitKey = u => (u || '').trim().toUpperCase()
 
@@ -16,6 +17,22 @@ export default function Units() {
   const [open, setOpen] = useState({})
   const [editing, setEditing] = useState(null)
   const [reload, setReload] = useState(0)
+  const [exporting, setExporting] = useState(false)
+
+  // تقرير سجل الوحدات الكامل (كل الوحدات مهما كان البحث)
+  async function exportReport() {
+    setExporting(true)
+    try {
+      const all = await fetchAll(() => supabase.from('orders')
+        .select('order_number, unit_number, customer_name, customer_phone, customer_type, problem_description, diagnosis, stage, estimated_cost, payment_status, created_at, specialties(name), contractors(name)')
+        .order('unit_number').order('created_at', { ascending: false }))
+      downloadCsv(`unit-history-${new Date().toISOString().slice(0, 10)}.csv`,
+        ['الوحدة', 'العميل', 'الهاتف', 'الصفة', 'رقم الطلب', 'تاريخ الطلب', 'التخصص', 'المقاول', 'وصف المشكلة', 'التشخيص', 'المرحلة', 'حالة الدفع', 'التكلفة'],
+        all.map(o => [o.unit_number, o.customer_name, o.customer_phone, CUSTOMER_TYPES[o.customer_type] || '', o.order_number, new Date(o.created_at).toLocaleDateString('en-GB'),
+          o.specialties?.name, o.contractors?.name, o.problem_description, o.diagnosis, STAGE_LABELS[o.stage] || o.stage, o.payment_status === 'paid' ? 'مدفوع' : 'غير مدفوع', o.estimated_cost]))
+    } catch (e) { alert('خطأ: ' + e.message) }
+    setExporting(false)
+  }
 
   useEffect(() => {
     let stale = false
@@ -55,6 +72,7 @@ export default function Units() {
           <h1>سجل الوحدات</h1>
           <p>تاريخ كل وحدة: العملاء وطلباتهم</p>
         </div>
+        <button className="btn btn-primary" disabled={exporting} onClick={exportReport}>{exporting ? 'جارِ التجهيز...' : '⬇ تصدير تقرير سجل الوحدات'}</button>
       </div>
 
       <div className="card card-pad" style={{ marginBottom: 16 }}>
