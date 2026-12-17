@@ -21,6 +21,7 @@ import OrderLog from './pages/OrderLog'
 import Holidays from './pages/Holidays'
 const Reports = lazy(() => import('./pages/Reports'))
 import PublicRating from './pages/PublicRating'
+import UploadByLink from './pages/UploadByLink'
 import Leakage from './pages/Leakage'
 import ZoneOwner from './pages/ZoneOwner'
 
@@ -34,6 +35,7 @@ function AppRoutes() {
       <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/rate/:token" element={<PublicRating />} />
+      <Route path="/upload/:token" element={<UploadByLink />} />
       <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Layout><Orders /></Layout></ProtectedRoute>} />
       <Route path="/orders/:id" element={<ProtectedRoute><Layout><OrderDetail /></Layout></ProtectedRoute>} />
