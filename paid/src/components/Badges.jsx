@@ -28,7 +28,7 @@ const BEFORE_COST = ['new', 'assigned', 'working_diagnosis', 'working_client', '
 
 // أيقونة حالة الدفع — بتظهر من مرحلة تحصيل التكلفة وما بعدها. compact = أيقونة بس (للجداول)
 export function PaymentBadge({ order, compact }) {
-  if (!order || BEFORE_COST.includes(order.stage)) return null
+  if (!order || BEFORE_COST.includes(order.stage) || order.payment_status === 'not_required') return null
   const [icon, label, color, bg] = PAY_BADGE[order.payment_status] || PAY_BADGE.unpaid
   if (compact) return <span title={label} aria-label={label} style={{ marginInlineStart: 6, fontSize: 15, cursor: 'help' }}>{icon}</span>
   return <span className="badge" title={label} style={{ color, background: bg, border: '1px solid ' + color, fontWeight: 700 }}>{icon} {label}</span>

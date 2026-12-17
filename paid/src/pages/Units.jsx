@@ -29,7 +29,7 @@ export default function Units() {
       downloadCsv(`unit-history-${new Date().toISOString().slice(0, 10)}.csv`,
         ['الوحدة', 'العميل', 'الهاتف', 'الصفة', 'رقم الطلب', 'تاريخ الطلب', 'التخصص', 'المقاول', 'وصف المشكلة', 'التشخيص', 'المرحلة', 'حالة الدفع', 'التكلفة'],
         all.map(o => [o.unit_number, o.customer_name, o.customer_phone, CUSTOMER_TYPES[o.customer_type] || '', o.order_number, new Date(o.created_at).toLocaleDateString('en-GB'),
-          o.specialties?.name, o.contractors?.name, o.problem_description, o.diagnosis, STAGE_LABELS[o.stage] || o.stage, o.payment_status === 'paid' ? 'مدفوع' : 'غير مدفوع', o.estimated_cost]))
+          o.specialties?.name, o.contractors?.name, o.problem_description, o.diagnosis, STAGE_LABELS[o.stage] || o.stage, o.payment_status === 'paid' ? 'مدفوع' : o.payment_status === 'not_required' ? 'مفيش دفع' : 'غير مدفوع', o.estimated_cost]))
     } catch (e) { alert('خطأ: ' + e.message) }
     setExporting(false)
   }

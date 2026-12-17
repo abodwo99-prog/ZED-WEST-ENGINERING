@@ -47,6 +47,7 @@ export const STAGE_OWNER = {
 
 export const PAYMENT_LABELS = {
   unpaid: 'لم يتم الدفع',
+  not_required: 'مفيش دفع (Leakage Compensations)',
   paid: 'تم الدفع',
   unpaid_pending: 'لم يتم الدفع — في انتظار موافقة المدير على المتابعة',
   compensation_pending: 'Compensation — في انتظار موافقة المدير',

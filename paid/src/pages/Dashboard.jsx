@@ -162,7 +162,7 @@ function DashboardInner() {
     const conData = Object.values(byCon)
 
     const payMap = {}
-    inP.filter(o => !['new', 'assigned', 'working_diagnosis', 'working_client', 'cancelled'].includes(o.stage)).forEach(o => {
+    inP.filter(o => o.payment_status !== 'not_required' && !['new', 'assigned', 'working_diagnosis', 'working_client', 'cancelled'].includes(o.stage)).forEach(o => {
       const k = o.payment_status || 'unpaid'; payMap[k] = (payMap[k] || 0) + 1
     })
     const payColor = { paid: C.good, unpaid: C.bad, unpaid_pending: C.amber, compensation_pending: C.amber, compensation_approved: C.info }
