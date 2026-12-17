@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { PRIORITY_OPTIONS } from './Badges'
 import { STAGE_LABELS, ROLE_LABEL, STAGE_OWNER, isProviderRole } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
+import QuotationModal from './QuotationModal'
 
 const toIso = v => (v ? new Date(v).toISOString() : '')
 
@@ -20,6 +21,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   const [free, setFree] = useState(null)
   const [busy, setBusy] = useState(false)
   const [canApprove, setCanApprove] = useState(null)
+  const [showQuote, setShowQuote] = useState(false)
 
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }))
   const is = (...roles) => isAdmin || (roles.includes(role) && mine)
@@ -202,6 +204,8 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       {input('estimated_cost', 'التكلفة (ج.م)', 'number', order.estimated_cost ?? '')}
     </div>
     {btn('💾 حفظ التعديلات', () => run('fm_edit', { customer_name: f.customer_name, customer_phone: f.customer_phone, unit_number: f.unit_number, estimated_cost: String(f.estimated_cost ?? '') }), 'btn-ghost')}
+    <button type="button" className="btn btn-ghost" style={{ marginInlineStart: 8 }} onClick={() => setShowQuote(true)}>📄 عرض سعر للعميل</button>
+    {showQuote && <QuotationModal order={order} specialtyName={specialties?.find(x => x.id === specialtyId)?.name} actorId={profile.id} estimatedCost={f.estimated_cost ?? order.estimated_cost} customerPhone={f.customer_phone ?? order.customer_phone} unitNumber={f.unit_number ?? order.unit_number} customerName={f.customer_name ?? order.customer_name} onClose={() => setShowQuote(false)} />}
     <div className="field" style={{ marginTop: 14 }}><label>إثبات الدفع POP {hasPop && '✅ مرفوع'}</label><input type="file" accept="image/*,application/pdf" disabled={busy} onChange={e => upload(e, { stage: 'before', kind: 'pop' })} /></div>
     {note('ملاحظة (مطلوبة للـ Compensation أو المتابعة بدون دفع أو الإلغاء)')}
     {row(<>

@@ -1,5 +1,6 @@
 // نصوص أحداث الطلب (بتتعرض في سجل العمليات)
 export const ACTION_LABELS = {
+  quotation_sent: 'تم إرسال عرض سعر للعميل',
   confirm_payment: 'تم تأكيد الدفع بعد المتابعة بدون دفع',
   send_to_provider: 'تم الإرسال للمقاول',
   confirm_inspection: 'تم تأكيد الطلب وتحديد ميعاد المعاينة',
@@ -37,6 +38,7 @@ export function describeAction(action, details) {
     order_reopened: 'تم إعادة فتح الطلب',
     order_updated: 'تم تعديل الطلب',
     deadline_extended: 'تم تمديد المهلة',
+    quotation_sent: 'تم إرسال عرض سعر للعميل',
     stage_action: `${ACTION_LABELS[details?.action] || details?.action || ''}${details?.note ? ' — ' + details.note : ''}`,
   }
   return map[action] || action
