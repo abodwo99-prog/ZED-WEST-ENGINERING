@@ -1,5 +1,14 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "إضافة SR": "Add SR",
+ "تعديل": "Edit",
+ "جاري التنفيذ": "In progress",
+ "تم": "Completed",
+ "كل الحالات": "All statuses",
+ "لا توجد سجلات": "No records",
+ "اختار أو اكتب": "Choose or type",
+ "سجل": "records",
+ "إجمالي التكلفة": "Total cost",
  "📄 عرض سعر للعميل": "📄 Customer quotation",
  "إرسال للعميل واتساب": "Send to customer via WhatsApp",
  "تحميل PDF": "Download PDF",
