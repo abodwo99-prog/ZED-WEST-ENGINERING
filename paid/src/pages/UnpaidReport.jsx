@@ -18,7 +18,7 @@ export default function UnpaidReport() {
   useEffect(() => {
     fetchAll(() => supabase.from('orders')
       .select('id, order_number, unit_number, customer_name, customer_phone, stage, payment_status, estimated_cost, created_at, specialties(name), contractors(name)')
-      .neq('payment_status', 'paid').order('created_at', { ascending: false }))
+      .neq('payment_status', 'paid').neq('payment_status', 'not_required').order('created_at', { ascending: false }))
       .then(d => { setRows(d); setLoading(false) })
       .catch(e => { alert('خطأ: ' + e.message); setLoading(false) })
   }, [])
