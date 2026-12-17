@@ -893,3 +893,12 @@ html[dir="ltr"] .nav-sub{margin:2px 0 6px 18px;padding:2px 0 2px 10px;border-rig
 .nav-sub a.active,body .nav-sub a.active{position:relative;background:linear-gradient(90deg,rgba(255,138,61,.22),rgba(255,138,61,.06));border:1px solid rgba(255,138,61,.55);border-radius:14px;box-shadow:none;color:var(--ivory,#fff);}
 .nav-sub a.active::after{content:"";position:absolute;inset-inline-end:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--accent);}
 .drawer-list .nav-sub a.active{box-shadow:none;}
+
+/* اختيار العمال */
+.worker-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;}
+.worker-chip{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:rgba(var(--fg),.03);transition:.15s;}
+.worker-chip:hover{border-color:var(--accent);}
+.worker-chip.on{border-color:var(--accent);background:rgba(245,138,75,.14);}
+.worker-chip input{width:auto;margin:0;accent-color:var(--accent);flex-shrink:0;}
+.worker-chip .wc-name{font-weight:800;font-size:13px;flex:1;}
+.worker-chip .wc-spec{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(var(--fg),.08);color:var(--text-dim);white-space:nowrap;}
