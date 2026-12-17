@@ -7,7 +7,7 @@ export const LINKS = [
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ROLES },
   { group: 'Home Maintenance Services', to: '/orders', label: 'طلبات الخدمة المدفوعة', icon: 'orders', roles: ROLES },
   { group: 'Home Maintenance Services', to: '/leakage', label: 'Leakage Compensations', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng', 'zone_owner'] },
-  { group: 'Home Maintenance Services', to: '/units', label: 'سجل الوحدات', icon: 'home', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
+  { to: '/units', label: 'سجل الوحدات', icon: 'home', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'opm_site_eng'] },
   { to: '/zone', label: 'شاشة Zone Owner', icon: 'workers', roles: ['admin', 'zone_owner'] },
   { to: '/unpaid-report', label: 'تقرير غير المدفوع', icon: 'reports', roles: ['admin', 'viewer', 'fm_dispatcher', 'fm_admin'] },
   { to: '/capacity', label: 'الطاقة الاستيعابية', icon: 'capacity', roles: ['admin', 'viewer', 'fm_dispatcher', 'provider_dispatcher', 'provider_admin'] },
@@ -21,13 +21,26 @@ export const LINKS = [
   { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
 ]
 
-// عنوان القسم بيظهر قبل أول شاشة فيه (الشاشات المتجمعة لازم تكون ورا بعض في LINKS)
+// عنوان القسم بيظهر قبل أول شاشة فيه (الشاشات المتجمعة لازم تكون ورا بعض في LINKS) — بيتفتح ويتقفل بالضغط عليه
+const readClosed = () => { try { return JSON.parse(localStorage.getItem('nav-closed') || '[]') } catch { return [] } }
+
 export function NavList({ links, size, onClick, short = false }) {
+  const [closed, setClosed] = React.useState(readClosed)
+  const toggle = g => setClosed(prev => {
+    const next = prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]
+    try { localStorage.setItem('nav-closed', JSON.stringify(next)) } catch { /* ignore */ }
+    return next
+  })
   let last = null
   return links.map((l, i) => {
-    const head = l.group && l.group !== last ? <div key={'g-' + l.group} className="nav-group">{l.group}</div> : null
+    const isOpen = !l.group || !closed.includes(l.group)
+    const head = l.group && l.group !== last
+      ? <button key={'g-' + l.group} type="button" className="nav-group" aria-expanded={isOpen} onClick={() => toggle(l.group)}>
+          <span>{l.group}</span><span className="nav-chev" style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }}>‹</span>
+        </button>
+      : null
     last = l.group || null
-    return <React.Fragment key={l.to}>{head}<NavItem link={l} size={size} i={i} short={short} onClick={onClick} /></React.Fragment>
+    return <React.Fragment key={l.to}>{head}{isOpen && <NavItem link={l} size={size} i={i} short={short} onClick={onClick} />}</React.Fragment>
   })
 }
 
