@@ -1,5 +1,12 @@
 // قاموس الترجمة الإنجليزية (English - UK). المفتاح = النص العربي كما هو في الواجهة.
 export const EN = {
+ "العمال اللي هيطلعوا المعاينة": "Workers going to the inspection",
+ "🚗 العمالة في الطريق للمعاينة — إشعار للكل": "🚗 Workers on their way to inspection — notify everyone",
+ "🔗 لينك رفع للفني (من غير تسجيل دخول)": "🔗 Upload link for the technician (no login)",
+ "صورة أو فيديو (اختياري — أقصى 50 ميجا)": "Photo or video (optional — max 50 MB)",
+ "نسخ": "Copy",
+ "موافقة": "Approve",
+ "اتبعت إشعار الخروج": "Dispatch notice sent",
  "إضافة SR": "Add SR",
  "تعديل": "Edit",
  "جاري التنفيذ": "In progress",
