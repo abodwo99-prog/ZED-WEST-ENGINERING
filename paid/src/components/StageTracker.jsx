@@ -18,7 +18,7 @@ export default function StageTracker({ order, logs }) {
   const hadApproval = stage === 'compensation_approval'
     || logs.some(l => l.action === 'stage_action' && ['mark_unpaid', 'request_compensation'].includes(l.details?.action))
   const leakageBranch = ['leakage_approval', 'leakage'].includes(stage) || !!order.leakage_status
-  const steps = leakageBranch ? ['new', 'assigned', 'working_diagnosis', 'leakage_approval', 'leakage', 'closed']
+  const steps = leakageBranch ? ['new', 'assigned', 'working_diagnosis', 'working_client', 'leakage_approval', 'leakage', 'closed']
     : hadApproval ? [...MAIN.slice(0, 5), 'compensation_approval', ...MAIN.slice(5)] : MAIN
 
   // لو الطلب اتلغى، آخر مرحلة وصلها

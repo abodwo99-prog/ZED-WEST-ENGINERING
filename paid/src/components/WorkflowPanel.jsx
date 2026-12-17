@@ -156,26 +156,22 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     {order.client_note && <div className="alert alert-amber">مطلوب من Dispatcher: {order.client_note}</div>}
     <div className="field">
       <label>العمال اللي هيطلعوا المعاينة</label>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <div className="worker-pick">
         {workers.map(w => {
-          const sel = (team ?? order.inspection_team ?? []).includes(w.id)
-          return <label key={w.id} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <input type="checkbox" style={{ width: 'auto' }} checked={sel} onChange={() => setTeam(sel ? (team ?? order.inspection_team ?? []).filter(x => x !== w.id) : [...(team ?? order.inspection_team ?? []), w.id])} />
-            {w.name} — {w.specialties?.name}
+          const cur = team ?? order.inspection_team ?? []
+          const sel = cur.includes(w.id)
+          return <label key={w.id} className={'worker-chip' + (sel ? ' on' : '')}>
+            <input type="checkbox" checked={sel} onChange={() => setTeam(sel ? cur.filter(x => x !== w.id) : [...cur, w.id])} />
+            <span className="wc-name">{w.name}</span>
+            <span className="wc-spec">{w.specialties?.name}</span>
           </label>
         })}
       </div>
+      <div className="muted" style={{ fontSize: 12, margin: '6px 0' }}>المحدّدين: {(team ?? order.inspection_team ?? []).length}</div>
       {btn('🚗 العمالة في الطريق للمعاينة — إشعار للكل', dispatchTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length)}
       {order.inspection_dispatched_at && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اتبعت إشعار الخروج {new Date(order.inspection_dispatched_at).toLocaleString('ar-EG')}</div>}
     </div>
     <div className="form-grid">
-      <div className="field">
-        <label>الفني اللي عاين</label>
-        <select value={f.inspector_worker_id ?? order.inspector_worker_id ?? ''} onChange={e => set('inspector_worker_id', e.target.value)}>
-          <option value="">اختر...</option>
-          {workers.map(w => <option key={w.id} value={w.id}>{w.name} — {w.specialties?.name}</option>)}
-        </select>
-      </div>
       {input('estimated_cost', 'التكلفة (ج.م)', 'number', order.estimated_cost ?? '')}
     </div>
     <div className="field"><label>التشخيص الحقيقي</label><textarea rows={2} value={f.diagnosis ?? order.diagnosis ?? ''} onChange={e => set('diagnosis', e.target.value)} /></div>
@@ -205,13 +201,8 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
         <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اللينك صالح 48 ساعة، والملفات بتظهر لك للموافقة الأول.</div>
       </div>}
     </div>
-    <div style={{ borderTop: '1px dashed var(--line)', margin: '14px 0', paddingTop: 10 }}>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>لو الحالة تسريب (Leakage) بتتحول لمسار Leakage Compensations — بتحتاج موافقة FM Dispatcher وبعدها Zone Owners بيتابعوها.</div>
-      {note('سبب التحويل لـ Leakage Compensations (مطلوب)')}
-      {btn('💧 تحويل لـ Leakage Compensations', () => rpcRun('leakage_request', { p_order_id: order.id, p_reason: f.note ?? '' }), 'btn-ghost')}
-    </div>
     {btn('تم التحديد — رجوع لـ Provider Dispatcher', () => run('submit_diagnosis', {
-      inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
+      inspector_worker_id: (team ?? order.inspection_team ?? [])[0] ?? order.inspector_worker_id ?? '',
       diagnosis: f.diagnosis ?? order.diagnosis ?? '',
       estimated_cost: String(f.estimated_cost ?? order.estimated_cost ?? ''),
       parts_needed: f.parts_needed ?? order.parts_needed ?? '',
@@ -223,7 +214,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     <div className="field"><label>الشغل اتعمل أثناء المعاينة؟ اكتب الشغل اللي اتعمل (بعد تعبئة الفني والتشخيص والتكلفة فوق)</label>
       <textarea rows={2} value={f.done_note ?? ''} onChange={e => set('done_note', e.target.value)} /></div>
     {btn('الشغل اتعمل أثناء المعاينة — روح لـ Collecting Cost', () => run('work_done_in_inspection', {
-      inspector_worker_id: f.inspector_worker_id ?? order.inspector_worker_id ?? '',
+      inspector_worker_id: (team ?? order.inspection_team ?? [])[0] ?? order.inspector_worker_id ?? '',
       diagnosis: f.diagnosis ?? order.diagnosis ?? '',
       estimated_cost: String(f.estimated_cost ?? order.estimated_cost ?? ''),
       note: f.done_note,
@@ -247,6 +238,12 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
         {btn('رجوع لـ Provider Admin', () => run('return_to_admin', { note: f.note }), 'btn-ghost')}
         {btn('العميل رفض — إلغاء', () => run('cancel', { note: f.note }), 'btn-danger')}
       </>)}
+      <div style={{ borderTop: '1px dashed var(--line)', margin: '14px 0', paddingTop: 10 }}>
+        <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>لو الحالة تسريب (Leakage) بتتحول لمسار Leakage Compensations — بتحتاج موافقة FM Dispatcher وبعدها Zone Owners بيتابعوها.</div>
+        <div className="field"><label>سبب التحويل لـ Leakage Compensations (مطلوب)</label>
+          <textarea rows={2} value={f.leak_reason ?? ''} onChange={e => set('leak_reason', e.target.value)} /></div>
+        {btn('💧 تحويل لـ Leakage Compensations', () => rpcRun('leakage_request', { p_order_id: order.id, p_reason: f.leak_reason ?? '' }), 'btn-ghost')}
+      </div>
     </>
   }
 
