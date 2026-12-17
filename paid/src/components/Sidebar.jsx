@@ -30,17 +30,30 @@ export function NavList({ links, size, onClick, short = false }) {
     try { localStorage.setItem('nav-closed', JSON.stringify(next)) } catch { /* ignore */ }
     return next
   })
-  let last = null
-  return links.map((l, i) => {
-    const isOpen = !l.group || !closed.includes(l.group)
-    const head = l.group && l.group !== last
-      ? <button key={'g-' + l.group} type="button" className="nav-group" aria-expanded={isOpen} onClick={() => toggle(l.group)}>
-          <span>{l.group}</span><span className="nav-chev" style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }}>‹</span>
+  const out = []
+  let k = 0
+  while (k < links.length) {
+    const g = links[k].group
+    if (!g) { out.push(<NavItem key={links[k].to} link={links[k]} size={size} i={k} short={short} onClick={onClick} />); k++; continue }
+    const start = k
+    while (k < links.length && links[k].group === g) k++
+    const isOpen = !closed.includes(g)
+    out.push(
+      <div key={'g-' + g} className="nav-block">
+        <button type="button" className="nav-group" aria-expanded={isOpen} onClick={() => toggle(g)}>
+          <span className="nav-chev" style={{ transform: isOpen ? 'rotate(0deg)' : 'rotate(90deg)' }}>⌄</span>
+          <span className="nav-group-title">{g}</span>
+          <Icon name="workers" size={size} />
         </button>
-      : null
-    last = l.group || null
-    return <React.Fragment key={l.to}>{head}{isOpen && <NavItem link={l} size={size} i={i} short={short} onClick={onClick} />}</React.Fragment>
-  })
+        {isOpen && (
+          <div className="nav-sub">
+            {links.slice(start, k).map((l, n) => <NavItem key={l.to} link={l} size={size} i={start + n} short={short} onClick={onClick} />)}
+          </div>
+        )}
+      </div>
+    )
+  }
+  return out
 }
 
 export function linksForRole(role, profile) {

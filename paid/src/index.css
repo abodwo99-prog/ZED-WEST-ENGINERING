@@ -881,3 +881,15 @@ body{background:transparent !important;}
 .nav-group:hover{opacity:1;color:var(--ink);}
 .nav-chev{font-size:15px;transition:transform .15s;display:inline-block;}
 .drawer-list .nav-group{padding:10px 16px 2px;}
+
+/* مجموعة قابلة للطي - شكل الشجرة */
+.sidebar .nav-group,.nav-group{padding:12px 13px;margin-top:6px;gap:10px;font-size:14px;font-weight:800;color:var(--accent);opacity:1;justify-content:flex-start;}
+.nav-group:hover{color:var(--accent);filter:brightness(1.1);}
+.nav-group .nav-group-title{flex:1;text-align:right;white-space:normal;line-height:1.25;font-size:13px;}
+.nav-group svg{opacity:1;flex-shrink:0;}
+.nav-chev{font-size:16px;color:var(--text-dim);}
+.nav-sub{margin:2px 18px 6px 0;padding:2px 10px 2px 0;border-right:1px solid rgba(var(--fg),.14);display:flex;flex-direction:column;gap:3px;}
+html[dir="ltr"] .nav-sub{margin:2px 0 6px 18px;padding:2px 0 2px 10px;border-right:none;border-left:1px solid rgba(var(--fg),.14);}
+.nav-sub a.active,body .nav-sub a.active{position:relative;background:linear-gradient(90deg,rgba(255,138,61,.22),rgba(255,138,61,.06));border:1px solid rgba(255,138,61,.55);border-radius:14px;box-shadow:none;color:var(--ivory,#fff);}
+.nav-sub a.active::after{content:"";position:absolute;inset-inline-end:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--accent);}
+.drawer-list .nav-sub a.active{box-shadow:none;}
