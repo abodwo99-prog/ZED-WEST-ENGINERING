@@ -1,5 +1,9 @@
 // نصوص أحداث الطلب (بتتعرض في سجل العمليات)
 export const ACTION_LABELS = {
+  leakage_request: 'طلب تحويل لـ Leakage Compensations',
+  leakage_approved: 'تمت الموافقة على التحويل لـ Leakage Compensations',
+  leakage_rejected: 'تم رفض التحويل لـ Leakage Compensations',
+  leakage_update: 'تحديث من Zone Owner',
   quotation_sent: 'تم إرسال عرض سعر للعميل',
   confirm_payment: 'تم تأكيد الدفع بعد المتابعة بدون دفع',
   send_to_provider: 'تم الإرسال للمقاول',
@@ -39,6 +43,10 @@ export function describeAction(action, details) {
     order_updated: 'تم تعديل الطلب',
     deadline_extended: 'تم تمديد المهلة',
     quotation_sent: 'تم إرسال عرض سعر للعميل',
+    inspection_dispatched: `العمالة خرجت للمعاينة${details?.workers ? ' — ' + details.workers : ''}`,
+    upload_approved: 'تمت الموافقة على ملف مرفوع بالرابط',
+    upload_rejected: 'تم رفض ملف مرفوع بالرابط',
+    execution_followup: `متابعة يومية من Provider Dispatcher${details?.completed ? ' — الشغل استكمل' : details?.next_visit_at ? ' — الطلوع ' + new Date(details.next_visit_at).toLocaleString('ar-EG') : ''}${details?.note ? ' — ' + details.note : ''}`,
     stage_action: `${ACTION_LABELS[details?.action] || details?.action || ''}${details?.note ? ' — ' + details.note : ''}`,
   }
   return map[action] || action

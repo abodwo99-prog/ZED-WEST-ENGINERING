@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import PendingUploads from '../components/PendingUploads'
 import { useParams, Link } from 'react-router-dom'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -58,8 +59,8 @@ export default function OrderDetail() {
   const s = order?.stage
   const photoStages = isAdmin ? ['before', 'during', 'after']
     : (role === 'fm_dispatcher' && s === 'new') || (role === 'provider_dispatcher' && ['assigned', 'working_client'].includes(s)) ? ['before']
-    : role === 'provider_admin' && ['working_diagnosis', 'ready', 'execution'].includes(s) ? ['before', 'during']
-    : role === 'provider_site_manager' && s === 'execution' ? ['during', 'after']
+    : role === 'provider_admin' && ['working_diagnosis', 'ready'].includes(s) ? ['before', 'during']
+    : role === 'provider_admin' && s === 'execution' ? ['before', 'during', 'after']
     : role === 'opm_site_eng' && s === 'verifying' ? ['during']
     : []
 
@@ -318,6 +319,8 @@ export default function OrderDetail() {
             <CustomerRatingPanel order={order} />
           )}
 
+          {['admin', 'provider_admin'].includes(profile?.role) && <PendingUploads images={images} onDone={load} />}
+
           {images.length > 0 && (
             <div className="card card-pad" style={{ marginTop: 16 }}>
               <div className="section-title" style={{ marginTop: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -325,7 +328,7 @@ export default function OrderDetail() {
                 <button className="btn btn-ghost btn-sm" onClick={() => downloadAllImages()}>⬇ تنزيل الكل</button>
               </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {images.filter(img => !img.linked_part_id && !img.linked_material_id).map(img => (
+                {images.filter(img => !img.linked_part_id && !img.linked_material_id && (img.review_status || 'approved') === 'approved').map(img => (
                   <div key={img.id} style={{ position: 'relative' }}>
                     <a href={img.url} target="_blank" rel="noreferrer">
                       {img.kind === 'video' ? (
