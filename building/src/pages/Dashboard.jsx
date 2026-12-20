@@ -71,12 +71,18 @@ export default function Dashboard() {
   const [tip, setTip] = useState(null)
   const [cm, setCm] = useState(null)
   const [al, setAl] = useState(null)
+  const [cs, setCs] = useState({})
+  const [py, setPy] = useState(null)
+  const [wo, setWo] = useState(null)
 
   useEffect(() => {
     supabase.rpc('ppm_dashboard').then(({ data, error }) => {
       if (error) setErr(error.message); else setS(data)
     })
     supabase.rpc('alarms').then(({ data }) => { if (data) setAl(data) })
+    supabase.rpc('cases_stats').then(({ data }) => { if (data) setCs(data) })
+    supabase.rpc('pay_stats').then(({ data }) => { if (data) setPy(data) })
+    supabase.from('work_orders').select('status').then(({ data }) => { if (data) setWo({ total: data.length, closed: data.filter(r => r.status === 'closed').length }) })
     supabase.rpc('cm_stats').then(({ data }) => { if (data) setCm(data) })
   }, [])
 
@@ -117,14 +123,21 @@ export default function Dashboard() {
       <div className="viz-rings">
         {SCREENS.map(sc => {
           const isCm = sc.key === 'cm'
-          const has = sc.key === 'ppm' || (isCm && cm)
-          const done = sc.key === 'ppm' ? today.done : isCm && cm ? cm.closed : 0
-          const total = sc.key === 'ppm' ? todayTotal : isCm && cm ? cm.total : 0
+          const agg = {
+            cm: cm && { done: cm.closed, total: cm.total },
+            snag: wo && { done: wo.closed, total: wo.total },
+            leak: cs.leak && { done: cs.leak.closed, total: cs.leak.total },
+            sr: cs.sr && { done: cs.sr.closed, total: cs.sr.total },
+            dlp: (cs.dlp || cs.pqa) && { done: (cs.dlp?.closed || 0) + (cs.pqa?.closed || 0), total: (cs.dlp?.total || 0) + (cs.pqa?.total || 0) },
+            pay: py && { done: py.paid, total: py.total },
+          }[sc.key]
+          const done = sc.key === 'ppm' ? today.done : agg ? agg.done : 0
+          const total = sc.key === 'ppm' ? todayTotal : agg ? agg.total : 0
           const pct = pctOf(done, total)
           return (
             <Link key={sc.key} to={sc.to} className="viz-ring">
               <Ring done={done} total={total} />
-              <div className="t"><Icon name={sc.icon} size={14} /> {sc.title}{isCm ? '' : ' اليوم'}</div>
+              <div className="t"><Icon name={sc.icon} size={14} /> {sc.title}{sc.key === 'ppm' ? ' اليوم' : ''}</div>
               {isCm && cm && cm.overdue > 0 ? <span className="viz-chip">{cm.overdue} متأخرة</span> : total ? <span className={'viz-chip' + (pct === 100 ? ' ok' : '')}>{pct}% منجز</span> : <span className="viz-chip">لا يوجد</span>}
             </Link>
           )

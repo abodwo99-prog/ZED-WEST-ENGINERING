@@ -7,6 +7,8 @@ import ContractorsPage from './Contractors'
 import MonitoringPage from './Monitoring'
 import InventoryPage from './Inventory'
 import AlarmsPage from './Alarms'
+import CaseTracker from './CaseTracker'
+import PaymentsPage from './Payments'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -27,30 +29,6 @@ export const Snaglist = () => (
   />
 )
 
-export const LeakagesCompensations = () => (
-  <ScreenShell
-    title="تعويضات التسريبات"
-    subtitle="طلبات إصلاح أماكن التسريبات"
-    note="بنود الطلب بيملاها مستخدمين معينين — الأدوار والبنود هنتفق عليها بعدين."
-  />
-)
-
-export const PaymentTracking = () => (
-  <ScreenShell
-    title="متابعة طلبات وأوامر الدفع"
-    subtitle="طلبات وأوامر الدفع"
-    note="متابعة طلبات وأوامر الدفع — البنود والحالات هنحددها بعدين."
-  />
-)
-
-export const DlpPqa = () => (
-  <ScreenShell
-    title="الضمان والجودة"
-    subtitle="طلبات خارجية من أقسام تانية"
-    note="هيجيلها طلبات من أقسام تانية، وممكن نطبق فيها فكرة «الخدمات الجانبية» اللي في Zed West / Soft Service — هنحدد النقل بعدين."
-  />
-)
-
 export const Reports = () => (
   <ScreenShell
     title="التقارير"
@@ -62,15 +40,11 @@ export const Reports = () => (
   />
 )
 
-export const ServiceRequests = () => (
-  <ScreenShell
-    title="طلبات الخدمة"
-    subtitle="متابعة طلبات الخدمة"
-    note="هنتفق على شغل الشاشة دي بعدين."
-  />
-)
-
 export const Contractors = () => <ContractorsPage />
 export const Monitoring = () => <MonitoringPage />
 export const InventoryScreen = () => <InventoryPage />
 export const AlarmsScreen = () => <AlarmsPage />
+export const LeakagesCompensations = () => <CaseTracker kinds={['leak']} title="تعويضات التسريبات" subtitle="طلبات إصلاح أماكن التسريبات ومتابعتها" />
+export const PaymentTracking = () => <PaymentsPage />
+export const DlpPqa = () => <CaseTracker kinds={['dlp', 'pqa']} title="الضمان والجودة" subtitle="طلبات DLP و PQA من الأقسام التانية" />
+export const ServiceRequests = () => <CaseTracker kinds={['sr']} title="طلبات الخدمة" subtitle="طلبات الخدمة من العملاء والأقسام التانية" />

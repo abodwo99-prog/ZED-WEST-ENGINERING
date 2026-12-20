@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
-import { PRIORITIES, uploadPhoto, cairoToday, addDays, weekStart } from '../lib/bm'
+import { PRIORITIES, FLOORS, uploadPhoto, cairoToday, addDays, weekStart } from '../lib/bm'
 
 const CHECKS = [
   'تسريب', 'حساس حركة الطرقة', 'إضاءة مكنيزم السلم', 'سبوت لايت', 'مفتاح / زرار', 'قطع كهرباء',
@@ -12,7 +12,6 @@ const CHECKS = [
   'لافتة غرفة التليكوم', 'قفل وغلق الأبواب', 'باب المدخل / الانتركم', 'مدني البيزمنت',
   'السطح / الواجهة / قفص التكييف', 'إضاءة الطوارئ / لافتة الخروج', 'إضاءة البلازا / الخارجية', 'زجاج مكسور',
 ]
-const FLOORS = ['بيزمنت 2', 'بيزمنت 1', 'الأرضي', ...Array.from({ length: 20 }, (_, i) => String(i + 1)), 'السطح']
 const ATT = { present: 'حاضر', absent: 'غائب', leave: 'إجازة' }
 
 // ───────── المرور ─────────
