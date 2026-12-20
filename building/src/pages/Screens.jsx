@@ -4,6 +4,9 @@ import PpmDaily from './PpmDaily'
 import CmRequests from './CmRequests'
 import WorkOrders from './WorkOrders'
 import ContractorsPage from './Contractors'
+import MonitoringPage from './Monitoring'
+import InventoryPage from './Inventory'
+import AlarmsPage from './Alarms'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -68,3 +71,6 @@ export const ServiceRequests = () => (
 )
 
 export const Contractors = () => <ContractorsPage />
+export const Monitoring = () => <MonitoringPage />
+export const InventoryScreen = () => <InventoryPage />
+export const AlarmsScreen = () => <AlarmsPage />

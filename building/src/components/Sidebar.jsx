@@ -6,7 +6,10 @@ import { ROLES, STAFF } from '../lib/roles'
 // ضيف شاشات القسم هنا: { to, label, icon, roles }
 export const LINKS = [
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: STAFF },
+  { to: '/alarms', label: 'التنبيهات', icon: 'clock', roles: STAFF },
   { to: '/maintenance', label: 'صيانة المباني', icon: 'orders', roles: STAFF },
+  { to: '/monitoring', label: 'المرور اليومي', icon: 'attendance', roles: STAFF },
+  { to: '/inventory', label: 'المخزون', icon: 'workers', roles: STAFF },
   { to: '/snaglist', label: 'قائمة العيوب', icon: 'log', roles: ROLES },
   { to: '/contractors', label: 'المقاولين', icon: 'specialties', roles: STAFF },
   { to: '/leakages', label: 'تعويضات التسريبات', icon: 'capacity', roles: STAFF },

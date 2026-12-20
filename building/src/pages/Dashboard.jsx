@@ -70,11 +70,13 @@ export default function Dashboard() {
   const [err, setErr] = useState('')
   const [tip, setTip] = useState(null)
   const [cm, setCm] = useState(null)
+  const [al, setAl] = useState(null)
 
   useEffect(() => {
     supabase.rpc('ppm_dashboard').then(({ data, error }) => {
       if (error) setErr(error.message); else setS(data)
     })
+    supabase.rpc('alarms').then(({ data }) => { if (data) setAl(data) })
     supabase.rpc('cm_stats').then(({ data }) => { if (data) setCm(data) })
   }, [])
 
@@ -101,6 +103,15 @@ export default function Dashboard() {
       </div>
 
       {err && <div className="alert alert-bad" style={{ marginBottom: 12 }}>{err} — لو الرسالة بتقول إن الدالة مش موجودة شغّل 06-dashboard-stats.sql</div>}
+
+      {al && al.length > 0 && (
+        <Link to="/alarms" className="card card-pad" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12, textDecoration: 'none', color: 'inherit' }}>
+          <b>التنبيهات</b>
+          <span className="badge postponed">حرج: {al.filter(a => a.state === 'critical').length}</span>
+          <span className="badge postponed">متأخر: {al.filter(a => a.state === 'overdue').length}</span>
+          <span className="badge pending">قرّب: {al.filter(a => a.state === 'soon').length}</span>
+        </Link>
+      )}
 
       {/* حلقات اليوم لكل شاشة */}
       <div className="viz-rings">

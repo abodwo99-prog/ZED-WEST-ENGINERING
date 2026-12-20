@@ -10,7 +10,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Accounts from './pages/Accounts'
-import { Contractors } from './pages/Screens'
+import { Contractors, Monitoring, InventoryScreen, AlarmsScreen } from './pages/Screens'
 import { BuildingMaintenance, Snaglist, LeakagesCompensations, PaymentTracking, DlpPqa, Reports, ServiceRequests } from './pages/Screens'
 
 function Layout({ children }) { return <AppShell>{children}</AppShell> }
@@ -30,6 +30,9 @@ function AppRoutes() {
         <Route path="/maintenance" element={<ProtectedRoute roles={STAFF}><Layout><BuildingMaintenance /></Layout></ProtectedRoute>} />
         <Route path="/snaglist" element={<ProtectedRoute><Layout><Snaglist /></Layout></ProtectedRoute>} />
         <Route path="/contractors" element={<ProtectedRoute roles={STAFF}><Layout><Contractors /></Layout></ProtectedRoute>} />
+        <Route path="/alarms" element={<ProtectedRoute roles={STAFF}><Layout><AlarmsScreen /></Layout></ProtectedRoute>} />
+        <Route path="/monitoring" element={<ProtectedRoute roles={STAFF}><Layout><Monitoring /></Layout></ProtectedRoute>} />
+        <Route path="/inventory" element={<ProtectedRoute roles={STAFF}><Layout><InventoryScreen /></Layout></ProtectedRoute>} />
         <Route path="/leakages" element={<ProtectedRoute roles={STAFF}><Layout><LeakagesCompensations /></Layout></ProtectedRoute>} />
         <Route path="/payments" element={<ProtectedRoute roles={STAFF}><Layout><PaymentTracking /></Layout></ProtectedRoute>} />
         <Route path="/dlp-pqa" element={<ProtectedRoute roles={STAFF}><Layout><DlpPqa /></Layout></ProtectedRoute>} />
