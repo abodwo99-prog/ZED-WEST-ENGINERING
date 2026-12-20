@@ -69,11 +69,13 @@ export default function Dashboard() {
   const [s, setS] = useState(null)
   const [err, setErr] = useState('')
   const [tip, setTip] = useState(null)
+  const [cm, setCm] = useState(null)
 
   useEffect(() => {
     supabase.rpc('ppm_dashboard').then(({ data, error }) => {
       if (error) setErr(error.message); else setS(data)
     })
+    supabase.rpc('cm_stats').then(({ data }) => { if (data) setCm(data) })
   }, [])
 
   const showTip = (e, lines) => setTip({ x: e.clientX, y: e.clientY, lines })
@@ -103,15 +105,16 @@ export default function Dashboard() {
       {/* حلقات اليوم لكل شاشة */}
       <div className="viz-rings">
         {SCREENS.map(sc => {
-          const has = sc.key === 'ppm'
-          const done = has ? today.done : 0
-          const total = has ? todayTotal : 0
+          const isCm = sc.key === 'cm'
+          const has = sc.key === 'ppm' || (isCm && cm)
+          const done = sc.key === 'ppm' ? today.done : isCm && cm ? cm.closed : 0
+          const total = sc.key === 'ppm' ? todayTotal : isCm && cm ? cm.total : 0
           const pct = pctOf(done, total)
           return (
             <Link key={sc.key} to={sc.to} className="viz-ring">
               <Ring done={done} total={total} />
-              <div className="t"><Icon name={sc.icon} size={14} /> {sc.title}{' '}اليوم</div>
-              {total ? <span className={'viz-chip' + (pct === 100 ? ' ok' : '')}>{pct}% منجز</span> : <span className="viz-chip">لا يوجد</span>}
+              <div className="t"><Icon name={sc.icon} size={14} /> {sc.title}{isCm ? '' : ' اليوم'}</div>
+              {isCm && cm && cm.overdue > 0 ? <span className="viz-chip">{cm.overdue} متأخرة</span> : total ? <span className={'viz-chip' + (pct === 100 ? ' ok' : '')}>{pct}% منجز</span> : <span className="viz-chip">لا يوجد</span>}
             </Link>
           )
         })}
