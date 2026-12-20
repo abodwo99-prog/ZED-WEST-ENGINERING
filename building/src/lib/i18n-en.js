@@ -1,5 +1,9 @@
 // قاموس الترجمة الإنجليزية (المفتاح = النص العربي كما هو في الواجهة). ضيف هنا أي نص جديد.
 export const EN = {
+  'المباني': 'Buildings',
+  'الإدخال الموحد وصيانة المباني والمرور اليومي': 'Unified entry, building maintenance and daily monitoring',
+  'ابحث في كل حاجة: مبنى / وحدة / وصف / رقم / اسم': 'Search everything: building / unit / description / number / name',
+  'مسح': 'Clear',
   'تحميل تقرير FM (PowerPoint)': 'Download FM report (PowerPoint)',
   'بيجهّز التقرير...': 'Preparing report...',
   "لوحة التحكم": "Dashboard",

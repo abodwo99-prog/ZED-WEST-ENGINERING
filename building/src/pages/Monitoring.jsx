@@ -236,12 +236,12 @@ function Rotation() {
   )
 }
 
-export default function Monitoring() {
+export default function Monitoring({ embedded = false }) {
   const [tab, setTab] = useState('walk')
   const tabs = [['walk', 'المرور'], ['att', 'الحضور'], ['rot', 'الدوران الأسبوعي']]
   return (
     <div>
-      <div className="page-header"><div><h1>المرور اليومي</h1><p>جولات الفحص والحضور والدوران على المباني</p></div></div>
+      {!embedded && <div className="page-header"><div><h1>المرور اليومي</h1><p>جولات الفحص والحضور والدوران على المباني</p></div></div>}
       <div className="tabs" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         {tabs.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>

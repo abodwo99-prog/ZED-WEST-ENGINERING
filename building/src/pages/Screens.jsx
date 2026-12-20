@@ -22,8 +22,9 @@ import { MasterForm, MasterPrint } from './MasterEntry'
 import FollowupLog from './FollowupLog'
 import { ExceptionInbox, MaterialLedger, PipelineView, BreachReasons, ReviewQueue, AuditHistory, ActivityInvoices } from './Batch3'
 
-export const BuildingMaintenance = () => (
+export const BuildingMaintenance = ({ embedded = false }) => (
   <ScreenShell
+    embedded={embedded}
     title="صيانة المباني"
     subtitle="الصيانة الدورية والتصحيحية"
     tabs={[
@@ -57,6 +58,20 @@ export const Reports = () => (
 
 export const Contractors = () => <ContractorsPage />
 export const Monitoring = () => <MonitoringPage />
+
+// شاشة المباني: بتلم الإدخال الموحد وصيانة المباني والمرور اليومي جوا بعض
+export const BuildingsHub = ({ start }) => (
+  <ScreenShell
+    title="المباني"
+    subtitle="الإدخال الموحد وصيانة المباني والمرور اليومي"
+    initial={start}
+    tabs={[
+      { key: 'master', label: 'إدخال موحد', render: () => <MasterScreen embedded /> },
+      { key: 'maint', label: 'صيانة المباني', render: () => <BuildingMaintenance embedded /> },
+      { key: 'walk', label: 'المرور اليومي', render: () => <MonitoringPage embedded /> },
+    ]}
+  />
+)
 export const InventoryScreen = () => <InventoryPage />
 export const AlarmsScreen = () => <AlarmsPage />
 export const LeakagesCompensations = () => <CaseTracker kinds={['leak']} title="تعويضات التسريبات" subtitle="طلبات إصلاح أماكن التسريبات ومتابعتها" />
@@ -73,8 +88,9 @@ export const PaymentTracking = () => (
   />
 )
 
-export const MasterScreen = () => (
+export const MasterScreen = ({ embedded = false }) => (
   <ScreenShell
+    embedded={embedded}
     title="إدخال موحد"
     subtitle="سجّل مرة واحدة والنظام يوديها مكانها"
     tabs={[

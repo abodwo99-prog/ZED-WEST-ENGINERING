@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTheme, ROLE_LABEL } from '../lib/theme'
-import Sidebar, { NavItem, linksForRole } from './Sidebar'
+import Sidebar, { NavItem, linksForRole, linkActive } from './Sidebar'
+import SearchBar from './SearchBar'
 import Icon from './icons'
 import BpmLogo from './BpmLogo'
 import { useLang } from '../lib/i18n'
@@ -54,7 +55,7 @@ export default function AppShell({ children }) {
   const links = linksForRole(profile?.role)
   const many = links.length > 5
   const primary = many ? links.slice(0, 4) : links
-  const moreActive = many && !primary.some(l => (l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to)))
+  const moreActive = many && !primary.some(l => linkActive(l, location.pathname))
   const name = profile?.full_name || ''
   const roleLabel = (ROLE_LABEL[profile?.role] || '')
   const hr = new Date().getHours()
@@ -97,6 +98,7 @@ export default function AppShell({ children }) {
       <div className="shell" ref={shellRef}>
         <Sidebar links={links} />
         <div className="content tab-enter" id="tab-body" ref={bodyRef} key={location.pathname + '#' + refreshKey}>
+          <SearchBar />
           <div className="card greet-card" style={{ padding: '10px 14px', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontWeight: 900, fontSize: 14.5 }}>{hr < 12 ? 'صباح الخير' : 'مساء الخير'} يا {name} 👋</span>
             <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>{todayLabel()}</span>
