@@ -10,7 +10,7 @@ export const LINKS = [
   { to: '/command', label: 'مركز التشغيل', icon: 'reports', roles: STAFF },
   { to: '/alarms', label: 'التنبيهات', icon: 'clock', roles: STAFF },
   { to: '/buildings', label: 'المباني', icon: 'orders', roles: STAFF, also: ['/master', '/maintenance', '/monitoring'] },
-  { to: '/inventory', label: 'المخزون', icon: 'workers', roles: STAFF },
+  { to: '/inventory', label: 'حركة المستهلكات', icon: 'workers', roles: STAFF },
   { to: '/snaglist', label: 'قائمة العيوب', icon: 'log', roles: ROLES },
   { to: '/contractors', label: 'المقاولين', icon: 'specialties', roles: STAFF },
   { to: '/leakages', label: 'تعويضات التسريبات', icon: 'capacity', roles: STAFF },

@@ -120,7 +120,7 @@ export default function Inventory() {
 
   return (
     <div>
-      <div className="page-header"><div><h1>المخزون</h1><p>الأصناف والوارد والصادر وتنبيه النقص</p></div></div>
+      <div className="page-header"><div><h1>حركة المستهلكات</h1><p>الأصناف والوارد والصادر وتنبيه النقص</p></div></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
         <span className="badge pending">الأصناف: {items.length}</span>
         <span className="badge done">قيمة المخزون: {fmt(value)} ج.م</span>

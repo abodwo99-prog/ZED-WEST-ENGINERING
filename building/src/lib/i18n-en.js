@@ -1,5 +1,7 @@
 // قاموس الترجمة الإنجليزية (المفتاح = النص العربي كما هو في الواجهة). ضيف هنا أي نص جديد.
 export const EN = {
+  'حركة المستهلكات': 'Consumables movement',
+  'افتح حركة المستهلكات': 'Open Consumables movement',
   'صور المشكلة': 'Problem photos',
   'صور (اختياري)': 'Photos (optional)',
   '+ إضافة صور': '+ Add photos',
