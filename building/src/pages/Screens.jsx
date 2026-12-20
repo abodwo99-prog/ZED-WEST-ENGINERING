@@ -13,6 +13,7 @@ import MonthlyReport from './MonthlyReport'
 import Building360 from './Building360'
 import Forecast from './Forecast'
 import ExportData from './ExportData'
+import { MorningBrief, Aging, Engineer360, TomorrowAssignment, ClosureQuality, RepeatWatch } from './CommandCenter'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -55,3 +56,20 @@ export const LeakagesCompensations = () => <CaseTracker kinds={['leak']} title="
 export const PaymentTracking = () => <PaymentsPage />
 export const DlpPqa = () => <CaseTracker kinds={['dlp', 'pqa']} title="الضمان والجودة" subtitle="طلبات DLP و PQA من الأقسام التانية" />
 export const ServiceRequests = () => <CaseTracker kinds={['sr']} title="طلبات الخدمة" subtitle="طلبات الخدمة من العملاء والأقسام التانية" />
+
+export const CommandCenter = () => (
+  <ScreenShell
+    title="مركز القيادة"
+    subtitle="ملخص الصباح وأعمار الشغل وأداء الفريق وتوزيع بكرة"
+    tabs={[
+      { key: 'brief', label: 'ملخص الصباح', render: () => <MorningBrief /> },
+      { key: 'aging', label: 'أعمار الشغل', render: () => <Aging /> },
+      { key: 'team', label: 'المهندسين والفنيين', render: () => <Engineer360 /> },
+      { key: 'assign', label: 'توزيع بكرة', render: () => <TomorrowAssignment /> },
+      { key: 'quality', label: 'جودة القفل', render: () => <ClosureQuality /> },
+      { key: 'repeat', label: 'الأماكن المتكررة', render: () => <RepeatWatch /> },
+      { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
+      { key: 'fc', label: 'توقع المخاطر وخطة بكرة', render: () => <Forecast /> },
+    ]}
+  />
+)
