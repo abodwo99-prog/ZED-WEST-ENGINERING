@@ -2,7 +2,9 @@ import React, { Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import { STAFF } from './lib/roles'
+import Start from './pages/Start'
+import Csat from './pages/Csat'
+import { STAFF, DISPATCH } from './lib/roles'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -35,10 +37,12 @@ function AppRoutes() {
         <Route path="/monitoring" element={<ProtectedRoute roles={STAFF}><Layout><Monitoring /></Layout></ProtectedRoute>} />
         <Route path="/inventory" element={<ProtectedRoute roles={STAFF}><Layout><InventoryScreen /></Layout></ProtectedRoute>} />
         <Route path="/leakages" element={<ProtectedRoute roles={STAFF}><Layout><LeakagesCompensations /></Layout></ProtectedRoute>} />
-        <Route path="/payments" element={<ProtectedRoute roles={STAFF}><Layout><PaymentTracking /></Layout></ProtectedRoute>} />
+        <Route path="/payments" element={<ProtectedRoute roles={DISPATCH}><Layout><PaymentTracking /></Layout></ProtectedRoute>} />
         <Route path="/dlp-pqa" element={<ProtectedRoute roles={STAFF}><Layout><DlpPqa /></Layout></ProtectedRoute>} />
         <Route path="/service-requests" element={<ProtectedRoute roles={STAFF}><Layout><ServiceRequests /></Layout></ProtectedRoute>} />
         <Route path="/command" element={<ProtectedRoute roles={STAFF}><Layout><CommandCenter /></Layout></ProtectedRoute>} />
+        <Route path="/start" element={<ProtectedRoute roles={STAFF}><Layout><Start /></Layout></ProtectedRoute>} />
+        <Route path="/csat" element={<ProtectedRoute roles={STAFF}><Layout><Csat /></Layout></ProtectedRoute>} />
         <Route path="/search" element={<ProtectedRoute roles={STAFF}><Layout><SearchPage /></Layout></ProtectedRoute>} />
         <Route path="/master" element={<ProtectedRoute roles={STAFF}><Layout><MasterScreen /></Layout></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute roles={STAFF}><Layout><Reports /></Layout></ProtectedRoute>} />

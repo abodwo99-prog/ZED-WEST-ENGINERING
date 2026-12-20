@@ -118,6 +118,9 @@ export default function CaseTracker({ kinds, title, subtitle }) {
   const [buildings, setBuildings] = useState([])
   const [form, setForm] = useState(null)
   const [fs, setFs] = useState('active')
+  const [fPhase, setFPhase] = useState('')
+  const [fOwner, setFOwner] = useState('')
+  const [fCc, setFCc] = useState('')
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -138,8 +141,9 @@ export default function CaseTracker({ kinds, title, subtitle }) {
       : fs === 'review' ? (!CLOSED.includes(r.status) && (!r.reviewed_at || Date.now() - new Date(r.reviewed_at).getTime() > 7 * 864e5))
       : fs === 'overdue' ? (!CLOSED.includes(r.status) && r.next_date && r.next_date < new Date().toISOString().slice(0, 10))
       : !CLOSED.includes(r.status)) &&
+    (!fPhase || r.phase === fPhase) && (!fOwner || r.owner === fOwner) && (!fCc || r.cost_center === fCc) &&
     (!q || [r.description, r.building, r.unit, r.category].some(x => (x || '').includes(q)) || `${KINDS[r.kind].prefix}-${r.case_no}`.includes(q))
-  ), [mine, fs, q])
+  ), [mine, fs, q, fPhase, fOwner, fCc])
   const open = mine.filter(r => !CLOSED.includes(r.status)).length
   const toVerify = mine.filter(r => r.status === 'done').length
 
@@ -214,6 +218,9 @@ export default function CaseTracker({ kinds, title, subtitle }) {
           {cfg.statuses.includes('verified') && <option value="verify">محتاجة تحقق</option>}
           <option value="closed">الخلصانة</option><option value="all">الكل</option>
         </select>
+        <select value={fPhase} onChange={e => setFPhase(e.target.value)} style={{ width: 130 }}><option value="">كل المراحل</option>{[...new Set(mine.map(r => r.phase).filter(Boolean))].map(x => <option key={x}>{x}</option>)}</select>
+        <select value={fOwner} onChange={e => setFOwner(e.target.value)} style={{ width: 140 }}><option value="">كل المسؤولين</option>{staff.map(x => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select>
+        {cfg.fields.includes('cost_center') && <select value={fCc} onChange={e => setFCc(e.target.value)} style={{ width: 150 }}><option value="">كل مراكز التكلفة</option>{COST_CENTERS.map(c => <option key={c}>{c}</option>)}</select>}
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="بحث: وصف / مبنى / وحدة / رقم" style={{ maxWidth: 240 }} />
       </div>
       {shown.length === 0 && <div className="card card-pad muted">مفيش حالات</div>}

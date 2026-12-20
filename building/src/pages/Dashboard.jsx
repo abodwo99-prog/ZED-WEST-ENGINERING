@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import Icon from '../components/icons'
+import { useAuth } from '../context/AuthContext'
+import { DISPATCH } from '../lib/roles'
 
 // ألوان الشارتات (من لوحة الألوان المعتمدة، خطوة للفاتح وخطوة للغامق)
 const VIZ_CSS = `
@@ -66,6 +68,8 @@ const dayLabel = d => { const x = new Date(d + 'T12:00:00'); return `${x.getDate
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0)
 
 export default function Dashboard() {
+  const { role } = useAuth()
+  const screens = SCREENS.filter(x => x.key !== 'pay' || DISPATCH.includes(role))
   const [s, setS] = useState(null)
   const [err, setErr] = useState('')
   const [tip, setTip] = useState(null)
@@ -122,7 +126,7 @@ export default function Dashboard() {
 
       {/* حلقات اليوم لكل شاشة */}
       <div className="viz-rings">
-        {SCREENS.map(sc => {
+        {screens.map(sc => {
           const isCm = sc.key === 'cm'
           const agg = {
             cm: cm && { done: cm.closed, total: cm.total },
@@ -226,7 +230,7 @@ export default function Dashboard() {
 
       {/* باقي الشاشات: لسه من غير بيانات */}
       <div className="viz-grid">
-        {SCREENS.filter(x => x.key !== 'ppm').map(sc => (
+        {screens.filter(x => x.key !== 'ppm').map(sc => (
           <Link key={sc.key} to={sc.to} className="viz-card" style={{ textDecoration: 'none', color: 'inherit' }}>
             <h3>{sc.title}</h3>
             <div className="sub">الشارت هيظهر أول ما الشاشة تبدأ تسجّل بيانات</div>
