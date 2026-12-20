@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { prepareFile } from '../lib/media'
 import { PHASES } from '../lib/phases'
+import { WORKERS } from '../lib/roles'
 
 const STATUS_LABEL = { open: 'جديد', in_progress: 'شغال', closed: 'مقفول' }
 const EMPTY = { contractor_id: '', phase: '', building: '', location: '', scope: '' }
@@ -138,7 +139,7 @@ function OrderCard({ wo, contractorName, role, canStaff, onChanged }) {
 
 export default function WorkOrders() {
   const { role } = useAuth()
-  const canStaff = role === 'admin'
+  const canStaff = WORKERS.includes(role)
   const [form, setForm] = useState(EMPTY)
   const [contractors, setContractors] = useState([])
   const [buildings, setBuildings] = useState([])
