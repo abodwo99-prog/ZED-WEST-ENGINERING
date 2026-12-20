@@ -20,6 +20,7 @@ import Todo from './Todo'
 import Notifications from './Notifications'
 import { MasterForm, MasterPrint } from './MasterEntry'
 import FollowupLog from './FollowupLog'
+import { ExceptionInbox, MaterialLedger, PipelineView, BreachReasons, ReviewQueue, AuditHistory } from './Batch3'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -103,6 +104,12 @@ export const CommandCenter = () => (
       { key: 'unit', label: 'ملف وحدة', render: () => <Unit360 /> },
       { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
       { key: 'fc', label: 'توقع المخاطر وخطة بكرة', render: () => <Forecast /> },
+      { key: 'pipe', label: 'خط سير الشغل', render: () => <PipelineView /> },
+      { key: 'breach', label: 'أسباب التأخير', render: () => <BreachReasons /> },
+      { key: 'review', label: 'مراجعة الحالات', render: () => <ReviewQueue /> },
+      { key: 'exc', label: 'صندوق الاستثناءات', render: () => <ExceptionInbox /> },
+      { key: 'mat', label: 'دفتر الخامات', render: () => <MaterialLedger /> },
+      { key: 'audit', label: 'سجل التعديلات', render: () => <AuditHistory /> },
       { key: 'ready', label: 'جاهزية البيانات', render: () => <Readiness /> },
     ]}
   />
