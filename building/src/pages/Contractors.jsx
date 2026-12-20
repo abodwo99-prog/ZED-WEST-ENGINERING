@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
+import { CONTRACTOR_MANAGERS } from '../lib/roles'
 
 const EMPTY = { name: '', trade: '', phone: '', user_id: '' }
 
 export default function Contractors() {
   const { role } = useAuth()
   const isAdmin = role === 'admin'
+  const canManage = CONTRACTOR_MANAGERS.includes(role)
   const [rows, setRows] = useState([])
   const [users, setUsers] = useState([])
   const [form, setForm] = useState(EMPTY)
@@ -28,7 +30,8 @@ export default function Contractors() {
     e.preventDefault()
     setErr('')
     setBusy(true)
-    const body = { name: form.name.trim(), trade: form.trade.trim() || null, phone: form.phone.trim() || null, user_id: form.user_id || null }
+    const body = { name: form.name.trim(), trade: form.trade.trim() || null, phone: form.phone.trim() || null }
+    if (isAdmin) body.user_id = form.user_id || null   // ربط الحساب للمدير بس (غيره ميقدرش يشوف الحسابات)
     const q = editId ? supabase.from('contractors').update(body).eq('id', editId) : supabase.from('contractors').insert(body)
     const { error } = await q
     setBusy(false)
@@ -60,18 +63,20 @@ export default function Contractors() {
   return (
     <div>
       <div className="page-header"><div><h1>المقاولين</h1><p>المقاولين وطبيعة أعمالهم</p></div></div>
-      {isAdmin && (
+      {canManage && (
         <form className="card card-pad" onSubmit={submit} style={{ marginBottom: 16 }}>
           <div style={{ fontWeight: 800, marginBottom: 10 }}>{editId ? 'تعديل مقاول' : 'إضافة مقاول'}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 10 }}>
             <div className="field"><label>اسم المقاول</label><input required value={form.name} onChange={set('name')} /></div>
             <div className="field"><label>طبيعة الأعمال</label><input value={form.trade} onChange={set('trade')} placeholder="مثال: سباكة، كهرباء، دهانات" /></div>
             <div className="field"><label>رقم الهاتف</label><input value={form.phone} onChange={set('phone')} /></div>
-            <div className="field"><label>حساب الدخول (دور مقاول)</label>
-              <select value={form.user_id} onChange={set('user_id')}>
-                <option value="">— بدون حساب —</option>
-                {users.map(u => <option key={u.id} value={u.id}>{u.full_name || u.email}</option>)}
-              </select></div>
+            {isAdmin && (
+              <div className="field"><label>حساب الدخول (دور مقاول)</label>
+                <select value={form.user_id} onChange={set('user_id')}>
+                  <option value="">— بدون حساب —</option>
+                  {users.map(u => <option key={u.id} value={u.id}>{u.full_name || u.email}</option>)}
+                </select></div>
+            )}
           </div>
           {err && <div style={{ color: 'var(--danger, #e5484d)', marginBottom: 8 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
@@ -91,7 +96,7 @@ export default function Contractors() {
                 {isAdmin && (c.user_id ? ` — الحساب: ${userName(c.user_id)}` : ' — بدون حساب دخول')}
               </div>
             </div>
-            {isAdmin && (
+            {canManage && (
               <div style={{ display: 'flex', gap: 6 }}>
                 <button className="btn btn-ghost btn-sm" onClick={() => edit(c)}>تعديل</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => toggle(c)}>{c.active ? 'إيقاف' : 'تفعيل'}</button>
