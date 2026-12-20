@@ -7,6 +7,8 @@ import { ROLES, STAFF } from '../lib/roles'
 export const LINKS = [
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: STAFF },
   { to: '/command', label: 'مركز القيادة', icon: 'reports', roles: STAFF },
+  { to: '/search', label: 'بحث', icon: 'log', roles: STAFF },
+  { to: '/master', label: 'إدخال موحد', icon: 'orders', roles: STAFF },
   { to: '/alarms', label: 'التنبيهات', icon: 'clock', roles: STAFF },
   { to: '/maintenance', label: 'صيانة المباني', icon: 'orders', roles: STAFF },
   { to: '/monitoring', label: 'المرور اليومي', icon: 'attendance', roles: STAFF },

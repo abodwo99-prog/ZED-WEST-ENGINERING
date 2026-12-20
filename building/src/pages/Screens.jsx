@@ -13,7 +13,13 @@ import MonthlyReport from './MonthlyReport'
 import Building360 from './Building360'
 import Forecast from './Forecast'
 import ExportData from './ExportData'
-import { MorningBrief, Aging, Engineer360, TomorrowAssignment, ClosureQuality, RepeatWatch } from './CommandCenter'
+import { MorningBrief, Aging, Engineer360, TomorrowAssignment, ClosureQuality, RepeatWatch, DecisionQueue, PriorityBoard, Unit360, Readiness } from './CommandCenter'
+import Quotations from './Quotations'
+import Tracker from './Tracker'
+import Todo from './Todo'
+import Notifications from './Notifications'
+import { MasterForm, MasterPrint } from './MasterEntry'
+import FollowupLog from './FollowupLog'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -53,7 +59,29 @@ export const Monitoring = () => <MonitoringPage />
 export const InventoryScreen = () => <InventoryPage />
 export const AlarmsScreen = () => <AlarmsPage />
 export const LeakagesCompensations = () => <CaseTracker kinds={['leak']} title="تعويضات التسريبات" subtitle="طلبات إصلاح أماكن التسريبات ومتابعتها" />
-export const PaymentTracking = () => <PaymentsPage />
+export const PaymentTracking = () => (
+  <ScreenShell
+    title="متابعة الدفع"
+    subtitle="طلبات الدفع وعروض الأسعار والتراكر"
+    tabs={[
+      { key: 'pay', label: 'طلبات الدفع', render: () => <PaymentsPage /> },
+      { key: 'quotes', label: 'عروض الأسعار', render: () => <Quotations /> },
+      { key: 'tracker', label: 'التراكر', render: () => <Tracker /> },
+      { key: 'fu', label: 'سجل المتابعة', render: () => <FollowupLog /> },
+    ]}
+  />
+)
+
+export const MasterScreen = () => (
+  <ScreenShell
+    title="إدخال موحد"
+    subtitle="سجّل مرة واحدة والنظام يوديها مكانها"
+    tabs={[
+      { key: 'entry', label: 'إدخال موحد ولصق ذكي', render: () => <MasterForm /> },
+      { key: 'print', label: 'طباعة موحدة', render: () => <MasterPrint /> },
+    ]}
+  />
+)
 export const DlpPqa = () => <CaseTracker kinds={['dlp', 'pqa']} title="الضمان والجودة" subtitle="طلبات DLP و PQA من الأقسام التانية" />
 export const ServiceRequests = () => <CaseTracker kinds={['sr']} title="طلبات الخدمة" subtitle="طلبات الخدمة من العملاء والأقسام التانية" />
 
@@ -68,8 +96,14 @@ export const CommandCenter = () => (
       { key: 'assign', label: 'توزيع بكرة', render: () => <TomorrowAssignment /> },
       { key: 'quality', label: 'جودة القفل', render: () => <ClosureQuality /> },
       { key: 'repeat', label: 'الأماكن المتكررة', render: () => <RepeatWatch /> },
+      { key: 'prio', label: 'لوحة الأولويات', render: () => <PriorityBoard /> },
+      { key: 'dec', label: 'قرارات معلّقة', render: () => <DecisionQueue /> },
+      { key: 'todo', label: 'المهام', render: () => <Todo /> },
+      { key: 'notif', label: 'رسائل المتابعة', render: () => <Notifications /> },
+      { key: 'unit', label: 'ملف وحدة', render: () => <Unit360 /> },
       { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
       { key: 'fc', label: 'توقع المخاطر وخطة بكرة', render: () => <Forecast /> },
+      { key: 'ready', label: 'جاهزية البيانات', render: () => <Readiness /> },
     ]}
   />
 )

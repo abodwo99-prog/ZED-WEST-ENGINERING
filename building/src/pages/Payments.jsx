@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { WORKERS } from '../lib/roles'
 import { COST_CENTERS } from '../lib/cases'
+import Followups from '../components/Followups'
 
 const STAGES = ['not_submitted', 'pr', 'po_draft', 'po_confirmed', 'invoiced', 'submitted', 'paid']
 const STAGE_LABEL = { not_submitted: 'لم يُقدَّم', pr: 'طلب شراء (PR)', po_draft: 'أمر شراء مسودة', po_confirmed: 'أمر شراء مؤكد', invoiced: 'فاتورة', submitted: 'مُقدَّم للدفع', paid: 'مدفوع' }
@@ -81,6 +82,7 @@ function PayCard({ p, canWork, isAdmin, onChanged }) {
           <button className="btn btn-primary btn-sm" disabled={busy}>حفظ</button>
         </form>
       )}
+      <Followups refType="pay" refId={p.id} label={`دفع #${p.ref_no}`} />
     </div>
   )
 }
@@ -125,7 +127,6 @@ export default function Payments() {
 
   return (
     <div>
-      <div className="page-header"><div><h1>متابعة الدفع</h1><p>طلبات وأوامر الدفع ومراحلها</p></div></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
         <span className="badge pending">{`لسه مدفعش: ${fmt(outstanding)} ج.م`}</span>
         <span className="badge done">{`مدفوع: ${fmt(paid.sum)} ج.م`}</span>
