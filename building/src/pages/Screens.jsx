@@ -12,6 +12,7 @@ import PaymentsPage from './Payments'
 import MonthlyReport from './MonthlyReport'
 import Building360 from './Building360'
 import Forecast from './Forecast'
+import ExportData from './ExportData'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -40,6 +41,7 @@ export const Reports = () => (
       { key: 'all', label: 'تقارير الشاشات', note: 'تقرير لكل شاشة من الشاشات دي.' },
       { key: 'fm', label: 'التقرير الشهري', render: () => <MonthlyReport /> },
       { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
+      { key: 'ex', label: 'تصدير البيانات', render: () => <ExportData /> },
       { key: 'fc', label: 'توقع المخاطر وخطة بكرة', render: () => <Forecast /> },
     ]}
   />

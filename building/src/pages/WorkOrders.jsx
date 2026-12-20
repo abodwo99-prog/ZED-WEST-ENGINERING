@@ -3,10 +3,10 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { prepareFile } from '../lib/media'
 import { PHASES } from '../lib/phases'
-import { WORKERS } from '../lib/roles'
+import { WORKERS, DISPATCH } from '../lib/roles'
 
 const STATUS_LABEL = { open: 'جديد', in_progress: 'شغال', closed: 'مقفول' }
-const EMPTY = { contractor_id: '', phase: '', building: '', location: '', scope: '' }
+const EMPTY = { contractor_id: '', phase: '', building: '', location: '', scope: '', required_by: '' }
 
 function ymd(d) {
   const z = n => String(n).padStart(2, '0')
@@ -17,12 +17,14 @@ function OrderCard({ wo, contractorName, role, canStaff, onChanged }) {
   const [updates, setUpdates] = useState([])
   const [open, setOpen] = useState(false)
   const [end, setEnd] = useState(wo.expected_end || '')
+  const [req, setReq] = useState(wo.required_by || '')
   const [note, setNote] = useState('')
   const [photo, setPhoto] = useState(null)
   const [busy, setBusy] = useState(false)
   const today = ymd(new Date())
   const isClosed = wo.status === 'closed'
   const canTouch = !isClosed && (canStaff || role === 'contractor')
+  const canDispatch = DISPATCH.includes(role)
 
   async function loadUpdates() {
     const { data } = await supabase.from('work_order_updates').select('*').eq('wo_id', wo.id).order('update_date', { ascending: false }).order('created_at', { ascending: false })
@@ -65,6 +67,14 @@ function OrderCard({ wo, contractorName, role, canStaff, onChanged }) {
     setBusy(false)
   }
 
+  async function saveReq() {
+    setBusy(true)
+    const { error } = await supabase.rpc('wo_set_required', { p_id: wo.id, p_date: req || null })
+    setBusy(false)
+    if (error) { alert('خطأ: ' + error.message); return }
+    onChanged()
+  }
+
   async function setStatus(s) {
     setBusy(true)
     const { error } = await supabase.rpc('wo_set_status', { p_id: wo.id, p_status: s })
@@ -92,6 +102,16 @@ function OrderCard({ wo, contractorName, role, canStaff, onChanged }) {
       <div style={{ marginTop: 6 }}>{wo.phase} — مبنى {wo.building} — {wo.location}</div>
       <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>الشغل المطلوب: {wo.scope}</div>
 
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+        <span style={{ fontSize: 13 }}>الموعد المطلوب:</span>
+        {canDispatch && !isClosed ? (
+          <>
+            <input type="date" value={req} onChange={e => setReq(e.target.value)} style={{ width: 160 }} />
+            <button className="btn btn-ghost btn-sm" disabled={busy || req === (wo.required_by || '')} onClick={saveReq}>حفظ</button>
+          </>
+        ) : <b>{wo.required_by || 'مش محدد'}</b>}
+        {wo.required_by && !isClosed && wo.required_by < today && <span className="badge postponed">عدّى الموعد المطلوب</span>}
+      </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
         <span style={{ fontSize: 13 }}>وقت الانتهاء:</span>
         {canTouch ? (
@@ -167,7 +187,7 @@ export default function WorkOrders() {
     setBusy(true)
     const { error } = await supabase.from('work_orders').insert({
       contractor_id: form.contractor_id, phase: form.phase, building: form.building,
-      location: form.location.trim(), scope: form.scope.trim(), created_by: u?.user?.id,
+      location: form.location.trim(), scope: form.scope.trim(), required_by: form.required_by || null, created_by: u?.user?.id,
     })
     setBusy(false)
     if (error) { setErr('خطأ: ' + error.message); return }
@@ -197,6 +217,8 @@ export default function WorkOrders() {
                 <option value="">— اختار —</option>
                 {buildings.map(b => <option key={b} value={b}>{b}</option>)}
               </select></div>
+            <div className="field"><label>الموعد المطلوب للتنفيذ</label>
+              <input type="date" value={form.required_by} onChange={set('required_by')} /></div>
             <div className="field"><label>المكان تحديدا</label>
               <input required value={form.location} onChange={set('location')} placeholder="مثال: المدخل الأرضي، اللوبي، الدور 4" /></div>
           </div>
