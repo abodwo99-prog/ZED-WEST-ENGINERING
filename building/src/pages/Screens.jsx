@@ -9,6 +9,7 @@ import InventoryPage from './Inventory'
 import AlarmsPage from './Alarms'
 import CaseTracker from './CaseTracker'
 import PaymentsPage from './Payments'
+import MonthlyReport from './MonthlyReport'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -35,7 +36,7 @@ export const Reports = () => (
     subtitle="تقارير الشاشات والتقرير الشهري"
     tabs={[
       { key: 'all', label: 'تقارير الشاشات', note: 'تقرير لكل شاشة من الشاشات دي.' },
-      { key: 'fm', label: 'تقرير FM الشهري', note: 'تقرير FM الشهري (موجود في Zed West / Soft Service) — هنتفق على مصدر بياناته هنا بعدين.' },
+      { key: 'fm', label: 'التقرير الشهري', render: () => <MonthlyReport /> },
     ]}
   />
 )
