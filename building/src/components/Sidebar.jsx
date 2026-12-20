@@ -1,10 +1,11 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import Icon from './icons'
-import { ROLES, STAFF } from '../lib/roles'
+import { ROLES, STAFF, DISPATCH } from '../lib/roles'
 
 // ضيف شاشات القسم هنا: { to, label, icon, roles }
 export const LINKS = [
+  { to: '/start', label: 'ابدأ من هنا', icon: 'bell', roles: STAFF },
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: STAFF },
   { to: '/command', label: 'مركز التشغيل', icon: 'reports', roles: STAFF },
   { to: '/search', label: 'بحث', icon: 'log', roles: STAFF },
@@ -16,9 +17,10 @@ export const LINKS = [
   { to: '/snaglist', label: 'قائمة العيوب', icon: 'log', roles: ROLES },
   { to: '/contractors', label: 'المقاولين', icon: 'specialties', roles: STAFF },
   { to: '/leakages', label: 'تعويضات التسريبات', icon: 'capacity', roles: STAFF },
-  { to: '/payments', label: 'متابعة الدفع', icon: 'accounts', roles: STAFF },
+  { to: '/payments', label: 'متابعة الدفع', icon: 'accounts', roles: DISPATCH },
   { to: '/dlp-pqa', label: 'الضمان والجودة', icon: 'specialties', roles: STAFF },
   { to: '/service-requests', label: 'طلبات الخدمة', icon: 'bell', roles: STAFF },
+  { to: '/csat', label: 'رضا العملاء', icon: 'attendance', roles: STAFF },
   { to: '/reports', label: 'التقارير', icon: 'reports', roles: STAFF },
   { to: '/accounts', label: 'الحسابات', icon: 'accounts', roles: ['admin'] },
 ]

@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { downloadCsv } from '../lib/csv'
 import { STATUS_LABEL } from '../lib/cases'
+import { useAuth } from '../context/AuthContext'
+import { DISPATCH } from '../lib/roles'
 
 const WO = { open: 'مفتوح', in_progress: 'شغال', closed: 'مقفول' }
 const CM = { open: 'مفتوح', in_progress: 'شغال', closed: 'مقفول' }
@@ -35,6 +37,7 @@ const EXPORTS = [
 ]
 
 export default function ExportData() {
+  const { role } = useAuth()
   const [busy, setBusy] = useState('')
   async function run(x) {
     setBusy(x.key)
@@ -47,7 +50,7 @@ export default function ExportData() {
     <div>
       <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>بيتحمّل ملف بيفتح في Excel بكل البيانات الحالية من النظام.</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 10 }}>
-        {EXPORTS.map(x => (
+        {EXPORTS.filter(x => x.key !== 'pay' || DISPATCH.includes(role)).map(x => (
           <div key={x.key} className="card card-pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <b>{x.label}</b>
             <button className="btn btn-primary btn-sm" disabled={!!busy} onClick={() => run(x)}>{busy === x.key ? 'بيحمّل...' : 'تحميل'}</button>

@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { WORKERS } from '../lib/roles'
+import { DISPATCH } from '../lib/roles'
 import { COST_CENTERS } from '../lib/cases'
 import Followups from '../components/Followups'
 
 const STAGES = ['not_submitted', 'pr', 'po_draft', 'po_confirmed', 'invoiced', 'submitted', 'paid']
 const STAGE_LABEL = { not_submitted: 'لم يُقدَّم', pr: 'طلب شراء (PR)', po_draft: 'أمر شراء مسودة', po_confirmed: 'أمر شراء مؤكد', invoiced: 'فاتورة', submitted: 'مُقدَّم للدفع', paid: 'مدفوع' }
 const STAGE_DAYS = { not_submitted: 4, pr: 10, po_draft: 5, po_confirmed: 7, invoiced: 4, submitted: 14 }
-const EMPTY = { description: '', party: '', cost_center: '', amount_before: '', pr_number: '', po_number: '', invoice_number: '', linked_ref: '', notes: '' }
+const EMPTY = { engineer: '', description: '', party: '', cost_center: '', amount_before: '', pr_number: '', po_number: '', invoice_number: '', linked_ref: '', notes: '' }
 const fmt = v => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })
 const days = d => Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 86400000))
 
@@ -89,7 +89,13 @@ function PayCard({ p, canWork, isAdmin, onChanged }) {
 
 export default function Payments() {
   const { role, user } = useAuth()
-  const canWork = WORKERS.includes(role)
+  const canWork = DISPATCH.includes(role)
+  const [staff, setStaff] = useState([])
+  const [fPaid, setFPaid] = useState('')
+  const [fSub, setFSub] = useState('')
+  const [fEng, setFEng] = useState('')
+  const [fCc, setFCc] = useState('')
+  const [fPeriod, setFPeriod] = useState('')
   const [rows, setRows] = useState([])
   const [form, setForm] = useState(null)
   const [stage, setStage] = useState('')
@@ -101,7 +107,7 @@ export default function Payments() {
     const { data } = await supabase.from('pay_requests').select('*').order('created_at', { ascending: false }).limit(500)
     setRows(data || [])
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load(); supabase.rpc('staff_list').then(({ data }) => setStaff(data || [])) }, [])
 
   const byStage = useMemo(() => Object.fromEntries(STAGES.map(st => {
     const r = rows.filter(x => x.stage === st)
@@ -109,7 +115,11 @@ export default function Payments() {
   })), [rows])
   const paid = byStage.paid
   const outstanding = rows.filter(r => r.stage !== 'paid').reduce((a, x) => a + Number(x.amount_after), 0)
+  const since = fPeriod ? Date.now() - Number(fPeriod) * 864e5 : 0
   const shown = rows.filter(r => (!stage || r.stage === stage) &&
+    (!fPaid || (fPaid === 'paid' ? r.stage === 'paid' : r.stage !== 'paid')) &&
+    (!fSub || (fSub === 'yes' ? ['submitted', 'paid'].includes(r.stage) : !['submitted', 'paid'].includes(r.stage))) &&
+    (!fEng || r.engineer === fEng) && (!fCc || r.cost_center === fCc) && (!since || new Date(r.created_at).getTime() >= since) &&
     (!q || [r.description, r.party, r.pr_number, r.po_number, r.invoice_number, r.linked_ref].some(x => (x || '').includes(q)) || String(r.ref_no) === q))
 
   const s = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
@@ -117,7 +127,7 @@ export default function Payments() {
     e.preventDefault(); setErr(''); setBusy(true)
     const { error } = await supabase.from('pay_requests').insert({
       description: form.description.trim(), party: form.party.trim() || null, cost_center: form.cost_center || null,
-      amount_before: Number(form.amount_before), pr_number: form.pr_number.trim() || null, po_number: form.po_number.trim() || null,
+      engineer: form.engineer || null, amount_before: Number(form.amount_before), pr_number: form.pr_number.trim() || null, po_number: form.po_number.trim() || null,
       invoice_number: form.invoice_number.trim() || null, linked_ref: form.linked_ref.trim() || null, notes: form.notes.trim() || null, created_by: user?.id,
     })
     setBusy(false)
@@ -143,12 +153,21 @@ export default function Payments() {
         ))}
       </div>
 
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        <select value={fPaid} onChange={e => setFPaid(e.target.value)} style={{ width: 130 }}><option value="">مدفوع وغير مدفوع</option><option value="paid">مدفوع</option><option value="unpaid">غير مدفوع</option></select>
+        <select value={fSub} onChange={e => setFSub(e.target.value)} style={{ width: 130 }}><option value="">مُقدَّم وغير مُقدَّم</option><option value="yes">مُقدَّم</option><option value="no">لم يُقدَّم</option></select>
+        <select value={fEng} onChange={e => setFEng(e.target.value)} style={{ width: 140 }}><option value="">كل المهندسين</option>{staff.map(x => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select>
+        <select value={fCc} onChange={e => setFCc(e.target.value)} style={{ width: 150 }}><option value="">كل مراكز التكلفة</option>{COST_CENTERS.map(c => <option key={c}>{c}</option>)}</select>
+        <select value={fPeriod} onChange={e => setFPeriod(e.target.value)} style={{ width: 120 }}><option value="">كل الفترات</option><option value="30">آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="365">آخر سنة</option></select>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="بحث: بيان / PR / PO / فاتورة" style={{ maxWidth: 220 }} />
+      </div>
       {canWork && !form && <button className="btn btn-primary" style={{ marginBottom: 12 }} onClick={() => setForm(EMPTY)}>+ طلب دفع جديد</button>}
       {form && (
         <form className="card card-pad" onSubmit={submit} style={{ marginBottom: 16 }}>
           <div style={{ fontWeight: 800, marginBottom: 10 }}>طلب دفع جديد</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 10 }}>
             <div className="field"><label>الجهة (مقاول / مورد)</label><input value={form.party} onChange={s('party')} /></div>
+            <div className="field"><label>المهندس</label><select value={form.engineer} onChange={s('engineer')}><option value="">— اختار —</option>{staff.map(x => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select></div>
             <div className="field"><label>المبلغ قبل الضريبة</label><input type="number" min="0" step="any" required value={form.amount_before} onChange={s('amount_before')} /></div>
             <div className="field"><label>مركز التكلفة</label>
               <select value={form.cost_center} onChange={s('cost_center')}><option value="">— اختار —</option>{COST_CENTERS.map(c => <option key={c}>{c}</option>)}</select></div>
@@ -167,9 +186,6 @@ export default function Payments() {
         </form>
       )}
 
-      <div style={{ marginBottom: 10 }}>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="بحث: بيان / جهة / PR / PO / فاتورة" style={{ maxWidth: 300 }} />
-      </div>
       {shown.length === 0 && <div className="card card-pad muted">مفيش طلبات دفع</div>}
       {shown.map(p => <PayCard key={p.id} p={p} canWork={canWork} isAdmin={role === 'admin'} onChanged={load} />)}
     </div>
