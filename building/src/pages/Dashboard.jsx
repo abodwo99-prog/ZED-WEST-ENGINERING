@@ -80,6 +80,7 @@ export default function Dashboard() {
       if (error) setErr(error.message); else setS(data)
     })
     supabase.rpc('alarms').then(({ data }) => { if (data) setAl(data) })
+    supabase.rpc('take_snapshot').then(() => {})
     supabase.rpc('cases_stats').then(({ data }) => { if (data) setCs(data) })
     supabase.rpc('pay_stats').then(({ data }) => { if (data) setPy(data) })
     supabase.from('work_orders').select('status').then(({ data }) => { if (data) setWo({ total: data.length, closed: data.filter(r => r.status === 'closed').length }) })
