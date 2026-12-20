@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { DISPATCH } from '../lib/roles'
 import { supabase } from '../lib/supabaseClient'
 import { cairoToday } from '../lib/bm'
 
@@ -22,10 +24,20 @@ function Block({ title, rows }) {
 
 export default function MonthlyReport() {
   const [month, setMonth] = useState(cairoToday().slice(0, 7))
+  const { role } = useAuth()
+  const [deckBusy, setDeckBusy] = useState(false)
+  const [deckErr, setDeckErr] = useState('')
   const [r, setR] = useState(null)
   const [err, setErr] = useState('')
   const [tr, setTr] = useState(null)
 
+  async function downloadDeckFile() {
+    setDeckErr(''); setDeckBusy(true)
+    const { data, error } = await supabase.rpc('fm_monthly_deck', { p_month: month + '-01' })
+    if (error) { setDeckErr(error.message + ' — اتأكد إنك شغلت 29-fm-deck.sql'); setDeckBusy(false); return }
+    try { const { downloadDeck } = await import('../lib/fmDeck'); await downloadDeck(data) } catch (e) { setDeckErr('خطأ: ' + (e.message || e)) }
+    setDeckBusy(false)
+  }
   useEffect(() => {
     supabase.rpc('take_snapshot').then(() => supabase.rpc('trend_report')).then(({ data }) => { if (data) setTr(data) })
   }, [])
@@ -56,6 +68,8 @@ export default function MonthlyReport() {
         <input type="month" value={month} onChange={e => e.target.value && setMonth(e.target.value)} style={{ maxWidth: 180 }} />
         <button className="btn btn-primary btn-sm" onClick={() => window.print()}>طباعة / PDF</button>
         {r && <button className="btn btn-ghost btn-sm" onClick={copyReport}>نسخ التقرير</button>}
+        {DISPATCH.includes(role) && <button className="btn btn-primary btn-sm" disabled={deckBusy} onClick={downloadDeckFile}>{deckBusy ? 'بيجهّز التقرير...' : 'تحميل تقرير FM (PowerPoint)'}</button>}
+        {deckErr && <span style={{ color: '#e5484d', fontSize: 13 }}>{deckErr}</span>}
       </div>
       {err && <div className="card card-pad" style={{ color: 'var(--danger, #e5484d)' }}>{'خطأ: ' + err + ' — اتأكد إنك شغلت 18-reports.sql'}</div>}
       {!r && !err && <div className="card card-pad muted">بيحمّل...</div>}

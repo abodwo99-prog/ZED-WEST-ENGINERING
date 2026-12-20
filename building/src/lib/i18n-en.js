@@ -1,5 +1,7 @@
 // قاموس الترجمة الإنجليزية (المفتاح = النص العربي كما هو في الواجهة). ضيف هنا أي نص جديد.
 export const EN = {
+  'تحميل تقرير FM (PowerPoint)': 'Download FM report (PowerPoint)',
+  'بيجهّز التقرير...': 'Preparing report...',
   "لوحة التحكم": "Dashboard",
   "تسجيل الدخول": "Sign in",
   "اسم المستخدم": "Username",
