@@ -11,6 +11,10 @@ const SOURCES = {
   inventory: { label: 'المخزون', to: '/inventory' },
   workorder: { label: 'أوامر الشغل', to: '/snaglist' },
   walk: { label: 'المرور اليومي', to: '/monitoring' },
+  leak: { label: 'تعويضات التسريبات', to: '/leakages' },
+  sr: { label: 'طلبات الخدمة', to: '/service-requests' },
+  dlp: { label: 'الضمان والجودة', to: '/dlp-pqa' },
+  pay: { label: 'متابعة الدفع', to: '/payments' },
 }
 
 function rel(due) {

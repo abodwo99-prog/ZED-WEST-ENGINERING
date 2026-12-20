@@ -32,3 +32,5 @@ export function weekStart(ymd) {
   const d = new Date(ymd + 'T12:00:00Z')
   return addDays(ymd, -d.getUTCDay())
 }
+
+export const FLOORS = ['بيزمنت 2', 'بيزمنت 1', 'الأرضي', ...Array.from({ length: 20 }, (_, i) => String(i + 1)), 'السطح']
