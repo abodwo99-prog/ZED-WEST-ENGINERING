@@ -9,14 +9,21 @@ export const PRIORITIES = {
 }
 
 // رفع صورة لـ bucket الصور (ppm-photos) وإرجاع الرابط
-export async function uploadPhoto(file, prefix) {
-  const f = await prepareFile(file)
+export async function uploadPhoto(file, prefix, opts) {
+  const f = await prepareFile(file, opts)
   if (f.size > 10 * 1024 * 1024) throw new Error('أقصى حجم للصورة 10 ميجا')
   const ext = (f.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 5)
   const path = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`
   const { error } = await supabase.storage.from('ppm-photos').upload(path, f)
   if (error) throw error
   return supabase.storage.from('ppm-photos').getPublicUrl(path).data.publicUrl
+}
+
+// رفع أكتر من صورة (بضغط أقوى عشان المساحة) وإرجاع قايمة الروابط بالترتيب
+export async function uploadPhotos(files, prefix) {
+  const out = []
+  for (const f of files) out.push(await uploadPhoto(f, prefix, { maxSide: 1280, quality: 0.55 }))
+  return out
 }
 
 // تاريخ النهارده بتوقيت القاهرة (YYYY-MM-DD)

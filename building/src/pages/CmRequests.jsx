@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { PRIORITIES, uploadPhoto } from '../lib/bm'
+import { PRIORITIES, uploadPhoto, uploadPhotos } from '../lib/bm'
+import PhotoPicker, { PhotoStrip } from '../components/PhotoPicker'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
 
@@ -70,7 +71,9 @@ function JobCard({ r, staff, role, canWork, onChanged }) {
         </div>
       </div>
       <div style={{ marginTop: 6, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-        {r.photo_url && <a href={r.photo_url} target="_blank" rel="noreferrer"><img src={r.photo_url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} /></a>}
+        {(r.photos && r.photos.length ? r.photos : [r.photo_url]).filter(Boolean).length > 1
+          ? <PhotoStrip urls={r.photos} size={64} />
+          : r.photo_url && <a href={r.photo_url} target="_blank" rel="noreferrer"><img src={r.photo_url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} /></a>}
         <div>
           {r.system && <div>النظام: {r.system}</div>}
           <div>المشكلة: {r.problem}</div>
@@ -128,7 +131,7 @@ export default function CmRequests() {
   const canWork = WORKERS.includes(role)
   const [form, setForm] = useState(EMPTY)
   const [sugg, setSugg] = useState([])
-  const [photo, setPhoto] = useState(null)
+  const [photos, setPhotos] = useState([])
   const [buildings, setBuildings] = useState([])
   const [staff, setStaff] = useState([])
   const [rows, setRows] = useState([])
@@ -158,21 +161,22 @@ export default function CmRequests() {
   async function submit(e) {
     e.preventDefault()
     setErr('')
-    if (!photo) { setErr('ارفع صورة'); return }
+    if (!photos.length) { setErr('ارفع صورة واحدة على الأقل'); return }
     setBusy(true)
     try {
       const { data: u } = await supabase.auth.getUser()
-      const photo_url = await upload(photo, 'cm-open')
+      const urls = await uploadPhotos(photos, 'cm-open')
+      const photo_url = urls[0]
       const { error } = await supabase.from('cm_requests').insert({
         system: form.system || null, priority: form.priority, requester: form.requester.trim(), phase: form.phase, building: form.building,
         location: form.location.trim(), problem: form.problem.trim(), maintenance: form.maintenance.trim(),
-        responsible: form.responsible || null, photo_url,
+        responsible: form.responsible || null, photo_url, photos: urls,
         est_cost: form.est_cost === '' ? null : Number(form.est_cost), expected_end: form.expected_end || null,
         created_by: u?.user?.id,
       })
       if (error) throw error
-      setForm(EMPTY); setPhoto(null); e.target.reset(); load()
-    } catch (e2) { setErr('خطأ: ' + (e2.message || e2)) }
+      setForm(EMPTY); setPhotos([]); e.target.reset(); load()
+    } catch (e2) { const m = String(e2.message || e2); setErr('خطأ: ' + m + (/photos/.test(m) ? ' — اتأكد إنك شغلت 30-multi-photos.sql' : '')) }
     setBusy(false)
   }
 
@@ -237,9 +241,8 @@ export default function CmRequests() {
               <input type="number" min="0" step="any" value={form.est_cost} onChange={set('est_cost')} /></div>
             <div className="field"><label>وقت الانتهاء المتوقع</label>
               <input type="date" value={form.expected_end} onChange={set('expected_end')} /></div>
-            <div className="field"><label>صورة المشكلة (إجباري)</label>
-              <input type="file" accept="image/*" required onChange={e => setPhoto(e.target.files?.[0] || null)} /></div>
           </div>
+          <PhotoPicker files={photos} onChange={setPhotos} required label="صور المشكلة" />
           {err && <div style={{ color: 'var(--danger, #e5484d)', marginBottom: 8 }}>{err}</div>}
           <button className="btn btn-primary" disabled={busy}>{busy ? 'بيتحفظ...' : 'فتح الشغلانة'}</button>
         </form>

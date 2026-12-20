@@ -5,11 +5,11 @@ function status(text) {
   try { window.dispatchEvent(new CustomEvent('upload-status', { detail: text })) } catch { /* ignore */ }
 }
 
-async function compressImage(file) {
-  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || file.size < 200 * 1024) return file
+async function compressImage(file, { maxSide = 1600, quality = 0.6 } = {}) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || file.size < 150 * 1024) return file
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
-    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
     const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale)
     const canvas = document.createElement('canvas')
     canvas.width = w; canvas.height = h
@@ -17,7 +17,7 @@ async function compressImage(file) {
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h)
     ctx.drawImage(bmp, 0, 0, w, h)
     bmp.close?.()
-    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.6))
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality))
     if (!blob || blob.size >= file.size * 0.9) return file
     return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
   } catch { return file }
@@ -76,10 +76,10 @@ async function compressVideo(file) {
   } catch { return file } finally { URL.revokeObjectURL(url); status('') }
 }
 
-export async function prepareFile(file) {
+export async function prepareFile(file, opts) {
   if (file.type.startsWith('image/')) {
     status('جاري ضغط الصورة…')
-    const out = await compressImage(file); status(''); return out
+    const out = await compressImage(file, opts); status(''); return out
   }
   if (file.type.startsWith('video/')) return compressVideo(file)
   return file

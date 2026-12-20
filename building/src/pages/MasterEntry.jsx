@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { PHASES } from '../lib/phases'
 import { COST_CENTERS } from '../lib/cases'
+import { uploadPhotos } from '../lib/bm'
+import PhotoPicker from '../components/PhotoPicker'
 
 const TYPES = [
   { k: 'sr', label: 'طلب خدمة' }, { k: 'leak', label: 'تسريب' }, { k: 'dlp', label: 'DLP' }, { k: 'pqa', label: 'PQA' },
@@ -25,6 +27,7 @@ export function MasterForm() {
   const [paste, setPaste] = useState('')
   const [staff, setStaff] = useState([])
   const [buildings, setBuildings] = useState([])
+  const [photos, setPhotos] = useState([])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   useEffect(() => {
@@ -41,7 +44,9 @@ export function MasterForm() {
     let q, where
     if (['sr', 'leak', 'dlp', 'pqa'].includes(t)) {
       where = 'شاشة الحالات المناسبة'
-      q = supabase.from('fm_cases').insert({ ...base, kind: t, description: f.description.trim(), phase: f.phase || null, building: f.building || null, unit: f.unit.trim() || null,
+      let urls = []
+      if (photos.length) { try { urls = await uploadPhotos(photos, 'case') } catch (e2) { setBusy(false); setMsg('خطأ في رفع الصور: ' + (e2.message || e2)); return } }
+      q = supabase.from('fm_cases').insert({ ...base, ...(urls.length ? { photos: urls } : {}), kind: t, description: f.description.trim(), phase: f.phase || null, building: f.building || null, unit: f.unit.trim() || null,
         owner: f.owner || null, cost_center: f.cost_center || null, priority: t === 'sr' ? 'medium' : null })
     } else if (t === 'quote') {
       where = 'عروض الأسعار'
@@ -61,7 +66,7 @@ export function MasterForm() {
     const { error } = await q
     setBusy(false)
     if (error) { setMsg('خطأ: ' + error.message); return }
-    setMsg(`اتسجّل في: ${where}`); setF({ ...EMPTY, type: t })
+    setMsg(`اتسجّل في: ${where}`); setF({ ...EMPTY, type: t }); setPhotos([])
   }
   return (
     <div>
@@ -83,6 +88,7 @@ export function MasterForm() {
           {['quote', 'pay', 'tracker'].includes(t) && <div className="field"><label>المبلغ قبل الضريبة</label><input type="number" min="0" step="any" value={f.amount} onChange={s('amount')} /></div>}
         </div>
         <div className="field"><label>الوصف</label><textarea rows={3} required value={f.description} onChange={s('description')} /></div>
+        {['sr', 'leak', 'dlp', 'pqa'].includes(t) && <PhotoPicker files={photos} onChange={setPhotos} label="صور (اختياري)" />}
         {msg && <div style={{ marginBottom: 8, color: msg.startsWith('خطأ') ? 'var(--danger, #e5484d)' : undefined }}>{msg}</div>}
         <button className="btn btn-primary" disabled={busy}>{busy ? 'بيتحفظ...' : 'حفظ'}</button>
       </form>

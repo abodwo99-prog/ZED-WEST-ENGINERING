@@ -3,7 +3,8 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
-import { FLOORS } from '../lib/bm'
+import { FLOORS, uploadPhotos } from '../lib/bm'
+import PhotoPicker, { PhotoStrip } from '../components/PhotoPicker'
 import { STATUS_LABEL, CLOSED, COST_CENTERS, SR_SOURCES, SR_CATEGORIES, PRIORITY_LABEL, NEXT_ACTIONS, AWAITING, KINDS } from '../lib/cases'
 
 const EMPTY = { phase: '', building: '', floor: '', unit: '', description: '', owner: '', cost_center: '', incident_date: '', source: '', category: '', priority: 'medium', next_action: '', awaiting: '', next_date: '' }
@@ -64,6 +65,7 @@ function CaseCard({ c, cfg, staff, canWork, isAdmin, onChanged }) {
         </div>
       </div>
       <div style={{ marginTop: 4 }}>{c.description}</div>
+      <PhotoStrip urls={c.photos} />
       <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
         {where}{owner ? ` — المسؤول: ${owner}` : ''}{c.source ? ` — المصدر: ${c.source}` : ''}{c.cost_center ? ` — ${c.cost_center}` : ''}
         {c.incident_date ? ` — تاريخ الحادثة: ${c.incident_date}` : ''}
@@ -122,6 +124,7 @@ export default function CaseTracker({ kinds, title, subtitle }) {
   const [fOwner, setFOwner] = useState('')
   const [fCc, setFCc] = useState('')
   const [q, setQ] = useState('')
+  const [photos, setPhotos] = useState([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -159,10 +162,13 @@ export default function CaseTracker({ kinds, title, subtitle }) {
     }
     const dup = body.unit && mine.find(r => !CLOSED.includes(r.status) && (r.unit || '').toLowerCase() === body.unit.toLowerCase() && (r.building || '') === (body.building || ''))
     if (dup && !window.confirm(`فيه حالة مفتوحة على نفس الوحدة (${KINDS[kind].prefix}-${dup.case_no}). تضيف حالة تانية برضه؟`)) { setBusy(false); return }
+    if (photos.length) {
+      try { body.photos = await uploadPhotos(photos, 'case') } catch (e2) { setBusy(false); setErr('خطأ في رفع الصور: ' + (e2.message || e2)); return }
+    }
     const { error } = await supabase.from('fm_cases').insert(body)
     setBusy(false)
-    if (error) { setErr('خطأ: ' + error.message); return }
-    setForm(null); load()
+    if (error) { setErr('خطأ: ' + error.message + (/photos/.test(error.message) ? ' — اتأكد إنك شغلت 30-multi-photos.sql' : '')); return }
+    setForm(null); setPhotos([]); load()
   }
 
   return (
@@ -202,6 +208,7 @@ export default function CaseTracker({ kinds, title, subtitle }) {
             {cfg.fields.includes('chase') && <div className="field"><label>تاريخ الإجراء الجاي</label><input type="date" value={form.next_date} onChange={s('next_date')} /></div>}
           </div>
           <div className="field"><label>{cfg.descLabel}</label><textarea rows={2} required value={form.description} onChange={s('description')} /></div>
+          <PhotoPicker files={photos} onChange={setPhotos} label="صور (اختياري)" />
           {err && <div style={{ color: 'var(--danger, #e5484d)', marginBottom: 8 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn-primary" disabled={busy}>{busy ? 'بيتحفظ...' : 'حفظ'}</button>
