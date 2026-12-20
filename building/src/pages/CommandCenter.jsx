@@ -198,3 +198,96 @@ export function RepeatWatch() {
     </div>
   )
 }
+
+export function DecisionQueue() {
+  const [rows, err] = useRpc('decision_queue')
+  if (!rows) return <Wait err={err} />
+  return (
+    <div>
+      <H>{`قرارات معلّقة (${rows.length})`}</H>
+      {rows.length === 0 && <div className="card card-pad muted">مفيش قرارات معلّقة</div>}
+      {rows.map((r, i) => (
+        <Link key={i} to={r.to} style={{ textDecoration: 'none', color: 'inherit' }}>
+          <div className="card card-pad" style={{ marginBottom: 6, fontSize: 13 }}>
+            <span className="badge pending">{r.type}</span>{` ${r.ref} — ${r.label} — `}<b>{r.why}</b>
+            <span className="muted">{` — من ${Math.max(0, Math.floor((Date.now() - new Date(r.since).getTime()) / 86400000))} يوم`}</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+export function PriorityBoard() {
+  const [rows, err] = useRpc('priority_board')
+  if (!rows) return <Wait err={err} />
+  return (
+    <div>
+      <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>أهم 25 بند محتاجين تحرك دلوقتي عبر كل الأقسام، مترتبين بدرجة الأولوية (التأخير ونوع الشغل).</div>
+      {rows.length === 0 && <div className="card card-pad muted">مفيش حاجة متأخرة</div>}
+      {rows.map((r, i) => (
+        <Link key={i} to={r.to} style={{ textDecoration: 'none', color: 'inherit' }}>
+          <div className="card card-pad" style={{ marginBottom: 6, fontSize: 13, display: 'flex', gap: 10, alignItems: 'center' }}>
+            <b style={{ minWidth: 36 }}>{r.score}</b><span className="badge pending">{r.src}</span><span style={{ flex: 1 }}>{r.label}</span><span className="muted">{r.why}</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+export function Unit360() {
+  const [b, setB] = useState('')
+  const [u, setU] = useState('')
+  const [d, setD] = useState(null)
+  const [buildings, setBuildings] = useState([])
+  useEffect(() => { supabase.from('ppm_buildings').select('code').order('sort').then(({ data }) => setBuildings((data || []).map(x => x.code))) }, [])
+  async function go(e) {
+    e.preventDefault()
+    const { data } = await supabase.rpc('unit_360', { p_building: b || null, p_unit: u.trim() })
+    setD(data || { cases: [], cm: [], quotes: [], tracker: [], orders: [] })
+  }
+  const Sec = ({ title, rows }) => (
+    <div style={{ marginBottom: 10 }}>
+      <b>{`${title} (${rows.length})`}</b>
+      {rows.map((r, i) => <div key={i} className="card card-pad" style={{ marginTop: 4, fontSize: 13 }}>{`${r.ref || r.place || ''} — ${r.desc} — ${r.status}${r.amount ? ` — ${Number(r.amount).toLocaleString('en-US')} ج.م` : ''} — ${String(r.at).slice(0, 10)}`}</div>)}
+    </div>
+  )
+  return (
+    <div>
+      <form onSubmit={go} className="card card-pad" style={{ marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+        <div className="field" style={{ margin: 0 }}><label>المبنى (اختياري)</label><select value={b} onChange={e => setB(e.target.value)}><option value="">الكل</option>{buildings.map(x => <option key={x}>{x}</option>)}</select></div>
+        <div className="field" style={{ margin: 0 }}><label>الوحدة / المكان</label><input required value={u} onChange={e => setU(e.target.value)} placeholder="مثال: E1-K1-4-3" /></div>
+        <button className="btn btn-primary btn-sm">عرض تاريخ الوحدة</button>
+      </form>
+      {d && (
+        <div>
+          <Sec title="حالات" rows={d.cases} /><Sec title="شغلانات CM" rows={d.cm} /><Sec title="أوامر مقاولين" rows={d.orders} />
+          <Sec title="عروض أسعار" rows={d.quotes} /><Sec title="تراكر" rows={d.tracker} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Readiness() {
+  const [r, err] = useRpc('readiness')
+  if (!r) return <Wait err={err} />
+  const copy = () => {
+    const msg = 'نسخة احتياطية — أعداد الجداول\n' + Object.entries(r.manifest).map(([k, v]) => `${k}: ${v}`).join('\n')
+    navigator.clipboard?.writeText(msg).then(() => alert('اتنسخ'), () => prompt('انسخ:', msg))
+  }
+  return (
+    <div>
+      <H>جودة البيانات</H>
+      {r.checks.map((c, i) => (
+        <div key={i} className="card card-pad" style={{ marginBottom: 6, display: 'flex', justifyContent: 'space-between', fontSize: 13, outline: c.n > 0 ? '1px solid rgba(229,72,77,.5)' : 'none' }}>
+          <span>{c.label}</span><b>{c.n === 0 ? '✓' : c.n}</b>
+        </div>
+      ))}
+      <H>ملخص البيانات (للنسخ الاحتياطي)</H>
+      <Grid min={130}>{Object.entries(r.manifest).map(([k, v]) => <Tile key={k} label={k} value={v} />)}</Grid>
+      <button className="btn btn-primary btn-sm" onClick={copy}>نسخ الملخص</button>
+    </div>
+  )
+}
