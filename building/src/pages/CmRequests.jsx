@@ -1,16 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { prepareFile } from '../lib/media'
+import { PRIORITIES, uploadPhoto } from '../lib/bm'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
 
-const PRIORITIES = {
-  emergency: { label: 'طوارئ — تسريب / سلامة', sla: 'ساعتين', short: 'طوارئ' },
-  p1: { label: 'أولوية 1 — كهرباء', sla: '12 ساعة', short: 'أولوية 1' },
-  p2: { label: 'أولوية 2 — نجارة وأعمال عامة', sla: '24 ساعة', short: 'أولوية 2' },
-  long: { label: 'طويل المدى — دهانات وتجميلي', sla: '30 يوم', short: 'طويل المدى' },
-}
 const EMPTY = { priority: '', requester: '', phase: '', building: '', location: '', problem: '', maintenance: '', responsible: '', est_cost: '', expected_end: '' }
 const CLOSE_EMPTY = { had_problem: '', solved_by: '', cost: '', note: '', photo: null }
 
@@ -21,15 +15,7 @@ function remaining(due) {
   return { late: ms < 0, txt }
 }
 
-async function upload(file, prefix) {
-  const f = await prepareFile(file)
-  if (f.size > 10 * 1024 * 1024) throw new Error('أقصى حجم للصورة 10 ميجا')
-  const ext = (f.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 5)
-  const path = `${prefix}-${Date.now()}.${ext}`
-  const { error } = await supabase.storage.from('ppm-photos').upload(path, f)
-  if (error) throw error
-  return supabase.storage.from('ppm-photos').getPublicUrl(path).data.publicUrl
-}
+const upload = uploadPhoto
 
 function JobCard({ r, staff, role, canWork, onChanged }) {
   const [closing, setClosing] = useState(false)
