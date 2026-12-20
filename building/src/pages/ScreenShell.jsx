@@ -1,17 +1,19 @@
 import React, { useState } from 'react'
 
 // شاشة قسم: عنوان + (اختياري) تابات فرعية + حالة "هتتحدد بنودها بعدين"
-export default function ScreenShell({ title, subtitle, tabs, note }) {
-  const [tab, setTab] = useState(tabs ? tabs[0].key : null)
+export default function ScreenShell({ title, subtitle, tabs, note, embedded = false, initial }) {
+  const [tab, setTab] = useState(tabs ? (initial && tabs.some(x => x.key === initial) ? initial : tabs[0].key) : null)
   const cur = tabs ? tabs.find(x => x.key === tab) : null
   return (
     <div>
+      {!embedded && (
       <div className="page-header">
         <div>
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
         </div>
       </div>
+      )}
       {tabs && (
         <div className="tabs" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
           {tabs.map(x => (

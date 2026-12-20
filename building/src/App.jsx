@@ -14,7 +14,7 @@ import Dashboard from './pages/Dashboard'
 import Accounts from './pages/Accounts'
 import { MasterScreen, CommandCenter, Contractors, Monitoring, InventoryScreen, AlarmsScreen } from './pages/Screens'
 import SearchPage from './pages/SearchPage'
-import { BuildingMaintenance, Snaglist, LeakagesCompensations, PaymentTracking, DlpPqa, Reports, ServiceRequests } from './pages/Screens'
+import { BuildingMaintenance, Snaglist, LeakagesCompensations, PaymentTracking, DlpPqa, Reports, ServiceRequests, BuildingsHub } from './pages/Screens'
 
 function Layout({ children }) { return <AppShell>{children}</AppShell> }
 
@@ -30,11 +30,12 @@ function AppRoutes() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<ProtectedRoute><Layout><Home /></Layout></ProtectedRoute>} />
-        <Route path="/maintenance" element={<ProtectedRoute roles={STAFF}><Layout><BuildingMaintenance /></Layout></ProtectedRoute>} />
+        <Route path="/buildings" element={<ProtectedRoute roles={STAFF}><Layout><BuildingsHub /></Layout></ProtectedRoute>} />
+        <Route path="/maintenance" element={<ProtectedRoute roles={STAFF}><Layout><BuildingsHub start="maint" /></Layout></ProtectedRoute>} />
         <Route path="/snaglist" element={<ProtectedRoute><Layout><Snaglist /></Layout></ProtectedRoute>} />
         <Route path="/contractors" element={<ProtectedRoute roles={STAFF}><Layout><Contractors /></Layout></ProtectedRoute>} />
         <Route path="/alarms" element={<ProtectedRoute roles={STAFF}><Layout><AlarmsScreen /></Layout></ProtectedRoute>} />
-        <Route path="/monitoring" element={<ProtectedRoute roles={STAFF}><Layout><Monitoring /></Layout></ProtectedRoute>} />
+        <Route path="/monitoring" element={<ProtectedRoute roles={STAFF}><Layout><BuildingsHub start="walk" /></Layout></ProtectedRoute>} />
         <Route path="/inventory" element={<ProtectedRoute roles={STAFF}><Layout><InventoryScreen /></Layout></ProtectedRoute>} />
         <Route path="/leakages" element={<ProtectedRoute roles={STAFF}><Layout><LeakagesCompensations /></Layout></ProtectedRoute>} />
         <Route path="/payments" element={<ProtectedRoute roles={DISPATCH}><Layout><PaymentTracking /></Layout></ProtectedRoute>} />
@@ -44,7 +45,7 @@ function AppRoutes() {
         <Route path="/start" element={<ProtectedRoute roles={STAFF}><Layout><Start /></Layout></ProtectedRoute>} />
         <Route path="/csat" element={<ProtectedRoute roles={STAFF}><Layout><Csat /></Layout></ProtectedRoute>} />
         <Route path="/search" element={<ProtectedRoute roles={STAFF}><Layout><SearchPage /></Layout></ProtectedRoute>} />
-        <Route path="/master" element={<ProtectedRoute roles={STAFF}><Layout><MasterScreen /></Layout></ProtectedRoute>} />
+        <Route path="/master" element={<ProtectedRoute roles={STAFF}><Layout><BuildingsHub start="master" /></Layout></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute roles={STAFF}><Layout><Reports /></Layout></ProtectedRoute>} />
         <Route path="/accounts" element={<ProtectedRoute roles={['admin']}><Layout><Accounts /></Layout></ProtectedRoute>} />
       </Routes>
