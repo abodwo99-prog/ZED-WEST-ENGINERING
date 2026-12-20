@@ -125,6 +125,7 @@ export default function CmRequests() {
   const { role } = useAuth()
   const canWork = WORKERS.includes(role)
   const [form, setForm] = useState(EMPTY)
+  const [sugg, setSugg] = useState([])
   const [photo, setPhoto] = useState(null)
   const [buildings, setBuildings] = useState([])
   const [staff, setStaff] = useState([])
@@ -136,6 +137,11 @@ export default function CmRequests() {
   const [err, setErr] = useState('')
 
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
+
+  useEffect(() => {
+    if (!form || !form.building) { setSugg([]); return }
+    supabase.rpc('suggest_assignee', { p_building: form.building }).then(({ data }) => setSugg(data || []))
+  }, [form?.building])
 
   async function load() {
     const { data } = await supabase.from('cm_requests').select('*').order('created_at', { ascending: false }).limit(500)
@@ -210,7 +216,13 @@ export default function CmRequests() {
               <select required value={form.responsible} onChange={set('responsible')}>
                 <option value="">— اختار —</option>
                 {staff.map(s => <option key={s.id} value={s.id}>{s.full_name}</option>)}
-              </select></div>
+              </select>
+              {sugg[0] && (
+                <div style={{ fontSize: 12, marginTop: 4 }}>
+                  {`مقترح: ${sugg[0].name} (${sugg[0].in_rotation ? 'عليه دور المبنى' : 'الأقل حِمل'} — شغل مفتوح ${sugg[0].load}${sugg[0].available ? '' : ' — مش موجود النهارده'})`}
+                  {form.responsible !== sugg[0].id && <button type="button" className="btn btn-ghost btn-sm" style={{ marginInlineStart: 6 }} onClick={() => setForm(f => ({ ...f, responsible: sugg[0].id }))}>اختاره</button>}
+                </div>
+              )}</div>
           </div>
           <div className="field"><label>المشكلة تحديدا</label>
             <textarea rows={2} required value={form.problem} onChange={set('problem')} /></div>
