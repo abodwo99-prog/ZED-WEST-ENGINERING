@@ -20,7 +20,7 @@ import Todo from './Todo'
 import Notifications from './Notifications'
 import { MasterForm, MasterPrint } from './MasterEntry'
 import FollowupLog from './FollowupLog'
-import { ExceptionInbox, MaterialLedger, PipelineView, BreachReasons, ReviewQueue, AuditHistory } from './Batch3'
+import { ExceptionInbox, MaterialLedger, PipelineView, BreachReasons, ReviewQueue, AuditHistory, ActivityInvoices } from './Batch3'
 
 export const BuildingMaintenance = () => (
   <ScreenShell
@@ -88,7 +88,7 @@ export const ServiceRequests = () => <CaseTracker kinds={['sr']} title="طلبا
 
 export const CommandCenter = () => (
   <ScreenShell
-    title="مركز القيادة"
+    title="مركز التشغيل"
     subtitle="ملخص الصباح وأعمار الشغل وأداء الفريق وتوزيع بكرة"
     tabs={[
       { key: 'brief', label: 'ملخص الصباح', render: () => <MorningBrief /> },
@@ -109,6 +109,7 @@ export const CommandCenter = () => (
       { key: 'review', label: 'مراجعة الحالات', render: () => <ReviewQueue /> },
       { key: 'exc', label: 'صندوق الاستثناءات', render: () => <ExceptionInbox /> },
       { key: 'mat', label: 'دفتر الخامات', render: () => <MaterialLedger /> },
+      { key: 'act', label: 'النشاط وتقادم الفواتير', render: () => <ActivityInvoices /> },
       { key: 'audit', label: 'سجل التعديلات', render: () => <AuditHistory /> },
       { key: 'ready', label: 'جاهزية البيانات', render: () => <Readiness /> },
     ]}

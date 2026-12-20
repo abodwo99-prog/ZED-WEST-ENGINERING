@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { COST_CENTERS } from '../lib/cases'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { WORKERS } from '../lib/roles'
@@ -13,14 +14,15 @@ const STATUS_LABEL = { ok: 'متوفر', low: 'ناقص', out: 'نفد' }
 const STATUS_BADGE = { ok: 'done', low: 'pending', out: 'postponed' }
 
 function MoveForm({ item, onDone }) {
-  const [m, setM] = useState({ kind: 'in', qty: '', cost: '', supplier: item.supplier || '', reference: '', notes: '' })
+  const [m, setM] = useState({ kind: 'in', qty: '', cost: '', supplier: item.supplier || '', reference: '', notes: '', building: '', unit: '', cost_center: '' })
   const [busy, setBusy] = useState(false)
   async function go(e) {
     e.preventDefault()
     setBusy(true)
-    const { error } = await supabase.rpc('inv_move', {
+    const { error } = await supabase.rpc('inv_move_ex', {
       p_item: item.id, p_kind: m.kind, p_qty: Number(m.qty), p_cost: num(m.cost),
       p_supplier: m.supplier, p_reference: m.reference, p_notes: m.notes,
+      p_building: m.building || null, p_unit: m.unit || null, p_cost_center: m.cost_center || null,
     })
     setBusy(false)
     if (error) { alert('خطأ: ' + error.message); return }
@@ -36,6 +38,9 @@ function MoveForm({ item, onDone }) {
           <input type="number" min="0" step="any" required value={m.qty} onChange={s('qty')} /></div>
         {m.kind === 'in' && <div className="field"><label>تكلفة الوحدة قبل الضريبة</label><input type="number" min="0" step="any" value={m.cost} onChange={s('cost')} /></div>}
         {m.kind === 'in' && <div className="field"><label>المورد</label><input value={m.supplier} onChange={s('supplier')} /></div>}
+        {m.kind === 'out' && <div className="field"><label>المبنى</label><input value={m.building} onChange={s('building')} placeholder="مثال: A1" /></div>}
+        {m.kind === 'out' && <div className="field"><label>الوحدة (اختياري)</label><input value={m.unit} onChange={s('unit')} /></div>}
+        {m.kind === 'out' && <div className="field"><label>مركز التكلفة</label><select value={m.cost_center} onChange={s('cost_center')}><option value="">— اختار —</option>{COST_CENTERS.map(c => <option key={c}>{c}</option>)}</select></div>}
         <div className="field"><label>مرجع (أمر شراء / شغلانة / مبنى)</label><input value={m.reference} onChange={s('reference')} /></div>
         <div className="field"><label>ملاحظة</label><input value={m.notes} onChange={s('notes')} /></div>
       </div>
@@ -53,7 +58,7 @@ function Ledger() {
   return rows.map(r => (
     <div key={r.id} className="card card-pad" style={{ marginBottom: 6, display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
       <div><b>{r.inv_items?.name}</b> — {KIND[r.kind]} {fmt(r.qty)} {r.inv_items?.uom}
-        <span className="muted" style={{ fontSize: 12 }}> — الرصيد بعدها: {fmt(r.balance_after)}{r.supplier ? ` — ${r.supplier}` : ''}{r.reference ? ` — ${r.reference}` : ''}{r.notes ? ` — ${r.notes}` : ''}</span></div>
+        <span className="muted" style={{ fontSize: 12 }}> — الرصيد بعدها: {fmt(r.balance_after)}{r.building ? ` — على ${r.building}${r.unit ? ' ' + r.unit : ''}` : ''}{r.cost_center ? ` — ${r.cost_center}` : ''}{r.supplier ? ` — ${r.supplier}` : ''}{r.reference ? ` — ${r.reference}` : ''}{r.notes ? ` — ${r.notes}` : ''}</span></div>
       <span className="muted" style={{ fontSize: 12 }} dir="ltr">{String(r.created_at).slice(0, 16).replace('T', ' ')}</span>
     </div>
   ))

@@ -134,7 +134,10 @@ export default function CaseTracker({ kinds, title, subtitle }) {
 
   const mine = rows.filter(r => r.kind === kind)
   const shown = useMemo(() => mine.filter(r =>
-    (fs === 'all' ? true : fs === 'closed' ? CLOSED.includes(r.status) : fs === 'verify' ? r.status === 'done' : !CLOSED.includes(r.status)) &&
+    (fs === 'all' ? true : fs === 'closed' ? CLOSED.includes(r.status) : fs === 'verify' ? r.status === 'done'
+      : fs === 'review' ? (!CLOSED.includes(r.status) && (!r.reviewed_at || Date.now() - new Date(r.reviewed_at).getTime() > 7 * 864e5))
+      : fs === 'overdue' ? (!CLOSED.includes(r.status) && r.next_date && r.next_date < new Date().toISOString().slice(0, 10))
+      : !CLOSED.includes(r.status)) &&
     (!q || [r.description, r.building, r.unit, r.category].some(x => (x || '').includes(q)) || `${KINDS[r.kind].prefix}-${r.case_no}`.includes(q))
   ), [mine, fs, q])
   const open = mine.filter(r => !CLOSED.includes(r.status)).length
@@ -150,6 +153,8 @@ export default function CaseTracker({ kinds, title, subtitle }) {
       source: form.source || null, category: form.category || null, priority: cfg.fields.includes('priority') ? form.priority : null,
       next_action: form.next_action || null, awaiting: form.awaiting || null, next_date: form.next_date || null,
     }
+    const dup = body.unit && mine.find(r => !CLOSED.includes(r.status) && (r.unit || '').toLowerCase() === body.unit.toLowerCase() && (r.building || '') === (body.building || ''))
+    if (dup && !window.confirm(`فيه حالة مفتوحة على نفس الوحدة (${KINDS[kind].prefix}-${dup.case_no}). تضيف حالة تانية برضه؟`)) { setBusy(false); return }
     const { error } = await supabase.from('fm_cases').insert(body)
     setBusy(false)
     if (error) { setErr('خطأ: ' + error.message); return }
@@ -204,6 +209,8 @@ export default function CaseTracker({ kinds, title, subtitle }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         <select value={fs} onChange={e => setFs(e.target.value)} style={{ width: 150 }}>
           <option value="active">الشغالة</option>
+          <option value="review">محتاجة مراجعة</option>
+          <option value="overdue">ميعادها عدّى</option>
           {cfg.statuses.includes('verified') && <option value="verify">محتاجة تحقق</option>}
           <option value="closed">الخلصانة</option><option value="all">الكل</option>
         </select>

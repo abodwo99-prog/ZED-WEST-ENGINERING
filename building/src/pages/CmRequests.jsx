@@ -5,7 +5,8 @@ import { PRIORITIES, uploadPhoto } from '../lib/bm'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
 
-const EMPTY = { priority: '', requester: '', phase: '', building: '', location: '', problem: '', maintenance: '', responsible: '', est_cost: '', expected_end: '' }
+const SYSTEMS = ['كهرباء', 'سباكة', 'نجارة', 'دهانات', 'مدني', 'تكييف', 'أسانسير', 'إنذار حريق', 'نظافة', 'أخرى']
+const EMPTY = { system: '', priority: '', requester: '', phase: '', building: '', location: '', problem: '', maintenance: '', responsible: '', est_cost: '', expected_end: '' }
 const CLOSE_EMPTY = { had_problem: '', solved_by: '', cost: '', note: '', photo: null }
 
 function remaining(due) {
@@ -71,6 +72,7 @@ function JobCard({ r, staff, role, canWork, onChanged }) {
       <div style={{ marginTop: 6, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         {r.photo_url && <a href={r.photo_url} target="_blank" rel="noreferrer"><img src={r.photo_url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} /></a>}
         <div>
+          {r.system && <div>النظام: {r.system}</div>}
           <div>المشكلة: {r.problem}</div>
           <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>الصيانة المطلوبة: {r.maintenance}</div>
         </div>
@@ -162,7 +164,7 @@ export default function CmRequests() {
       const { data: u } = await supabase.auth.getUser()
       const photo_url = await upload(photo, 'cm-open')
       const { error } = await supabase.from('cm_requests').insert({
-        priority: form.priority, requester: form.requester.trim(), phase: form.phase, building: form.building,
+        system: form.system || null, priority: form.priority, requester: form.requester.trim(), phase: form.phase, building: form.building,
         location: form.location.trim(), problem: form.problem.trim(), maintenance: form.maintenance.trim(),
         responsible: form.responsible || null, photo_url,
         est_cost: form.est_cost === '' ? null : Number(form.est_cost), expected_end: form.expected_end || null,
@@ -224,6 +226,8 @@ export default function CmRequests() {
                 </div>
               )}</div>
           </div>
+          <div className="field"><label>النظام</label>
+            <select value={form.system} onChange={set('system')}><option value="">— اختار —</option>{SYSTEMS.map(x => <option key={x}>{x}</option>)}</select></div>
           <div className="field"><label>المشكلة تحديدا</label>
             <textarea rows={2} required value={form.problem} onChange={set('problem')} /></div>
           <div className="field"><label>الصيانة المطلوبة</label>
