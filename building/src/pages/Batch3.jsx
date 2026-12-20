@@ -135,13 +135,14 @@ export function BreachReasons() {
   return (
     <div>
       <H>المتأخر دلوقتي — اختار السبب والنظام يقولك الخطوة الجاية</H>
+      <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>● عدّى المهلة · ●● ضعف المهلة · ●●● ثلاث أضعاف المهلة (الأخطر فوق)</div>
       {msg && <div className="card card-pad" style={{ marginBottom: 8 }}>{msg}</div>}
       {d.items.length === 0 && <div className="card card-pad">✅ مفيش حاجة متأخرة.</div>}
       {d.items.map(it => {
         const key = it.type + it.id
         return (
           <div key={key} className="card card-pad" style={{ marginBottom: 8 }}>
-            <div style={{ fontWeight: 700, fontSize: 13 }}>[{TYPE_LABEL[it.type]}] {it.label}</div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}><span style={{ color: it.tier >= 3 ? '#e5484d' : it.tier === 2 ? '#f08a3c' : 'inherit' }}>{'●'.repeat(it.tier)}</span> [{TYPE_LABEL[it.type]}] {it.label}</div>
             <div className="muted" style={{ fontSize: 12 }}>ميعاده: {dt(it.due)}</div>
             {it.reason && <div style={{ fontSize: 13, marginTop: 4 }}>آخر سبب: <b>{REASONS[it.reason]}</b> ← {it.route}{it.note ? ` (${it.note})` : ''}</div>}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
@@ -162,7 +163,7 @@ export function BreachReasons() {
 }
 
 // ---------- مراجعة SR ----------
-const DECISIONS = { keep: 'استمرار', escalate: 'تصعيد', close_candidate: 'مرشحة للقفل', needs_info: 'محتاجة معلومات', wrong_category: 'تصنيف غلط' }
+const DECISIONS = { keep: 'ما زالت سارية', escalate: 'تصعيد', close_candidate: 'خلصانة ومحتاجة قفل', needs_info: 'مستنية العميل', needs_visit: 'محتاجة زيارة', duplicate: 'مكررة', out_of_scope: 'خارج نطاقنا', wrong_category: 'تصنيف غلط' }
 const KIND = { leak: 'تسريب', sr: 'SR', pqa: 'PQA', dlp: 'DLP' }
 export function ReviewQueue() {
   const [kind, setKind] = useState('sr')
@@ -227,6 +228,37 @@ export function AuditHistory() {
           </div>
         )
       })}
+    </div>
+  )
+}
+
+// ---------- نشاط آخر 14 يوم + تقادم الفواتير ----------
+export function ActivityInvoices() {
+  const [a, err] = useRpc('activity_14d')
+  const [inv, err2] = useRpc('invoice_aging')
+  if (!a || !inv) return <Wait err={err || err2} />
+  const series = [['cm_new', 'شغلانات CM جديدة'], ['cm_closed', 'CM اتقفل'], ['case_moves', 'حركات الحالات'], ['ppm_done', 'PPM اتنفذ'], ['paid', 'مدفوعات']]
+  const max = Math.max(1, ...a.map(d => d.cm_new + d.cm_closed + d.case_moves + d.ppm_done + d.paid))
+  return (
+    <div>
+      <H>النشاط في آخر 14 يوم</H>
+      <div className="card card-pad" style={{ marginBottom: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 110 }}>
+          {a.map(d => {
+            const t = d.cm_new + d.cm_closed + d.case_moves + d.ppm_done + d.paid
+            return <div key={d.day} title={`${d.day}: ${t}`} style={{ flex: 1, textAlign: 'center' }}>
+              <div style={{ height: Math.max(3, (t / max) * 90), background: 'var(--accent, #f08a3c)', borderRadius: 3 }} />
+              <div className="muted" style={{ fontSize: 10 }}>{d.day.slice(8)}</div></div>
+          })}
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 10 }}>
+        {series.map(([k, l]) => <div key={k} className="card card-pad" style={{ textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 800 }}>{a.reduce((x, d) => x + d[k], 0)}</div><div className="muted" style={{ fontSize: 12 }}>{l}</div></div>)}
+      </div>
+      <H>تقادم الفواتير (مفوتر ولسه مدفعش)</H>
+      {inv.buckets.length === 0 && <div className="card card-pad muted">مفيش فواتير معلّقة.</div>}
+      {inv.buckets.map(b => <div key={b.bucket} className="card card-pad" style={{ marginBottom: 6, display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><b>{b.bucket}</b><span>{b.n} فاتورة · {money(b.amount)} جنيه</span></div>)}
+      {inv.total_n > 0 && <div className="muted" style={{ fontSize: 12 }}>الإجمالي: {inv.total_n} فاتورة — {money(inv.total_amount)} جنيه بعد الضريبة</div>}
     </div>
   )
 }
