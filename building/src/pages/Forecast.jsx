@@ -57,7 +57,7 @@ export default function Forecast() {
         <div className="card card-pad">
           <b>صيانة دورية (PPM) المطلوبة</b>
           {p.ppm.length === 0 && <div className="muted" style={{ fontSize: 13 }}>مفيش</div>}
-          {p.ppm.map(x => <div key={x.building} style={{ fontSize: 13 }}>{`مبنى ${x.building}: ${x.n} مهمة بكرة${x.late ? ` + ${x.late} متأخرة` : ''}`}</div>)}
+          {p.ppm.map(x => <div key={x.building} style={{ fontSize: 13 }}>{`مبنى ${x.building}: ${x.n} مهمة بكرة${x.today ? ` + ${x.today} النهارده لسه ما اتنفذتش` : ''}${x.late ? ` + ${x.late} متأخرة` : ''}`}</div>)}
         </div>
         <div className="card card-pad">
           <b>شغلانات CM ميعادها لحد بكرة</b>

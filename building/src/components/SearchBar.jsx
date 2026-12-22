@@ -32,7 +32,7 @@ export default function SearchBar() {
         {q && <button type="button" className="tb-btn" aria-label="مسح" onClick={() => { setQ(''); setRows(null); setOpen(false) }}><Icon name="x" size={12} /></button>}
       </div>
       {open && rows && (
-        <div className="card" style={{ position: 'absolute', insetInline: 0, top: '100%', marginTop: 4, zIndex: 30, maxHeight: 360, overflowY: 'auto', padding: 6 }}>
+        <div className="card" style={{ position: 'absolute', insetInline: 0, top: '100%', marginTop: 4, zIndex: 30, maxHeight: 360, overflowY: 'auto', padding: 6, background: 'var(--bg-1, #fff)', border: '1px solid var(--line)', boxShadow: '0 10px 30px rgba(0,0,0,.25)', backdropFilter: 'none' }}>
           {rows.length === 0 && <div className="muted" style={{ padding: 10 }}>مفيش نتايج</div>}
           {rows.map((r, i) => (
             <Link key={i} to={r.to} style={{ textDecoration: 'none', color: 'inherit' }}>
