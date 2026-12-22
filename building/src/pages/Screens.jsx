@@ -9,6 +9,7 @@ import InventoryPage from './Inventory'
 import AlarmsPage from './Alarms'
 import CaseTracker from './CaseTracker'
 import PaymentsPage from './Payments'
+import ScreenReports from './ScreenReports'
 import MonthlyReport from './MonthlyReport'
 import Building360 from './Building360'
 import Forecast from './Forecast'
@@ -47,7 +48,7 @@ export const Reports = () => (
     title="التقارير"
     subtitle="تقارير الشاشات والتقرير الشهري"
     tabs={[
-      { key: 'all', label: 'تقارير الشاشات', note: 'تقرير لكل شاشة من الشاشات دي.' },
+      { key: 'all', label: 'تقارير الشاشات', render: () => <ScreenReports /> },
       { key: 'fm', label: 'التقرير الشهري', render: () => <MonthlyReport /> },
       { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
       { key: 'ex', label: 'تصدير البيانات', render: () => <ExportData /> },

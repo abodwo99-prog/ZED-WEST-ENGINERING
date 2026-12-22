@@ -177,7 +177,7 @@ export default function Accounts() {
       <div className="page-header">
         <div>
           <h1>إدارة الحسابات</h1>
-          <p>{accounts.length} حساب مسجل</p>
+          <p>{accounts.length} {accounts.length === 1 ? 'حساب مسجل' : 'حسابات مسجلة'}</p>
         </div>
         {isAdmin && <button className="btn btn-amber" onClick={() => setShowCreate(true)}>+ حساب جديد</button>}
       </div>
@@ -240,7 +240,7 @@ export default function Accounts() {
                       <td className="muted" style={{ fontSize: 12.5 }}>{acc.email ? toUsername(acc.email) : '—'}</td>
                       <td>{acc.phone || <span className="muted">—</span>}</td>
                       <td>
-                        <span className="badge" style={acc.role === 'admin' ? { background: 'var(--info-soft)', color: 'var(--info)' } : { background: 'var(--surface-sunken)', color: 'var(--ink-soft)' }}>
+                        <span className="badge" style={acc.role === 'admin' ? { background: 'var(--info-soft)', color: 'var(--info)', fontWeight: 800 } : { background: 'var(--surface-sunken)', color: 'var(--ink-soft)' }}>
                           {ROLE_LABEL[acc.role] || acc.role}
                         </span>
                       </td>
