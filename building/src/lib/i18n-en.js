@@ -21,6 +21,8 @@ export const EN = {
   'فتح الشاشة': 'Open screen',
   'تحديث': 'Refresh',
   'طباعة': 'Print',
+  'حركة المستهلكات': 'Consumables movement',
+  'افتح حركة المستهلكات': 'Open Consumables movement',
   'صور المشكلة': 'Problem photos',
   'صور (اختياري)': 'Photos (optional)',
   '+ إضافة صور': '+ Add photos',
