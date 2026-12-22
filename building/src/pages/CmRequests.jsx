@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { PRIORITIES, uploadPhoto, uploadPhotos } from '../lib/bm'
-import PhotoPicker, { PhotoStrip } from '../components/PhotoPicker'
+import PhotoPicker, { PhotoStrip, AddPhotos } from '../components/PhotoPicker'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
 
@@ -96,6 +96,7 @@ function JobCard({ r, staff, role, canWork, onChanged }) {
       )}
       {canWork && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+          {(r.photos || []).length < 6 && <AddPhotos rpc="cm_add_photos" id={r.id} onDone={onChanged} max={6 - (r.photos || []).length} />}
           {!closed && <button className="btn btn-primary btn-sm" onClick={() => setClosing(!closing)}>{closing ? 'إلغاء' : 'قفل الشغلانة'}</button>}
           {closed && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={reopen}>إعادة فتح</button>}
           {role === 'admin' && <button className="btn btn-ghost btn-sm" onClick={remove}>حذف</button>}

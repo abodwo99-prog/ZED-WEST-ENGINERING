@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { PHASES } from '../lib/phases'
 import { WORKERS } from '../lib/roles'
 import { FLOORS, uploadPhotos } from '../lib/bm'
-import PhotoPicker, { PhotoStrip } from '../components/PhotoPicker'
+import PhotoPicker, { PhotoStrip, AddPhotos } from '../components/PhotoPicker'
 import { STATUS_LABEL, CLOSED, COST_CENTERS, SR_SOURCES, SR_CATEGORIES, PRIORITY_LABEL, NEXT_ACTIONS, AWAITING, KINDS } from '../lib/cases'
 
 const EMPTY = { phase: '', building: '', floor: '', unit: '', description: '', owner: '', customer_name: '', customer_phone: '', cost_center: '', incident_date: '', source: '', category: '', priority: 'medium', next_action: '', awaiting: '', next_date: '', warranty_end: '' }
@@ -78,6 +78,7 @@ function CaseCard({ c, cfg, staff, canWork, isAdmin, onChanged }) {
         </div>
       )}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+        {canWork && (c.photos || []).length < 6 && <AddPhotos rpc="fm_case_add_photos" id={c.id} onDone={onChanged} max={6 - (c.photos || []).length} />}
         {canWork && <button className="btn btn-primary btn-sm" onClick={() => setOpen(!open)}>{open ? 'إلغاء' : 'تحديث الحالة'}</button>}
         <button className="btn btn-ghost btn-sm" onClick={loadHist}>{hist ? 'إخفاء السجل' : 'السجل'}</button>
         {isAdmin && <button className="btn btn-ghost btn-sm" onClick={remove}>حذف</button>}

@@ -21,6 +21,7 @@ function Walk() {
   const [staff, setStaff] = useState([])
   const [today, setToday] = useState([])
   const [f, setF] = useState({ phase: '', building: '', floor: '', responsible: '', comment: '' })
+  const [okItems, setOkItems] = useState({})
   const [faults, setFaults] = useState({})   // item -> { priority, description, photo }
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -55,6 +56,8 @@ function Walk() {
     e.preventDefault()
     setErr('')
     const list = Object.entries(faults)
+    const unchecked = CHECKS.filter(c => !faults[c] && !okItems[c])
+    if (unchecked.length) { setErr(`لسه ما اتفحصش: ${unchecked.join('، ')} — اضغط OK أو عطل على كل بند`); return }
     for (const [item, d] of list) {
       if (!d.priority || !d.description.trim() || !d.photo) { setErr(`كمّل بيانات العطل: ${item} (الأولوية + الوصف + صورة)`); return }
     }
@@ -67,7 +70,7 @@ function Walk() {
         p_total: CHECKS.length, p_comment: f.comment, p_faults: out,
       })
       if (error) throw error
-      setFaults({}); setF(x => ({ ...x, floor: '', comment: '' }))
+      setFaults({}); setOkItems({}); setF(x => ({ ...x, floor: '', comment: '' }))
       loadToday()
     } catch (e2) { setErr('خطأ: ' + (e2.message || e2)) }
     setBusy(false)
@@ -95,14 +98,18 @@ function Walk() {
             <div className="field"><label>المسؤول عن الجولة</label>
               <select required value={f.responsible} onChange={set('responsible')}><option value="">— اختار —</option>{staff.map(s => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select></div>
           </div>
-          <div className="muted" style={{ fontSize: 13, margin: '6px 0' }}>كل البنود سليمة (OK) تلقائي. اضغط «عطل» على البند اللي فيه مشكلة، وهتفتحله شغلانة صيانة تصحيحية بالـ SLA بتاعه.</div>
+          <div className="muted" style={{ fontSize: 13, margin: '6px 0' }}>لازم تفحص كل بند: اضغط OK لو سليم أو «عطل» لو فيه مشكلة، والعطل هيفتحله شغلانة صيانة تصحيحية بالـ SLA بتاعه.</div>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOkItems(o => { const n = { ...o }; CHECKS.forEach(c => { if (!faults[c]) n[c] = true }); return n })}>كل البنود اللي مش عطل سليمة ✓</button>
           {CHECKS.map(item => {
             const d = faults[item]
             return (
               <div key={item} style={{ borderTop: '1px solid rgba(var(--fg),.1)', padding: '8px 0' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontWeight: d ? 800 : 500 }}>{item}</span>
-                  <button type="button" className={'btn btn-sm ' + (d ? 'btn-danger' : 'btn-ghost')} onClick={() => toggle(item)}>{d ? 'عطل ✗' : 'OK ✓'}</button>
+                  <span style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className={'btn btn-sm ' + (okItems[item] && !d ? 'btn-primary' : 'btn-ghost')} onClick={() => { setOkItems(o => ({ ...o, [item]: true })); if (d) toggle(item) }}>{okItems[item] && !d ? 'OK ✓' : 'OK'}</button>
+                    <button type="button" className={'btn btn-sm ' + (d ? 'btn-danger' : 'btn-ghost')} onClick={() => { if (!d) toggle(item); setOkItems(o => ({ ...o, [item]: false })) }}>{d ? 'عطل ✗' : 'عطل'}</button>
+                  </span>
                 </div>
                 {d && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 8, marginTop: 8 }}>

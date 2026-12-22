@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../lib/supabaseClient'
+import { uploadPhotos } from '../lib/bm'
 
 // اختيار أكتر من صورة: بتتضاف على بعض، بتظهر مصغّرة، وكل واحدة تتشال لوحدها.
 // الرفع والضغط بيحصلوا عند الحفظ (uploadPhotos في lib/bm).
@@ -40,5 +42,29 @@ export function PhotoStrip({ urls, size = 56 }) {
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
       {list.map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" loading="lazy" style={{ width: size, height: size, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--line)' }} /></a>)}
     </div>
+  )
+}
+
+// إضافة صور لطلب موجود: بترفع وبتضيف على صور الطلب من غير ما تمس الباقي
+export function AddPhotos({ rpc, id, onDone, max = 6 }) {
+  const [busy, setBusy] = useState(false)
+  async function pick(e) {
+    const picked = Array.from(e.target.files || []).slice(0, max)
+    e.target.value = ''
+    if (!picked.length) return
+    setBusy(true)
+    try {
+      const urls = await uploadPhotos(picked, 'add')
+      const { error } = await supabase.rpc(rpc, { p_id: id, p_photos: urls })
+      if (error) throw error
+      onDone && onDone()
+    } catch (err) { alert('خطأ: ' + (err.message || err) + (/function|does not exist/.test(String(err.message || '')) ? ' — اتأكد إنك شغلت 33-warranty-alarm-photos.sql' : '')) }
+    setBusy(false)
+  }
+  return (
+    <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer', margin: 0 }}>
+      {busy ? 'بيترفع...' : '📷 إضافة صور'}
+      <input type="file" accept="image/*" multiple disabled={busy} onChange={pick} style={{ display: 'none' }} />
+    </label>
   )
 }

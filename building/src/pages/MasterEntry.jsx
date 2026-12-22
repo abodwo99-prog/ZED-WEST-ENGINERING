@@ -10,7 +10,7 @@ const TYPES = [
   { k: 'sr', label: 'طلب خدمة' }, { k: 'leak', label: 'تسريب' }, { k: 'dlp', label: 'DLP' }, { k: 'pqa', label: 'PQA' },
   { k: 'quote', label: 'عرض سعر' }, { k: 'pay', label: 'طلب دفع' }, { k: 'tracker', label: 'تراكر' }, { k: 'todo', label: 'مهمة' },
 ]
-const EMPTY = { type: 'sr', phase: '', building: '', unit: '', owner: '', cost_center: '', amount: '', description: '' }
+const EMPTY = { type: 'sr', phase: '', building: '', unit: '', owner: '', customer_name: '', customer_phone: '', cost_center: '', amount: '', description: '' }
 
 // استخراج بسيط من نص ملصوق (واتساب مثلا): مبنى + وحدة + نوع
 function parsePaste(text, buildings) {
@@ -46,7 +46,7 @@ export function MasterForm() {
       where = 'شاشة الحالات المناسبة'
       let urls = []
       if (photos.length) { try { urls = await uploadPhotos(photos, 'case') } catch (e2) { setBusy(false); setMsg('خطأ في رفع الصور: ' + (e2.message || e2)); return } }
-      q = supabase.from('fm_cases').insert({ ...base, ...(urls.length ? { photos: urls } : {}), kind: t, description: f.description.trim(), phase: f.phase || null, building: f.building || null, unit: f.unit.trim() || null,
+      q = supabase.from('fm_cases').insert({ ...base, ...(urls.length ? { photos: urls } : {}), kind: t, customer_name: f.customer_name.trim() || null, customer_phone: f.customer_phone.trim() || null, description: f.description.trim(), phase: f.phase || null, building: f.building || null, unit: f.unit.trim() || null,
         owner: f.owner || null, cost_center: f.cost_center || null, priority: t === 'sr' ? 'medium' : null })
     } else if (t === 'quote') {
       where = 'عروض الأسعار'
@@ -84,6 +84,8 @@ export function MasterForm() {
           {needsBuilding && <div className="field"><label>رقم العمارة / المبنى</label><select required value={f.building} onChange={s('building')}><option value="">— اختار —</option>{buildings.map(b => <option key={b}>{b}</option>)}</select></div>}
           {needsBuilding && <div className="field"><label>رقم الوحدة</label><input value={f.unit} onChange={s('unit')} /></div>}
           <div className="field"><label>{t === 'quote' ? 'المهندس' : 'المسؤول'}</label><select value={f.owner} onChange={s('owner')}><option value="">— اختار —</option>{staff.map(x => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select></div>
+          {['sr', 'leak', 'dlp', 'pqa'].includes(t) && <div className="field"><label>اسم العميل</label><input value={f.customer_name} onChange={s('customer_name')} /></div>}
+          {['sr', 'leak', 'dlp', 'pqa'].includes(t) && <div className="field"><label>تليفون العميل</label><input type="tel" dir="ltr" value={f.customer_phone} onChange={s('customer_phone')} /></div>}
           {['leak', 'quote', 'pay', 'dlp', 'pqa'].includes(t) && <div className="field"><label>مركز التكلفة</label><select value={f.cost_center} onChange={s('cost_center')}><option value="">— اختار —</option>{COST_CENTERS.map(c => <option key={c}>{c}</option>)}</select></div>}
           {['quote', 'pay', 'tracker'].includes(t) && <div className="field"><label>المبلغ قبل الضريبة</label><input type="number" min="0" step="any" value={f.amount} onChange={s('amount')} /></div>}
         </div>
