@@ -8,7 +8,7 @@ const STATE_BADGE = { critical: 'postponed', overdue: 'postponed', soon: 'pendin
 const SOURCES = {
   cm: { label: 'الصيانة التصحيحية', to: '/maintenance' },
   ppm: { label: 'الصيانة الدورية', to: '/maintenance' },
-  inventory: { label: 'المخزون', to: '/inventory' },
+  inventory: { label: 'حركة المستهلكات', to: '/inventory' },
   workorder: { label: 'أوامر الشغل', to: '/snaglist' },
   walk: { label: 'المرور اليومي', to: '/monitoring' },
   leak: { label: 'تعويضات التسريبات', to: '/leakages' },
