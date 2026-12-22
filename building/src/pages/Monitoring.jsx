@@ -90,7 +90,7 @@ function Walk() {
               <select value={f.phase} onChange={set('phase')}><option value="">— اختار —</option>{PHASES.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
             <div className="field"><label>رقم العمارة / المبنى</label>
               <select required value={f.building} onChange={set('building')}><option value="">— اختار —</option>{buildings.map(b => <option key={b} value={b}>{b}</option>)}</select></div>
-            <div className="field"><label>الدور</label>
+            <div className="field"><label>الطابق</label>
               <select required value={f.floor} onChange={set('floor')}><option value="">— اختار —</option>{FLOORS.map(x => <option key={x} value={x}>{x}</option>)}</select></div>
             <div className="field"><label>المسؤول عن الجولة</label>
               <select required value={f.responsible} onChange={set('responsible')}><option value="">— اختار —</option>{staff.map(s => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select></div>

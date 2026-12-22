@@ -77,8 +77,8 @@ function TaskCard({ task, canWork, onChanged }) {
         <div style={{ marginTop: 10 }}>
           <input value={note} onChange={e => setNote(e.target.value)} placeholder="ملاحظة (اختياري)" />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
-            <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => setStatus('done')}>✓ تمت</button>
-            <button className="btn btn-danger btn-sm" disabled={busy} onClick={() => setStatus('not_done')}>✗ لم تتم</button>
+            <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => { if (window.confirm('تأكيد: المهمة اتنفذت فعلا؟')) setStatus('done') }}>✓ تمت</button>
+            <button className="btn btn-danger btn-sm" disabled={busy} onClick={() => { if (!note.trim()) { alert('اكتب سبب عدم التنفيذ في الملاحظة الأول'); return } if (window.confirm('تأكيد: المهمة لم تتم؟')) setStatus('not_done') }}>✗ لم تتم</button>
             {task.status !== 'pending' && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setStatus('pending')}>إعادة فتح</button>}
             <label className="btn btn-ghost btn-sm" style={{ margin: 0 }}>
               📷 صورة
