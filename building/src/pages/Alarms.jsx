@@ -38,6 +38,7 @@ export default function Alarms() {
   useEffect(() => { load() }, [])
 
   const count = s => (rows || []).filter(r => r.state === s).length
+  const taskCount = s => (rows || []).filter(r => r.state === s && r.source === 'ppm').reduce((a, r) => a + (parseInt(r.title, 10) || 0), 0)
   const shown = useMemo(() => (rows || []).filter(r =>
     (!src || r.source === src) && (!st || r.state === st) &&
     (!q || [r.title, r.detail, r.building].some(x => (x || '').includes(q)))
@@ -56,7 +57,7 @@ export default function Alarms() {
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span className="badge postponed">حرج: {count('critical')}</span>
-          <span className="badge postponed">متأخر: {count('overdue')}</span>
+          <span className="badge postponed">متأخر: {count('overdue')}{taskCount('overdue') ? ` (منها ${taskCount('overdue')} مهمة دورية)` : ''}</span>
           <span className="badge pending">قرّب: {count('soon')}</span>
         </div>
       </div>
