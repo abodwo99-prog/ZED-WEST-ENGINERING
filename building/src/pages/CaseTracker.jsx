@@ -7,7 +7,7 @@ import { FLOORS, uploadPhotos } from '../lib/bm'
 import PhotoPicker, { PhotoStrip } from '../components/PhotoPicker'
 import { STATUS_LABEL, CLOSED, COST_CENTERS, SR_SOURCES, SR_CATEGORIES, PRIORITY_LABEL, NEXT_ACTIONS, AWAITING, KINDS } from '../lib/cases'
 
-const EMPTY = { phase: '', building: '', floor: '', unit: '', description: '', owner: '', cost_center: '', incident_date: '', source: '', category: '', priority: 'medium', next_action: '', awaiting: '', next_date: '', warranty_end: '' }
+const EMPTY = { phase: '', building: '', floor: '', unit: '', description: '', owner: '', customer_name: '', customer_phone: '', cost_center: '', incident_date: '', source: '', category: '', priority: 'medium', next_action: '', awaiting: '', next_date: '', warranty_end: '' }
 const daysSince = d => Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 86400000))
 const badgeOf = s => (s === 'verified' || s === 'closed' ? 'done' : s === 'done' ? 'done' : s === 'in_progress' ? 'pending' : 'postponed')
 
@@ -69,7 +69,7 @@ function CaseCard({ c, cfg, staff, canWork, isAdmin, onChanged }) {
       {c.warranty_end && (() => { const d = Math.ceil((new Date(c.warranty_end + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5); return (
         <div style={{ marginTop: 4, fontSize: 13 }}><span className={'badge ' + (d < 0 ? 'postponed' : d <= 30 ? 'postponed' : 'done')}>{d < 0 ? `الضمان انتهى من ${-d} يوم` : d === 0 ? 'الضمان بينتهي النهارده' : `الضمان باقي له ${d} يوم`}</span><span className="muted">{` — ينتهي في ${c.warranty_end}`}</span></div>) })()}
       <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-        {where}{owner ? ` — المسؤول: ${owner}` : ''}{c.source ? ` — المصدر: ${c.source}` : ''}{c.cost_center ? ` — ${c.cost_center}` : ''}
+        {where}{` — المسؤول: ${owner || 'غير محدد'}`}{c.customer_name ? ` — العميل: ${c.customer_name}${c.customer_phone ? ' ' + c.customer_phone : ''}` : ''}{c.source ? ` — المصدر: ${c.source}` : ''}{c.cost_center ? ` — ${c.cost_center}` : ''}
         {c.incident_date ? ` — تاريخ الحادثة: ${c.incident_date}` : ''}
       </div>
       {(c.next_action || c.awaiting || c.next_date) && !closed && (
@@ -157,7 +157,7 @@ export default function CaseTracker({ kinds, title, subtitle }) {
     e.preventDefault(); setErr(''); setBusy(true)
     const body = {
       kind, description: form.description.trim(), phase: form.phase || null, building: form.building || null, floor: form.floor || null,
-      unit: form.unit.trim() || null, owner: form.owner || null, created_by: user?.id,
+      unit: form.unit.trim() || null, owner: form.owner || null, customer_name: form.customer_name.trim() || null, customer_phone: form.customer_phone.trim() || null, created_by: user?.id,
       cost_center: form.cost_center || null, incident_date: form.incident_date || null,
       source: form.source || null, category: form.category || null, priority: cfg.fields.includes('priority') ? form.priority : null,
       next_action: form.next_action || null, awaiting: form.awaiting || null, next_date: form.next_date || null,
@@ -195,7 +195,7 @@ export default function CaseTracker({ kinds, title, subtitle }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 10 }}>
             <Sel label="المرحلة" value={form.phase} onChange={s('phase')} options={PHASES} />
             <Sel label="رقم العمارة / المبنى" required value={form.building} onChange={s('building')} options={buildings} />
-            <Sel label="الدور" value={form.floor} onChange={s('floor')} options={FLOORS} />
+            <Sel label="الطابق" value={form.floor} onChange={s('floor')} options={FLOORS} />
             <div className="field"><label>رقم الوحدة</label><input required={cfg.unit} value={form.unit} onChange={s('unit')} placeholder="مثال: E1-K1-4-3" /></div>
             {cfg.fields.includes('source') && <Sel label="المصدر" required value={form.source} onChange={s('source')} options={SR_SOURCES} />}
             {cfg.fields.includes('category') && <Sel label="التصنيف" required value={form.category} onChange={s('category')} options={SR_CATEGORIES} />}
@@ -204,8 +204,10 @@ export default function CaseTracker({ kinds, title, subtitle }) {
             {cfg.fields.includes('incident_date') && <div className="field"><label>تاريخ الحادثة</label><input type="date" required value={form.incident_date} onChange={s('incident_date')} /></div>}
             {cfg.fields.includes('owner') && (
               <div className="field"><label>المسؤول (Case Owner)</label>
-                <select required value={form.owner} onChange={s('owner')}><option value="">— اختار —</option>{staff.map(x => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select></div>
+                <select required={kind !== 'sr'} value={form.owner} onChange={s('owner')}><option value="">— اختار —</option>{staff.map(x => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select></div>
             )}
+            {cfg.fields.includes('customer') && <div className="field"><label>اسم العميل</label><input value={form.customer_name} onChange={s('customer_name')} /></div>}
+            {cfg.fields.includes('customer') && <div className="field"><label>تليفون العميل</label><input type="tel" dir="ltr" value={form.customer_phone} onChange={s('customer_phone')} /></div>}
             {cfg.fields.includes('warranty') && <div className="field"><label>{kind === 'dlp' ? 'تاريخ انتهاء الضمان (DLP)' : 'تاريخ انتهاء الضمان'}</label><input type="date" required={kind === 'dlp'} value={form.warranty_end} onChange={s('warranty_end')} /></div>}
             {cfg.fields.includes('chase') && <Sel label="الإجراء الجاي" required={kind !== 'sr'} value={form.next_action} onChange={s('next_action')} options={NEXT_ACTIONS} />}
             {cfg.fields.includes('chase') && <Sel label="مستني إيه؟" value={form.awaiting} onChange={s('awaiting')} options={AWAITING} />}
