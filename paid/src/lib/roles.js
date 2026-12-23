@@ -32,6 +32,7 @@ export const STAGE_LABELS = {
   execution: 'تحت التنفيذ',
   verifying: 'Works Verifying',
   leakage_approval: 'موافقة تحويل Leakage Compensations',
+  cancel_approval: 'موافقة إلغاء',
   leakage: 'Leakage Compensations',
   closed: 'مقفول',
   cancelled: 'ملغي',
@@ -47,6 +48,7 @@ export const STAGE_OWNER = {
   ready: 'provider_admin',
   execution: 'provider_admin',
   leakage_approval: 'fm_dispatcher',
+  cancel_approval: 'fm_dispatcher',
   leakage: 'zone_owner',
   verifying: 'opm_site_eng',
 }

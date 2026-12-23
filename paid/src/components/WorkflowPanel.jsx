@@ -23,6 +23,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   const [busy, setBusy] = useState(false)
   const [canApprove, setCanApprove] = useState(null)
   const [showQuote, setShowQuote] = useState(false)
+  const [booked, setBooked] = useState({})    // عمال محجوزين في اليوم المختار لطلبات تانية
   const [team, setTeam] = useState(null)       // العمال المختارين للمعاينة
   const [link, setLink] = useState('')
 
@@ -91,6 +92,29 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     setLink(`${window.location.origin}${window.location.pathname}#/upload/${data}`)
   }
 
+  const toLocalInput = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16) }
+  const inspSlot = f.insp_slot ?? (order.inspection_at ? toLocalInput(order.inspection_at) : '')
+  const fmtT = d => new Date(d).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
+  useEffect(() => {
+    if (stage !== 'working_diagnosis') return
+    if (!inspSlot) { setBooked({}); return }
+    const from = new Date(inspSlot)
+    supabase.rpc('workers_booked_between', { p_from: from.toISOString(), p_to: new Date(from.getTime() + 2 * 3600 * 1000).toISOString() }).then(({ data }) => {
+      const m = {}
+      ;(Array.isArray(data) ? data : []).filter(b => b.order_id !== order.id).forEach(b => { m[b.worker_id] = b.order_ref })
+      setBooked(m)
+    })
+  }, [stage, inspSlot, order.id])
+
+  async function reserveTeam() {
+    if (!inspSlot) return alert('حدد ميعاد المعاينة الأول')
+    setBusy(true)
+    const { error } = await supabase.rpc('reserve_workers', { p_order: order.id, p_workers: team ?? order.inspection_team ?? [], p_slot: new Date(inspSlot).toISOString() })
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    onDone()
+  }
+
   async function dispatchTeam() {
     setBusy(true)
     const { error } = await supabase.rpc('dispatch_inspection', { p_order_id: order.id, p_workers: team ?? order.inspection_team ?? [] })
@@ -150,6 +174,12 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     </div>
     <div className="field"><label>وصف المطلوب</label><textarea rows={2} value={f.problem_description ?? order.problem_description} onChange={e => set('problem_description', e.target.value)} /></div>
     {noTech}
+    <div style={{ borderTop: '1px dashed var(--line)', margin: '14px 0', paddingTop: 10 }}>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>لو الطلب مش هيتنفذ (العميل رفض أو مش متاح…) اطلب إلغاءه — FM Dispatcher بيوافق ويقفله.</div>
+      <div className="field"><label>شرح سبب الإلغاء (مطلوب)</label>
+        <textarea rows={2} value={f.cancel_reason ?? ''} onChange={e => set('cancel_reason', e.target.value)} /></div>
+      {btn('🚫 طلب إلغاء — موافقة FM Dispatcher', () => rpcRun('cancel_request', { p_order_id: order.id, p_reason: f.cancel_reason ?? '' }), 'btn-danger')}
+    </div>
     {btn('تأكيد وإرسال لـ Provider Admin', () => run('confirm_inspection', { specialty_id: specialtyId, inspection_at: toIso(f.inspection_at), problem_description: f.problem_description ?? order.problem_description }), 'btn-primary', free === false)}
   </>
 
@@ -157,18 +187,25 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     {order.client_note && <div className="alert alert-amber">مطلوب من Dispatcher: {order.client_note}</div>}
     <div className="field">
       <label>العمال اللي هيطلعوا المعاينة</label>
+      <div className="field" style={{ maxWidth: 260 }}>
+        <label style={{ fontSize: 12 }}>ميعاد المعاينة (العمال بيتحجزوا لحد ساعتين بعده)</label>
+        <input type="datetime-local" value={inspSlot} onChange={e => { set('insp_slot', e.target.value); setTeam(null) }} />
+      </div>
       <div className="worker-pick">
         {workers.map(w => {
           const cur = team ?? order.inspection_team ?? []
           const sel = cur.includes(w.id)
-          return <label key={w.id} className={'worker-chip' + (sel ? ' on' : '')}>
-            <input type="checkbox" checked={sel} onChange={() => setTeam(sel ? cur.filter(x => x !== w.id) : [...cur, w.id])} />
+          const bk = booked[w.id]
+          return <label key={w.id} className={'worker-chip' + (sel ? ' on' : '') + (bk ? ' booked' : '')} title={bk ? 'محجوز في الميعاد ده على طلب ' + bk : ''} style={bk ? { opacity: 0.5 } : undefined}>
+            <input type="checkbox" checked={sel} disabled={!!bk} onChange={() => setTeam(sel ? cur.filter(x => x !== w.id) : [...cur, w.id])} />
             <span className="wc-name">{w.name}</span>
-            <span className="wc-spec">{w.specialties?.name}</span>
+            <span className="wc-spec">{bk ? 'محجوز — طلب ' + bk : w.specialties?.name}</span>
           </label>
         })}
       </div>
       <div className="muted" style={{ fontSize: 12, margin: '6px 0' }}>المحدّدين: {(team ?? order.inspection_team ?? []).length}</div>
+      {btn('🔒 حجز العمالة للميعاد (من غير إشعار)', reserveTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length || !inspSlot)}
+      {order.inspection_team?.length > 0 && order.inspection_at && <div className="muted" style={{ fontSize: 12, margin: '4px 0' }}>العمال محجوزين لميعاد {fmtT(order.inspection_at)} — بيتفكوا بعده بساعتين.</div>}
       {btn('🚗 العمالة في الطريق للمعاينة — إشعار للكل', dispatchTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length)}
       {order.inspection_dispatched_at && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اتبعت إشعار الخروج {new Date(order.inspection_dispatched_at).toLocaleString('ar-EG')}</div>}
     </div>
@@ -303,6 +340,15 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       </>)}
     </>
   }
+
+  if (stage === 'cancel_approval' && is('fm_dispatcher')) body = <>
+    <div className="alert alert-amber">Provider Dispatcher طلب إلغاء الطلب — {order.cancel_request_reason}</div>
+    {note('ملاحظة (مطلوبة للرفض)')}
+    {row(<>
+      {btn('موافقة — إلغاء وإقفال الطلب', () => rpcRun('cancel_decide', { p_order_id: order.id, p_approve: true, p_note: f.note ?? null }), 'btn-danger')}
+      {btn('رفض — رجوع لإسناد للمقاول', () => rpcRun('cancel_decide', { p_order_id: order.id, p_approve: false, p_note: f.note ?? null }))}
+    </>)}
+  </>
 
   if (stage === 'leakage_approval' && is('fm_dispatcher')) body = <>
     <div className="alert alert-amber">Provider Admin طلب تحويل الطلب لـ Leakage Compensations — {order.leakage_reason}</div>

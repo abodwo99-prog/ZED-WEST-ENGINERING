@@ -6,7 +6,7 @@ export const TRACKER_LABELS = {
   new: 'طلب جديد', assigned: 'إسناد للمقاول', working_diagnosis: 'المعاينة والتشخيص', working_client: 'رد العميل',
   collecting_cost: 'تحصيل التكلفة', compensation_approval: 'موافقة المدير', ready: 'جاهز للتشغيل',
   execution: 'التنفيذ', verifying: 'مراجعة الأعمال', closed: 'مقفول',
-  leakage_approval: 'موافقة التحويل', leakage: 'Leakage Compensations',
+  cancel_approval: 'موافقة إلغاء', leakage_approval: 'موافقة التحويل', leakage: 'Leakage Compensations',
 }
 const MAIN = ['new', 'assigned', 'working_diagnosis', 'working_client', 'collecting_cost', 'ready', 'execution', 'verifying', 'closed']
 
@@ -22,8 +22,8 @@ export default function StageTracker({ order, logs }) {
     : hadApproval ? [...MAIN.slice(0, 5), 'compensation_approval', ...MAIN.slice(5)] : MAIN
 
   // لو الطلب اتلغى، آخر مرحلة وصلها
-  const cancelFrom = [...logs].reverse().find(l => l.action === 'stage_action' && l.details?.action === 'cancel')?.details?.from
-  const at = cancelled ? cancelFrom : stage
+  const cancelFrom = [...logs].reverse().find(l => l.action === 'stage_action' && ['cancel', 'cancel_approved'].includes(l.details?.action))?.details?.from
+  const at = (cancelled ? cancelFrom : stage) === 'cancel_approval' ? 'assigned' : (cancelled ? cancelFrom : stage)
   const cur = steps.indexOf(at)
   const viaInspection = !!order.done_in_inspection
 

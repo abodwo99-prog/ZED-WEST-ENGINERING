@@ -1,5 +1,8 @@
 // نصوص أحداث الطلب (بتتعرض في سجل العمليات)
 export const ACTION_LABELS = {
+  cancel_request: 'طلب إلغاء بانتظار موافقة FM Dispatcher',
+  cancel_approved: 'تمت الموافقة على الإلغاء',
+  cancel_rejected: 'اترفض طلب الإلغاء',
   leakage_request: 'طلب تحويل لـ Leakage Compensations',
   leakage_approved: 'تمت الموافقة على التحويل لـ Leakage Compensations',
   leakage_rejected: 'تم رفض التحويل لـ Leakage Compensations',
