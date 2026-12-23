@@ -92,20 +92,32 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     setLink(`${window.location.origin}${window.location.pathname}#/upload/${data}`)
   }
 
-  const ymd = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}` }
-  const inspDay = f.insp_day ?? (order.inspection_day || (order.inspection_at ? ymd(order.inspection_at) : ymd(new Date())))
+  const toLocalInput = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16) }
+  const inspSlot = f.insp_slot ?? (order.inspection_at ? toLocalInput(order.inspection_at) : '')
+  const fmtT = d => new Date(d).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
   useEffect(() => {
     if (stage !== 'working_diagnosis') return
-    supabase.rpc('workers_booked_on', { p_day: inspDay }).then(({ data }) => {
+    if (!inspSlot) { setBooked({}); return }
+    const from = new Date(inspSlot)
+    supabase.rpc('workers_booked_between', { p_from: from.toISOString(), p_to: new Date(from.getTime() + 2 * 3600 * 1000).toISOString() }).then(({ data }) => {
       const m = {}
       ;(Array.isArray(data) ? data : []).filter(b => b.order_id !== order.id).forEach(b => { m[b.worker_id] = b.order_ref })
       setBooked(m)
     })
-  }, [stage, inspDay, order.id])
+  }, [stage, inspSlot, order.id])
+
+  async function reserveTeam() {
+    if (!inspSlot) return alert('حدد ميعاد المعاينة الأول')
+    setBusy(true)
+    const { error } = await supabase.rpc('reserve_workers', { p_order: order.id, p_workers: team ?? order.inspection_team ?? [], p_slot: new Date(inspSlot).toISOString() })
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    onDone()
+  }
 
   async function dispatchTeam() {
     setBusy(true)
-    const { error } = await supabase.rpc('dispatch_inspection', { p_order_id: order.id, p_workers: team ?? order.inspection_team ?? [], p_day: inspDay })
+    const { error } = await supabase.rpc('dispatch_inspection', { p_order_id: order.id, p_workers: team ?? order.inspection_team ?? [] })
     setBusy(false)
     if (error) return alert('خطأ: ' + error.message)
     onDone()
@@ -175,16 +187,16 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     {order.client_note && <div className="alert alert-amber">مطلوب من Dispatcher: {order.client_note}</div>}
     <div className="field">
       <label>العمال اللي هيطلعوا المعاينة</label>
-      <div className="field" style={{ maxWidth: 220 }}>
-        <label style={{ fontSize: 12 }}>يوم المعاينة (بيتحجز فيه العمال)</label>
-        <input type="date" min={ymd(new Date())} value={inspDay} onChange={e => { set('insp_day', e.target.value); setTeam(null) }} />
+      <div className="field" style={{ maxWidth: 260 }}>
+        <label style={{ fontSize: 12 }}>ميعاد المعاينة (العمال بيتحجزوا لحد ساعتين بعده)</label>
+        <input type="datetime-local" value={inspSlot} onChange={e => { set('insp_slot', e.target.value); setTeam(null) }} />
       </div>
       <div className="worker-pick">
         {workers.map(w => {
           const cur = team ?? order.inspection_team ?? []
           const sel = cur.includes(w.id)
           const bk = booked[w.id]
-          return <label key={w.id} className={'worker-chip' + (sel ? ' on' : '') + (bk ? ' booked' : '')} title={bk ? 'محجوز في اليوم ده على طلب ' + bk : ''} style={bk ? { opacity: 0.5 } : undefined}>
+          return <label key={w.id} className={'worker-chip' + (sel ? ' on' : '') + (bk ? ' booked' : '')} title={bk ? 'محجوز في الميعاد ده على طلب ' + bk : ''} style={bk ? { opacity: 0.5 } : undefined}>
             <input type="checkbox" checked={sel} disabled={!!bk} onChange={() => setTeam(sel ? cur.filter(x => x !== w.id) : [...cur, w.id])} />
             <span className="wc-name">{w.name}</span>
             <span className="wc-spec">{bk ? 'محجوز — طلب ' + bk : w.specialties?.name}</span>
@@ -192,6 +204,8 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
         })}
       </div>
       <div className="muted" style={{ fontSize: 12, margin: '6px 0' }}>المحدّدين: {(team ?? order.inspection_team ?? []).length}</div>
+      {btn('🔒 حجز العمالة للميعاد (من غير إشعار)', reserveTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length || !inspSlot)}
+      {order.inspection_team?.length > 0 && order.inspection_at && <div className="muted" style={{ fontSize: 12, margin: '4px 0' }}>العمال محجوزين لميعاد {fmtT(order.inspection_at)} — بيتفكوا بعده بساعتين.</div>}
       {btn('🚗 العمالة في الطريق للمعاينة — إشعار للكل', dispatchTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length)}
       {order.inspection_dispatched_at && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اتبعت إشعار الخروج {new Date(order.inspection_dispatched_at).toLocaleString('ar-EG')}</div>}
     </div>
