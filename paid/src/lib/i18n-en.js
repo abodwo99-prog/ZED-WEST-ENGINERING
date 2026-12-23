@@ -181,7 +181,7 @@ export const EN = {
  "ملغي": "Cancelled",
  "المرحلة": "Stage",
  "تبع أنهي مقاول؟": "Which contractor?",
- "Working — التشخيص": "Working — diagnosis",
+ "Scheduled": "Scheduled",
  "Working — رد العميل": "Working — customer reply",
  "موافقة Compensation": "Compensation approval",
  "مدفوع — جاهز للتشغيل": "Paid — ready to start",
