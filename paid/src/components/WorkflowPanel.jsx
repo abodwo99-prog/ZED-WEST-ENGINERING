@@ -350,6 +350,15 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     </>
   }
 
+  if (stage === 'debt_approval' && is('admin')) body = <>
+    <div className="alert alert-amber">الوحدة عليها مديونية {Number(order.debt_total || 0).toLocaleString('en-US')} ج — شرح الموظف: {order.debt_note}</div>
+    {note('ملاحظة (مطلوبة للرفض)')}
+    {row(<>
+      {btn('موافقة — كمّل الطلب', () => rpcRun('debt_decide', { p_order: order.id, p_approve: true, p_note: f.note ?? null }))}
+      {btn('رفض — اقفل الطلب', () => rpcRun('debt_decide', { p_order: order.id, p_approve: false, p_note: f.note ?? null }), 'btn-danger')}
+    </>)}
+  </>
+
   if (stage === 'cancel_approval' && is('fm_dispatcher')) body = <>
     <div className="alert alert-amber">Provider Dispatcher طلب إلغاء الطلب — {order.cancel_request_reason}</div>
     {note('ملاحظة (مطلوبة للرفض)')}

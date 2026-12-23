@@ -8,6 +8,7 @@ import WorkflowPanel from '../components/WorkflowPanel'
 import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER, CUSTOMER_TYPES, hasAnyRole } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
 import StageTracker from '../components/StageTracker'
+import DebtTable from '../components/DebtTable'
 import PaymentPanel from '../components/PaymentPanel'
 import StageHistory from '../components/StageHistory'
 import WhatsAppButton from '../components/WhatsAppButton'
@@ -217,6 +218,7 @@ export default function OrderDetail() {
         </div>
       </div>
 
+      <DebtBanner order={order} />
       <StageTracker order={order} logs={logs} />
       <PaymentPanel order={order} images={images} onDone={load} />
 
@@ -760,5 +762,22 @@ function CustomerRatingPanel({ order }) {
         </div>
       )}
     </div>
+  )
+}
+
+
+// تحذير مديونيات الوحدة (لموظفي المكتب بس — الـ RPC بترجّع فاضي لغيرهم)
+function DebtBanner({ order }) {
+  const [debts, setDebts] = useState([])
+  useEffect(() => {
+    if (!order?.unit_number) return
+    supabase.rpc('unit_debts_for', { p_unit: order.unit_number }).then(({ data }) => setDebts(Array.isArray(data) ? data : []))
+  }, [order?.unit_number, order?.id])
+  if (!debts.length) return null
+  return (
+    <>
+      {order.debt_note && <div className="alert alert-amber" style={{ marginBottom: 8 }}>شرح الموظف لطلب الوحدة المديونة: {order.debt_note}{order.debt_decision_note ? ` — قرار الأدمن: ${order.debt_decision_note}` : ''}</div>}
+      <DebtTable debts={debts} />
+    </>
   )
 }
