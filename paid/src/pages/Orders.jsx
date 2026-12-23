@@ -153,7 +153,9 @@ function NewOrderModal({ onClose, onCreated }) {
     const caseMatch = text.match(/(?:^|\n)\s*case\s*(?:number|no\.?|num|id|#)?\s*[:#\-]?\s*\n?\s*([A-Za-z0-9\-_\/]*\d[A-Za-z0-9\-_\/]*)/i)
     const sr = (caseMatch && caseMatch[1]) || data['sr no'] || data['sr_no'] || data['sr number'] || data['sr#'] || data['sr'] || data['ticket number'] || data['ticket no'] || data['ticket id'] || data['ticket']
     if (sr) newForm.sr_no = sr
-    if (data['unit number'] || data['unit_number']) newForm.unit_number = data['unit number'] || data['unit_number']
+    // رقم الوحدة بيتاخد من التذكرة بس، وبنشيل أي رموز غريبة
+    const rawUnit = data['unit number'] || data['unit_number']
+    if (rawUnit) newForm.unit_number = rawUnit.replace(/[^A-Za-z0-9\-_\/]/g, '').toUpperCase()
     if (data['customer name'] || data['customer_name']) newForm.customer_name = data['customer name'] || data['customer_name']
     if (data['customer mobile'] || data['customer_phone'] || data['customer phone']) {
       const phone = (data['customer mobile'] || data['customer_phone'] || data['customer phone'] || '').replace(/\s+/g, '').replace(/^(\d{12})\d+/, '$1')
@@ -247,7 +249,7 @@ function NewOrderModal({ onClose, onCreated }) {
             {/* بيانات الوحدة والعميل */}
             <div className="field"><label>SR NO (رقم التذكرة) *</label><input value={form.sr_no} onChange={e => setForm({ ...form, sr_no: e.target.value })} required placeholder="بيتسحب تلقائي من التذكرة المتلزقة" /></div>
             <div className="form-grid">
-              <div className="field"><label>رقم الوحدة</label><input value={form.unit_number} onChange={e => setForm({ ...form, unit_number: e.target.value })} required /></div>
+              <div className="field"><label>رقم الوحدة (من التذكرة بس)</label><input value={form.unit_number} readOnly required placeholder="بيتعبى لما تلصق التذكرة" style={{ background: 'var(--surface-2, #f3f4f6)', cursor: 'not-allowed' }} onKeyDown={e => e.preventDefault()} /></div>
               <div className="field"><label>مرحلة الوحدة (اختياري)</label><input value={form.unit_stage} onChange={e => setForm({ ...form, unit_stage: e.target.value })} /></div>
             </div>
             <div className="form-grid">
