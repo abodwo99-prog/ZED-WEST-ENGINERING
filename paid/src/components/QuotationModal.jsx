@@ -3,6 +3,7 @@ import QuotationDoc, { calcQuote, fmt } from './QuotationDoc'
 import { elementToPdfBlob } from '../lib/quotationPdf'
 import { buildWhatsAppLink } from '../lib/whatsapp'
 import { logAction } from '../lib/supabaseClient'
+import { refOf, fileRef } from '../lib/orderRef'
 
 // عرض سعر للعميل: معاينة + تعديل البنود + إرسال واتساب (PDF)
 export default function QuotationModal({ order, specialtyName, actorId, estimatedCost, customerPhone, unitNumber, customerName, onClose }) {
@@ -26,7 +27,7 @@ export default function QuotationModal({ order, specialtyName, actorId, estimate
   const [q, setQ] = useState({
     unitNo: unitNumber || '',
     items: [{ item: [specialtyName, order.problem_description].filter(Boolean).join(' — ').slice(0, 160), unit: 'LS', qty: 1, price: cost, taxPct: 14 }],
-    notes: `Order #${order.order_number}\nDuration to finish the work - Working days from payment receipt date`,
+    notes: `Order ${refOf(order)}\nDuration to finish the work - Working days from payment receipt date`,
   })
   const [phone, setPhone] = useState(customerPhone || '')
   const [busy, setBusy] = useState(false)
@@ -41,13 +42,13 @@ export default function QuotationModal({ order, specialtyName, actorId, estimate
   }, [finalCost, calc.useVat])
 
   const c = calcQuote(q)
-  const message = `مرحباً ${customerName || ''}،\nمرفق عرض السعر لطلب الخدمة رقم #${order.order_number} (وحدة ${q.unitNo}).\nالإجمالي بعد الضريبة: ${fmt(c.after)} ج.م.\nبيانات التحويل البنكي موجودة في العرض. بعد التحويل ابعتلنا إثبات الدفع.`
+  const message = `مرحباً ${customerName || ''}،\nمرفق عرض السعر لطلب الخدمة رقم ${refOf(order)} (وحدة ${q.unitNo}).\nالإجمالي بعد الضريبة: ${fmt(c.after)} ج.م.\nبيانات التحويل البنكي موجودة في العرض. بعد التحويل ابعتلنا إثبات الدفع.`
 
   async function send() {
     setBusy(true)
     try {
       const blob = await elementToPdfBlob(docRef.current)
-      const file = new File([blob], `Quotation-${order.order_number}.pdf`, { type: 'application/pdf' })
+      const file = new File([blob], `Quotation-${fileRef(order)}.pdf`, { type: 'application/pdf' })
       logAction(actorId, 'quotation_sent', { total_after_tax: Number(c.after.toFixed(2)) }, order.id)
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], text: message }); onClose(); return } catch (e) { if (e?.name === 'AbortError') return }
@@ -69,7 +70,7 @@ export default function QuotationModal({ order, specialtyName, actorId, estimate
     try {
       const blob = await elementToPdfBlob(docRef.current)
       const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob); a.download = `Quotation-${order.order_number}.pdf`; a.click()
+      a.href = URL.createObjectURL(blob); a.download = `Quotation-${fileRef(order)}.pdf`; a.click()
     } finally { setBusy(false) }
   }
 
@@ -77,7 +78,7 @@ export default function QuotationModal({ order, specialtyName, actorId, estimate
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal wide" style={{ maxWidth: 900 }} onClick={e => e.stopPropagation()}>
-        <div className="modal-header"><h3>عرض سعر — طلب #{order.order_number}</h3><button type="button" className="modal-close" onClick={onClose}>×</button></div>
+        <div className="modal-header"><h3>عرض سعر — طلب {refOf(order)}</h3><button type="button" className="modal-close" onClick={onClose}>×</button></div>
         <div className="modal-body">
           <div className="form-grid">
             {fld('Unit No.', <input value={q.unitNo} onChange={e => setQ({ ...q, unitNo: e.target.value })} />)}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { refOf } from '../lib/orderRef'
 
 export default function PublicRating() {
   const { token } = useParams()
@@ -50,7 +51,7 @@ export default function PublicRating() {
           <>
             <div style={{ fontFamily: "'Cairo', sans-serif", fontWeight: 800, fontSize: 17 }}>تقييم الخدمة</div>
             <div style={{ color: '#6b7280', fontSize: 13, marginTop: 4, marginBottom: 20 }}>
-              طلب رقم #{orderInfo.order_number} — وحدة {orderInfo.unit_number}
+              طلب رقم {refOf(orderInfo)} — وحدة {orderInfo.unit_number}
             </div>
 
             <div style={{ textAlign: 'center', marginBottom: 18 }}>

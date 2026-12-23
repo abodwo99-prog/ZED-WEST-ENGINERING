@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { StatusBadge, PriorityBadge } from '../components/Badges'
+import { refOf } from '../lib/orderRef'
 
 export default function OrderLog() {
   const [rows, setRows] = useState([])
@@ -22,7 +23,7 @@ export default function OrderLog() {
   const q = search.trim().toLowerCase()
   const filtered = q
     ? rows.filter(r =>
-        String(r.order_number || '').includes(q) ||
+        String(r.order_ref || r.order_number || '').includes(q) ||
         (r.unit_number || '').toLowerCase().includes(q) ||
         (r.customer_name || '').toLowerCase().includes(q) ||
         (r.created_by_label || '').toLowerCase().includes(q) ||
@@ -42,7 +43,7 @@ export default function OrderLog() {
 
       <div className="card card-pad" style={{ marginBottom: 16 }}>
         <div className="field" style={{ marginBottom: 0 }}>
-          <label>بحث برقم الطلب أو الوحدة أو العميل أو اسم الأدمن</label>
+          <label>بحث بـ SR NO أو الوحدة أو العميل أو اسم الأدمن</label>
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -56,7 +57,7 @@ export default function OrderLog() {
           <table>
             <thead>
               <tr>
-                <th>رقم</th>
+                <th>SR NO</th>
                 <th>الوحدة</th>
                 <th>العميل</th>
                 <th>الحالة</th>
@@ -76,7 +77,7 @@ export default function OrderLog() {
               )}
               {filtered.map(r => (
                 <tr key={r.order_id} className="row-link">
-                  <td><Link to={`/orders/${r.order_id}`}>#{r.order_number}</Link></td>
+                  <td><Link to={`/orders/${r.order_id}`}>{refOf(r)}</Link></td>
                   <td>{r.unit_number}</td>
                   <td>{r.customer_name}</td>
                   <td><StatusBadge status={r.status} /></td>

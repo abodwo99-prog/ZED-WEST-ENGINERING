@@ -5,6 +5,7 @@ import { PRIORITY_OPTIONS } from './Badges'
 import { STAGE_LABELS, ROLE_LABEL, STAGE_OWNER, isProviderRole, rolesOf } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
 import QuotationModal from './QuotationModal'
+import { refOf } from '../lib/orderRef'
 
 const toIso = v => (v ? new Date(v).toISOString() : '')
 
@@ -196,7 +197,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
         {link}
         <div style={{ marginTop: 6, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(link)}>نسخ</button>
-          <a className="btn btn-ghost btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent('ارفع صور/فيديو المعاينة لطلب #' + order.order_number + ' من هنا:\n' + link)}`}>إرسال واتساب</a>
+          <a className="btn btn-ghost btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent('ارفع صور/فيديو المعاينة لطلب ' + refOf(order) + ' من هنا:\n' + link)}`}>إرسال واتساب</a>
         </div>
         <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اللينك صالح 48 ساعة، والملفات بتظهر لك للموافقة الأول.</div>
       </div>}

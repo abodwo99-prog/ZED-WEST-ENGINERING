@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { StageBadge } from '../components/Badges'
 import { CUSTOMER_TYPES, STAGE_LABELS } from '../lib/roles'
 import { downloadCsv, fetchAll } from '../lib/exportCsv'
+import { refOf } from '../lib/orderRef'
 
 const unitKey = u => (u || '').trim().toUpperCase()
 
@@ -24,11 +25,11 @@ export default function Units() {
     setExporting(true)
     try {
       const all = await fetchAll(() => supabase.from('orders')
-        .select('order_number, unit_number, customer_name, customer_phone, customer_type, problem_description, diagnosis, stage, estimated_cost, payment_status, created_at, specialties(name), contractors(name)')
+        .select('order_number, order_ref, unit_number, customer_name, customer_phone, customer_type, problem_description, diagnosis, stage, estimated_cost, payment_status, created_at, specialties(name), contractors(name)')
         .order('unit_number').order('created_at', { ascending: false }))
       downloadCsv(`unit-history-${new Date().toISOString().slice(0, 10)}.csv`,
-        ['الوحدة', 'العميل', 'الهاتف', 'الصفة', 'رقم الطلب', 'تاريخ الطلب', 'التخصص', 'المقاول', 'وصف المشكلة', 'التشخيص', 'المرحلة', 'حالة الدفع', 'التكلفة'],
-        all.map(o => [o.unit_number, o.customer_name, o.customer_phone, CUSTOMER_TYPES[o.customer_type] || '', o.order_number, new Date(o.created_at).toLocaleDateString('en-GB'),
+        ['الوحدة', 'العميل', 'الهاتف', 'الصفة', 'SR NO', 'تاريخ الطلب', 'التخصص', 'المقاول', 'وصف المشكلة', 'التشخيص', 'المرحلة', 'حالة الدفع', 'التكلفة'],
+        all.map(o => [o.unit_number, o.customer_name, o.customer_phone, CUSTOMER_TYPES[o.customer_type] || '', refOf(o), new Date(o.created_at).toLocaleDateString('en-GB'),
           o.specialties?.name, o.contractors?.name, o.problem_description, o.diagnosis, STAGE_LABELS[o.stage] || o.stage, o.payment_status === 'paid' ? 'مدفوع' : o.payment_status === 'not_required' ? 'مفيش دفع' : 'غير مدفوع', o.estimated_cost]))
     } catch (e) { alert('خطأ: ' + e.message) }
     setExporting(false)
@@ -39,7 +40,7 @@ export default function Units() {
     const timer = setTimeout(async () => {
       setLoading(true)
       let query = supabase.from('orders')
-        .select('id, order_number, unit_number, customer_name, customer_phone, customer_type, problem_description, diagnosis, stage, status, estimated_cost, created_at, specialties(name), contractors(name)')
+        .select('id, order_number, order_ref, unit_number, customer_name, customer_phone, customer_type, problem_description, diagnosis, stage, status, estimated_cost, created_at, specialties(name), contractors(name)')
         .order('created_at', { ascending: false }).limit(1000)
       const term = q.trim().replace(/[\\%_]/g, '\\$&')
       if (term) query = query.ilike('unit_number', `%${term}%`)
@@ -105,7 +106,7 @@ export default function Units() {
                 {p.orders.map(o => (
                   <div key={o.id} style={{ marginTop: 8, marginInlineStart: 14, paddingInlineStart: 14, borderInlineStart: '2px solid var(--line)', fontSize: 13.5 }}>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <Link to={`/orders/${o.id}`} style={{ fontWeight: 700, color: 'var(--brand)' }}>#{o.order_number}</Link>
+                      <Link to={`/orders/${o.id}`} style={{ fontWeight: 700, color: 'var(--brand)' }}>{refOf(o)}</Link>
                       <span className="muted">{new Date(o.created_at).toLocaleDateString('ar-EG')}</span>
                       <StageBadge stage={o.stage} status={o.status} />
                       {canEdit && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(o)}>✏️ تعديل</button>}
@@ -147,7 +148,7 @@ function EditRecord({ order, actorId, onClose, onSaved }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
-        <div className="modal-header"><h3>تعديل السجل — طلب #{order.order_number}</h3><button type="button" className="modal-close" onClick={onClose}>×</button></div>
+        <div className="modal-header"><h3>تعديل السجل — طلب {refOf(order)}</h3><button type="button" className="modal-close" onClick={onClose}>×</button></div>
         <form onSubmit={save}>
           <div className="modal-body">
             <div className="field"><label>رقم الوحدة</label><input value={form.unit_number} onChange={set('unit_number')} required /></div>

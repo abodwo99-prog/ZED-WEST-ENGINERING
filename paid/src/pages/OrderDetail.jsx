@@ -13,6 +13,7 @@ import StageHistory from '../components/StageHistory'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { prepareFile } from '../lib/media'
 import { WHATSAPP_TEMPLATES } from '../lib/whatsapp'
+import { refOf, fileRef } from '../lib/orderRef'
 
 // على GitHub Pages الروابط بتمشي بـ # (HashRouter)
 const RATING_BASE_URL = window.location.origin + window.location.pathname.replace(/\/$/, '') + '/#'
@@ -158,7 +159,7 @@ export default function OrderDetail() {
   async function downloadAllImages() {
     for (let i = 0; i < images.length; i++) {
       const img = images[i]
-      await downloadImageFile(img.url, `order-${order.order_number}-${img.kind || img.stage}-${i + 1}.${img.url.split('.').pop()}`)
+      await downloadImageFile(img.url, `order-${fileRef(order)}-${img.kind || img.stage}-${i + 1}.${img.url.split('.').pop()}`)
       if (i < images.length - 1) await new Promise(r => setTimeout(r, 500))
     }
   }
@@ -185,7 +186,16 @@ export default function OrderDetail() {
     <div>
       <div className="page-header">
         <div>
-          <h1>طلب #{order.order_number} — {order.unit_number}</h1>
+          <h1>طلب {refOf(order)} — {order.unit_number}</h1>
+          {['admin', 'fm_dispatcher', 'fm_admin'].includes(role) && (
+            <button type="button" className="btn btn-ghost btn-sm" style={{ marginBottom: 6 }} onClick={async () => {
+              const v = window.prompt('SR NO (رقم التذكرة):', order.sr_no || '')
+              if (v === null) return
+              const { error } = await supabase.rpc('set_sr_no', { p_order_id: order.id, p_sr: v })
+              if (error) return alert(error.message)
+              load()
+            }}>✏️ {order.sr_no ? 'تعديل SR NO' : 'إضافة SR NO'}</button>
+          )}
           <p><Link to="/orders" className="muted">الطلبات</Link> / تفاصيل الطلب</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -341,7 +351,7 @@ export default function OrderDetail() {
                     </a>
                     {img.kind === 'pop' && <div className="muted" style={{ fontSize: 11 }}>إثبات دفع</div>}
                     <button
-                      onClick={() => downloadImageFile(img.url, `order-${order.order_number}-${img.kind || img.stage}-${img.id}.${img.url.split('.').pop()}`)}
+                      onClick={() => downloadImageFile(img.url, `order-${fileRef(order)}-${img.kind || img.stage}-${img.id}.${img.url.split('.').pop()}`)}
                       style={{ position: 'absolute', bottom: 2, left: 2, background: 'rgba(0,0,0,0.7)', color: 'white', border: 'none', borderRadius: 4, padding: '2px 6px', fontSize: 11, cursor: 'pointer' }}
                       title="تنزيل الصورة"
                     >⬇</button>
@@ -685,7 +695,7 @@ function DeleteOrderConfirm({ order, onConfirm, onCancel }) {
     <div className="card card-pad" style={{ marginTop: 16, border: '2px solid var(--bad)' }}>
       <div className="section-title" style={{ marginTop: 0, color: 'var(--bad)' }}>🗑️ حذف الطلب</div>
       <div className="alert alert-bad" style={{ marginBottom: 12 }}>
-        هل أنت متأكد من حذف طلب <b>#{order.order_number}</b> ({order.unit_number})؟
+        هل أنت متأكد من حذف طلب <b>{refOf(order)}</b> ({order.unit_number})؟
         <br />هذا الإجراء لا يمكن التراجع عنه!
       </div>
       <div className="field">

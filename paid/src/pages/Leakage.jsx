@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { refOf } from '../lib/orderRef'
 
 const COLS = [
   { key: 'pending_approval', title: 'بانتظار موافقة FM Dispatcher', color: 'var(--amber)' },
@@ -18,14 +19,14 @@ export default function Leakage() {
 
   useEffect(() => {
     supabase.from('orders')
-      .select('id, order_number, unit_number, customer_name, leakage_status, leakage_reason, leakage_zone, leakage_requested_at, leakage_decided_at, priority, contractors(name)')
+      .select('id, order_number, order_ref, unit_number, customer_name, leakage_status, leakage_reason, leakage_zone, leakage_requested_at, leakage_decided_at, priority, contractors(name)')
       .not('leakage_status', 'is', null).order('leakage_requested_at', { ascending: true }).limit(1000)
       .then(({ data, error }) => { if (error) alert('خطأ: ' + error.message); setRows(data || []); setLoading(false) })
   }, [])
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return rows.filter(r => !t || [r.unit_number, r.customer_name, r.leakage_zone, r.leakage_reason, String(r.order_number)].some(v => (v || '').toLowerCase().includes(t)))
+    return rows.filter(r => !t || [r.unit_number, r.customer_name, r.leakage_zone, r.leakage_reason, r.order_ref || String(r.order_number)].some(v => (v || '').toLowerCase().includes(t)))
   }, [rows, q])
 
   return (
@@ -44,7 +45,7 @@ export default function Leakage() {
               {items.length === 0 && <div className="muted" style={{ fontSize: 13 }}>لا يوجد</div>}
               {items.map(r => (
                 <Link key={r.id} to={`/orders/${r.id}`} style={{ display: 'block', borderTop: '1px solid var(--line)', padding: '8px 0', color: 'inherit', textDecoration: 'none' }}>
-                  <div style={{ fontWeight: 700 }}>#{r.order_number} — وحدة {r.unit_number}</div>
+                  <div style={{ fontWeight: 700 }}>{refOf(r)} — وحدة {r.unit_number}</div>
                   <div style={{ fontSize: 13 }}>{r.customer_name}{r.leakage_zone ? ` • ${r.leakage_zone}` : ''}</div>
                   <div className="muted" style={{ fontSize: 12 }}>{r.leakage_reason}</div>
                   <div className="muted" style={{ fontSize: 12 }}>طُلب {fmt(r.leakage_requested_at)}{r.contractors?.name ? ` • ${r.contractors.name}` : ''}</div>
