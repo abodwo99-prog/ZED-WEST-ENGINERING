@@ -8,7 +8,7 @@ import {
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge, CapacityGauge, capacityColor } from '../components/Badges'
-import { STAGE_LABELS, STAGE_OWNER, CUSTOMER_TYPES } from '../lib/roles'
+import { STAGE_LABELS, STAGE_OWNER, CUSTOMER_TYPES, rolesOf } from '../lib/roles'
 
 const C = { brand: '#1b4b5a', amber: '#e8871e', good: '#1e8e5a', bad: '#d0453a', info: '#2563a8', grey: '#8a94a6', purple: '#7d5ba6' }
 const STAGE_COLOR = {
@@ -115,7 +115,7 @@ function DashboardInner() {
     const closedAt = o => new Date(o.closed_at || o.updated_at || o.created_at).getTime()
     const closedP = orders.filter(o => o.stage === 'closed' && (!since || closedAt(o) >= since))
     const overdue = open.filter(o => o.status === 'overdue' || (o.sla_due_at && new Date(o.sla_due_at).getTime() < now))
-    const mine = open.filter(o => STAGE_OWNER[o.stage] === role)
+    const mine = open.filter(o => rolesOf(role).includes(STAGE_OWNER[o.stage]))
 
     const durs = closedP.map(o => closedAt(o) - new Date(o.created_at).getTime()).filter(x => x > 0)
     const avgClose = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : 0

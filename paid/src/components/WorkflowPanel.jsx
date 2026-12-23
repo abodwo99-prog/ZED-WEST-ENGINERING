@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { PRIORITY_OPTIONS } from './Badges'
-import { STAGE_LABELS, ROLE_LABEL, STAGE_OWNER, isProviderRole } from '../lib/roles'
+import { STAGE_LABELS, ROLE_LABEL, STAGE_OWNER, isProviderRole, rolesOf } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
 import QuotationModal from './QuotationModal'
 
@@ -26,7 +26,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
   const [link, setLink] = useState('')
 
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }))
-  const is = (...roles) => isAdmin || (roles.includes(role) && mine)
+  const is = (...roles) => isAdmin || (roles.some(x => rolesOf(role).includes(x)) && mine)
   const specialtyId = f.specialty_id ?? order.specialty_id ?? ''
 
   useEffect(() => { setF({}) }, [stage, order.id])
