@@ -24,7 +24,7 @@ export const isProviderRole = role => String(role || '').startsWith('provider_')
 export const STAGE_LABELS = {
   new: 'New Order',
   assigned: 'Assigned',
-  working_diagnosis: 'Working — التشخيص',
+  working_diagnosis: 'Scheduled',
   working_client: 'Working — رد العميل',
   collecting_cost: 'Collecting Cost',
   compensation_approval: 'موافقة المدير (Compensation / بدون دفع)',
