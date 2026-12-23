@@ -99,12 +99,20 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     if (stage !== 'working_diagnosis') return
     if (!inspSlot) { setBooked({}); return }
     const from = new Date(inspSlot)
-    supabase.rpc('workers_booked_between', { p_from: from.toISOString(), p_to: new Date(from.getTime() + 2 * 3600 * 1000).toISOString() }).then(({ data }) => {
+    supabase.rpc('workers_booked_between', { p_from: from.toISOString(), p_to: new Date(from.getTime() + 3600 * 1000).toISOString() }).then(({ data }) => {
       const m = {}
       ;(Array.isArray(data) ? data : []).filter(b => b.order_id !== order.id).forEach(b => { m[b.worker_id] = b.order_ref })
       setBooked(m)
     })
   }, [stage, inspSlot, order.id])
+
+  async function releaseTeam() {
+    setBusy(true)
+    const { error } = await supabase.rpc('release_inspection_workers', { p_order: order.id })
+    setBusy(false)
+    if (error) return alert('خطأ: ' + error.message)
+    onDone()
+  }
 
   async function reserveTeam() {
     if (!inspSlot) return alert('حدد ميعاد المعاينة الأول')
@@ -188,7 +196,7 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     <div className="field">
       <label>العمال اللي هيطلعوا المعاينة</label>
       <div className="field" style={{ maxWidth: 260 }}>
-        <label style={{ fontSize: 12 }}>ميعاد المعاينة (العمال بيتحجزوا لحد ساعتين بعده)</label>
+        <label style={{ fontSize: 12 }}>ميعاد المعاينة (العمال بيتحجزوا ساعة من الميعاد)</label>
         <input type="datetime-local" value={inspSlot} onChange={e => { set('insp_slot', e.target.value); setTeam(null) }} />
       </div>
       <div className="worker-pick">
@@ -205,7 +213,8 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
       </div>
       <div className="muted" style={{ fontSize: 12, margin: '6px 0' }}>المحدّدين: {(team ?? order.inspection_team ?? []).length}</div>
       {btn('🔒 حجز العمالة للميعاد (من غير إشعار)', reserveTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length || !inspSlot)}
-      {order.inspection_team?.length > 0 && order.inspection_at && <div className="muted" style={{ fontSize: 12, margin: '4px 0' }}>العمال محجوزين لميعاد {fmtT(order.inspection_at)} — بيتفكوا بعده بساعتين.</div>}
+      {order.inspection_team?.length > 0 && order.inspection_at && <div className="muted" style={{ fontSize: 12, margin: '4px 0' }}>العمال محجوزين لميعاد {fmtT(order.inspection_at)} — بيتفكوا بعد ساعة، أو دوس "فك الحجز" لما المعاينة تخلص.</div>}
+      {order.inspection_team?.length > 0 && btn('🔓 خلصت المعاينة — فك حجز العمالة', releaseTeam, 'btn-ghost', false)}
       {btn('🚗 العمالة في الطريق للمعاينة — إشعار للكل', dispatchTeam, 'btn-ghost', !(team ?? order.inspection_team ?? []).length)}
       {order.inspection_dispatched_at && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>اتبعت إشعار الخروج {new Date(order.inspection_dispatched_at).toLocaleString('ar-EG')}</div>}
     </div>

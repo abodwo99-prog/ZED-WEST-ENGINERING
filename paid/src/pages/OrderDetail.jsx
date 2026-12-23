@@ -98,7 +98,7 @@ export default function OrderDetail() {
           .eq('contractor_id', o.contractor_id).eq('specialty_id', o.specialty_id).eq('active', true).neq('work_status', 'busy')
         const assignedIds = new Set((aw || []).map(x => x.worker_id))
         const today = new Date().toISOString().slice(0, 10)
-        const { data: bk } = await supabase.rpc('workers_booked_between', { p_from: new Date().toISOString(), p_to: new Date(Date.now() + 2 * 3600 * 1000).toISOString() })
+        const { data: bk } = await supabase.rpc('workers_booked_between', { p_from: new Date().toISOString(), p_to: new Date(Date.now() + 3600 * 1000).toISOString() })
         const bookedElsewhere = new Set((Array.isArray(bk) ? bk : []).filter(b => b.order_id !== id).map(b => b.worker_id))
         const candidates = (w || []).filter(x => !assignedIds.has(x.id) && !bookedElsewhere.has(x.id))
         let presentIds = new Set()
