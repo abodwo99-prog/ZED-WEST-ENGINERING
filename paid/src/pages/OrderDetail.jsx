@@ -5,7 +5,7 @@ import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge, PaymentBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import WorkflowPanel from '../components/WorkflowPanel'
-import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER, CUSTOMER_TYPES } from '../lib/roles'
+import { STAGE_LABELS, ROLE_LABEL, PAYMENT_LABELS, STAGE_OWNER, CUSTOMER_TYPES, hasAnyRole } from '../lib/roles'
 import { uploadOrderFile } from '../lib/upload'
 import StageTracker from '../components/StageTracker'
 import PaymentPanel from '../components/PaymentPanel'
@@ -52,15 +52,15 @@ export default function OrderDetail() {
   const [specialties, setSpecialties] = useState([])
   const [showEditOrder, setShowEditOrder] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const isProviderAdmin = isAdmin || role === 'provider_admin'
+  const isProviderAdmin = isAdmin || hasAnyRole(role, ['provider_admin'])
   const canAssign = isProviderAdmin && ['ready', 'execution'].includes(order?.stage)
   const canParts = isProviderAdmin && ['working_diagnosis', 'ready', 'execution'].includes(order?.stage)
   // أنواع الصور المسموح برفعها حسب الدور والمرحلة (نفس قاعدة البيانات)
   const s = order?.stage
   const photoStages = isAdmin ? ['before', 'during', 'after']
     : (role === 'fm_dispatcher' && s === 'new') || (role === 'provider_dispatcher' && ['assigned', 'working_client'].includes(s)) ? ['before']
-    : role === 'provider_admin' && ['working_diagnosis', 'ready'].includes(s) ? ['before', 'during']
-    : role === 'provider_admin' && s === 'execution' ? ['before', 'during', 'after']
+    : hasAnyRole(role, ['provider_admin']) && ['working_diagnosis', 'ready'].includes(s) ? ['before', 'during']
+    : hasAnyRole(role, ['provider_admin']) && s === 'execution' ? ['before', 'during', 'after']
     : role === 'opm_site_eng' && s === 'verifying' ? ['during']
     : []
 
@@ -319,7 +319,7 @@ export default function OrderDetail() {
             <CustomerRatingPanel order={order} />
           )}
 
-          {['admin', 'provider_admin'].includes(profile?.role) && <PendingUploads images={images} onDone={load} />}
+          {hasAnyRole(profile?.role, ['admin', 'provider_admin']) && <PendingUploads images={images} onDone={load} />}
 
           {images.length > 0 && (
             <div className="card card-pad" style={{ marginTop: 16 }}>

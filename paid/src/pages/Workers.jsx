@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { isProviderRole } from '../lib/roles'
+import { isProviderRole, hasAnyRole } from '../lib/roles'
 
 const WORK_STATUS_LABELS = { available: 'متاح', busy: 'مشغول', waiting: 'في انتظار', unavailable: 'غير متاح' }
 const WORK_STATUS_COLOR = { available: 'green', busy: 'amber', waiting: 'amber', unavailable: 'red' }
@@ -9,7 +9,7 @@ const WORK_STATUS_COLOR = { available: 'green', busy: 'amber', waiting: 'amber',
 export default function Workers() {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'admin'
-  const canWrite = isAdmin || profile?.role === 'provider_admin'
+  const canWrite = isAdmin || hasAnyRole(profile?.role, ['provider_admin'])
   const [workers, setWorkers] = useState([])
   const [specialties, setSpecialties] = useState([])
   const [contractors, setContractors] = useState([])

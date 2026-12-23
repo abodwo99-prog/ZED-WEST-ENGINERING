@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase, logAction } from '../lib/supabaseClient'
 import WorkerActions from '../components/WorkerActions'
 import { useAuth } from '../context/AuthContext'
-import { isProviderRole } from '../lib/roles'
+import { isProviderRole, hasAnyRole } from '../lib/roles'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -12,7 +12,7 @@ export default function Attendance() {
   const [attendance, setAttendance] = useState({}) // worker_id -> row
   const [loading, setLoading] = useState(true)
   const [specialties, setSpecialties] = useState([])
-  const canEdit = ['admin', 'provider_admin'].includes(profile?.role)
+  const canEdit = hasAnyRole(profile?.role, ['admin', 'provider_admin'])
 
   async function load() {
     setLoading(true)

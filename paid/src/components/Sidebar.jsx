@@ -1,7 +1,7 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import Icon from './icons'
-import { ROLES } from '../lib/roles'
+import { ROLES, hasAnyRole } from '../lib/roles'
 
 export const LINKS = [
   { to: '/', label: 'لوحة التحكم', icon: 'home', roles: ROLES },
@@ -57,7 +57,7 @@ export function NavList({ links, size, onClick, short = false }) {
 }
 
 export function linksForRole(role, profile) {
-  return LINKS.filter(l => l.roles.includes(role) || (l.flag && profile?.[l.flag]))
+  return LINKS.filter(l => hasAnyRole(role, l.roles) || (l.flag && profile?.[l.flag]))
 }
 
 const cls = ({ isActive }) => (isActive ? 'active' : '')

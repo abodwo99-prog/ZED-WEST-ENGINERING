@@ -1,4 +1,10 @@
 // الأدوار ومراحل الطلب — نفس القيم اللي في supabase/19-workflow.sql
+// مؤقت: Provider Dispatcher بيقوم بدور Provider Admin كمان (لغياب الأدمن).
+// للرجوع: خليها false (ومعاها ملف SQL الرجوع 35-revert-dispatcher-as-admin.sql)
+export const DISPATCHER_ACTS_AS_ADMIN = true
+export const rolesOf = role => (DISPATCHER_ACTS_AS_ADMIN && role === 'provider_dispatcher' ? ['provider_dispatcher', 'provider_admin'] : [role])
+export const hasAnyRole = (role, list) => rolesOf(role).some(r => list.includes(r))
+
 export const ROLES = ['admin', 'viewer', 'fm_dispatcher', 'fm_admin', 'provider_dispatcher', 'provider_admin', 'opm_site_eng', 'zone_owner']
 
 export const ROLE_LABEL = {
