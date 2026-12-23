@@ -4,6 +4,7 @@ import { supabase, logAction } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge, PaymentBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import { STAGE_LABELS, CUSTOMER_TYPES } from '../lib/roles'
+import { refOf } from '../lib/orderRef'
 
 
 export default function Orders() {
@@ -17,7 +18,7 @@ export default function Orders() {
 
   async function load() {
     setLoading(true)
-    let q = supabase.from('orders').select('id, order_number, unit_number, customer_name, priority, status, stage, payment_status, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
+    let q = supabase.from('orders').select('id, order_number, order_ref, unit_number, customer_name, priority, status, stage, payment_status, created_at, deadline_time, specialties(name), contractors(name)').order('created_at', { ascending: false })
     if (filters.stage) q = q.eq('stage', filters.stage)
     if (filters.specialty_id) q = q.eq('specialty_id', filters.specialty_id)
     const { data, error } = await q
@@ -25,7 +26,7 @@ export default function Orders() {
     let rows = data || []
     if (filters.q) {
       const term = filters.q.trim()
-      rows = rows.filter(o => String(o.order_number).includes(term) || o.unit_number?.includes(term) || o.customer_name?.includes(term))
+      rows = rows.filter(o => (o.order_ref || String(o.order_number)).toLowerCase().includes(term.toLowerCase()) || o.unit_number?.includes(term) || o.customer_name?.includes(term))
     }
     setOrders(rows)
     setLoading(false)
@@ -61,7 +62,7 @@ export default function Orders() {
             </select>
           </div>
           <div className="field" style={{ marginBottom: 0 }}>
-            <label>بحث (رقم الطلب / الوحدة / العميل)</label>
+            <label>بحث (SR NO / الوحدة / العميل)</label>
             <input value={filters.q} onChange={e => setFilters({ ...filters, q: e.target.value })} placeholder="بحث..." />
           </div>
         </div>
@@ -71,14 +72,14 @@ export default function Orders() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الأولوية</th><th>المرحلة</th><th>تاريخ الإنشاء</th></tr>
+              <tr><th>SR NO</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الأولوية</th><th>المرحلة</th><th>تاريخ الإنشاء</th></tr>
             </thead>
             <tbody>
               {loading && <tr><td colSpan={8} className="muted" style={{ padding: 20 }}>جارِ التحميل...</td></tr>}
               {!loading && orders.length === 0 && <tr><td colSpan={8}><div className="empty-state"><div className="icon">🗂️</div>لا توجد طلبات مطابقة</div></td></tr>}
               {orders.map(o => (
                 <tr key={o.id} className="row-link">
-                  <td><Link to={`/orders/${o.id}`} style={{ fontWeight: 700, color: 'var(--brand)' }}>#{o.order_number}</Link></td>
+                  <td><Link to={`/orders/${o.id}`} style={{ fontWeight: 700, color: 'var(--brand)' }}>{refOf(o)}</Link></td>
                   <td>{o.unit_number}</td>
                   <td>{o.customer_name}</td>
                   <td>{o.specialties?.name}</td>
@@ -106,7 +107,7 @@ function NewOrderModal({ onClose, onCreated }) {
   const [capacity, setCapacity] = useState(null)
   const [pasteText, setPasteText] = useState('')
   const [form, setForm] = useState({
-    unit_number: '', unit_stage: '', customer_name: '', customer_phone: '', customer_type: '',
+    sr_no: '', unit_number: '', unit_stage: '', customer_name: '', customer_phone: '', customer_type: '',
     problem_description: '', contractor_id: '', specialty_id: '', priority: '2',
     workers_required: 1,
   })
@@ -148,6 +149,8 @@ function NewOrderModal({ onClose, onCreated }) {
     const newForm = { ...form }
 
     // ربط الحقول
+    const sr = data['sr no'] || data['sr_no'] || data['sr number'] || data['sr#'] || data['sr'] || data['ticket number'] || data['ticket no'] || data['ticket id'] || data['ticket']
+    if (sr) newForm.sr_no = sr
     if (data['unit number'] || data['unit_number']) newForm.unit_number = data['unit number'] || data['unit_number']
     if (data['customer name'] || data['customer_name']) newForm.customer_name = data['customer name'] || data['customer_name']
     if (data['customer mobile'] || data['customer_phone'] || data['customer phone']) {
@@ -186,6 +189,7 @@ function NewOrderModal({ onClose, onCreated }) {
     }
 
     const payload = {
+      sr_no: form.sr_no.trim(),
       unit_number: form.unit_number,
       unit_stage: form.unit_stage,
       customer_name: form.customer_name,
@@ -212,7 +216,7 @@ function NewOrderModal({ onClose, onCreated }) {
       }
       onCreated()
     } else {
-      alert('خطأ: ' + error.message)
+      alert(error.code === '23505' ? 'SR NO ده مستخدم في طلب تاني' : 'خطأ: ' + error.message)
     }
     setSaving(false)
   }
@@ -232,13 +236,14 @@ function NewOrderModal({ onClose, onCreated }) {
                 rows={5}
                 value={pasteText}
                 onChange={e => setPasteText(e.target.value)}
-                placeholder={'الصق نص التذكرة هنا...\nUnit Number : E1-B1-3-1\nCustomer Name : Ahmed\nCustomer mobile : 01505383333\nDescription : مشكلة في السباكة\nPriority : Medium'}
+                placeholder={'الصق نص التذكرة هنا...\nUnit Number : E1-B1-3-1\nCustomer Name : Ahmed\nCustomer mobile : 01505383333\nDescription : مشكلة في السباكة\nPriority : Medium\nSR No : 123456'}
                 style={{ width: '100%', fontFamily: 'monospace', fontSize: 12.5 }}
               />
               <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 6 }} onClick={() => parseTicketData(pasteText)} disabled={!pasteText.trim()}>🔍 تحليل البيانات وملء الحقول</button>
             </div>
 
             {/* بيانات الوحدة والعميل */}
+            <div className="field"><label>SR NO (رقم التذكرة) *</label><input value={form.sr_no} onChange={e => setForm({ ...form, sr_no: e.target.value })} required placeholder="بيتسحب تلقائي من التذكرة المتلزقة" /></div>
             <div className="form-grid">
               <div className="field"><label>رقم الوحدة</label><input value={form.unit_number} onChange={e => setForm({ ...form, unit_number: e.target.value })} required /></div>
               <div className="field"><label>مرحلة الوحدة (اختياري)</label><input value={form.unit_stage} onChange={e => setForm({ ...form, unit_stage: e.target.value })} /></div>

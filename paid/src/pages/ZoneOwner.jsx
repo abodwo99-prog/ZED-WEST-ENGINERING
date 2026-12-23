@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { refOf } from '../lib/orderRef'
 
 // شاشة Zone Owner: شغلي — طلبات Leakage المعتمدة، مع تحديث الحالة وإقفالها
 export default function ZoneOwner() {
@@ -13,7 +14,7 @@ export default function ZoneOwner() {
 
   useEffect(() => {
     supabase.from('orders')
-      .select('id, order_number, unit_number, customer_name, customer_phone, leakage_status, leakage_reason, leakage_zone, leakage_decided_at, problem_description')
+      .select('id, order_number, order_ref, unit_number, customer_name, customer_phone, leakage_status, leakage_reason, leakage_zone, leakage_decided_at, problem_description')
       .in('leakage_status', ['new', 'in_progress']).order('leakage_decided_at', { ascending: true })
       .then(({ data, error }) => { if (error) alert('خطأ: ' + error.message); setRows(data || []); setLoading(false) })
   }, [reload])
@@ -35,7 +36,7 @@ export default function ZoneOwner() {
         <div key={r.id} className="card card-pad" style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
             <div>
-              <Link to={`/orders/${r.id}`} style={{ fontWeight: 800 }}>طلب #{r.order_number} — وحدة {r.unit_number}</Link>
+              <Link to={`/orders/${r.id}`} style={{ fontWeight: 800 }}>طلب {refOf(r)} — وحدة {r.unit_number}</Link>
               <div>{r.customer_name}{r.customer_phone ? ` — ${r.customer_phone}` : ''}{r.leakage_zone ? ` • Zone: ${r.leakage_zone}` : ''}</div>
               <div className="muted" style={{ fontSize: 13 }}>{r.leakage_reason}</div>
             </div>

@@ -53,7 +53,7 @@ export default function UploadByLink() {
         {orderNo && (
           <>
             <div style={{ fontWeight: 800, fontSize: 18 }}>رفع صور / فيديو</div>
-            <div style={{ color: '#6b7280', fontSize: 13, margin: '4px 0 18px' }}>طلب رقم #{orderNo} — الملفات بتتراجع من Provider Admin قبل ما تظهر لباقي الفريق.</div>
+            <div style={{ color: '#6b7280', fontSize: 13, margin: '4px 0 18px' }}>طلب {orderNo} — الملفات بتتراجع من Provider Admin قبل ما تظهر لباقي الفريق.</div>
             <input ref={input} type="file" accept="image/*,video/*" multiple onChange={onPick} style={{ display: 'none' }} />
             <button type="button" disabled={busy} onClick={() => input.current?.click()}
               style={{ width: '100%', padding: '14px', fontSize: 16, fontWeight: 700, borderRadius: 10, border: 'none', background: '#e8742a', color: '#fff', cursor: 'pointer' }}>

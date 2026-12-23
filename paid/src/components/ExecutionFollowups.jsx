@@ -36,7 +36,7 @@ export default function ExecutionFollowups() {
         <div key={r.order_id} style={{ borderTop: '1px solid var(--line)', padding: '10px 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <div>
-              <Link to={`/orders/${r.order_id}`} style={{ fontWeight: 700 }}>طلب #{r.order_number}</Link> — وحدة {r.unit_number} — {r.customer_name}
+              <Link to={`/orders/${r.order_id}`} style={{ fontWeight: 700 }}>طلب {r.order_number}</Link> — وحدة {r.unit_number} — {r.customer_name}
               {r.last_update && <div className="muted" style={{ fontSize: 12 }}>آخر تحديث: {r.last_update}</div>}
             </div>
             {r.followed_today

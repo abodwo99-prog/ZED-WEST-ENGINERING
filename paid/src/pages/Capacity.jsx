@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { CapacityBadge, StatusBadge } from '../components/Badges'
 import { useAuth } from '../context/AuthContext'
+import { refOf } from '../lib/orderRef'
 
 export default function Capacity() {
   const { profile } = useAuth()
@@ -15,7 +16,7 @@ export default function Capacity() {
       setLoading(false)
     })
     supabase.from('order_workers').select(
-      'worker_id, assigned_at, workers(name, specialties(name), contractors(name)), orders(order_number, unit_number, customer_name, status)'
+      'worker_id, assigned_at, workers(name, specialties(name), contractors(name)), orders(order_number, order_ref, unit_number, customer_name, status)'
     ).is('released_at', null).neq('orders.status', 'completed').order('assigned_at', { ascending: false }).then(({ data }) => {
       setActiveWorkers(data || [])
     })
@@ -62,7 +63,7 @@ export default function Capacity() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>العامل</th><th>التخصص</th>{profile?.role === 'admin' && <th>المقاول</th>}<th>رقم الطلب</th><th>الوحدة</th><th>العميل</th><th>الحالة</th><th>وقت التخصيص</th></tr>
+              <tr><th>العامل</th><th>التخصص</th>{profile?.role === 'admin' && <th>المقاول</th>}<th>SR NO</th><th>الوحدة</th><th>العميل</th><th>الحالة</th><th>وقت التخصيص</th></tr>
             </thead>
             <tbody>
               {activeWorkers.length === 0 && <tr><td colSpan={profile?.role === 'admin' ? 8 : 7}><div className="empty-state">لا يوجد عمال في طلبات حالياً</div></td></tr>}
@@ -71,7 +72,7 @@ export default function Capacity() {
                   <td style={{ fontWeight: 600 }}>{aw.workers?.name}</td>
                   <td>{aw.workers?.specialties?.name}</td>
                   {profile?.role === 'admin' && <td>{aw.workers?.contractors?.name}</td>}
-                  <td>#{aw.orders?.order_number}</td>
+                  <td>{refOf(aw.orders)}</td>
                   <td>{aw.orders?.unit_number}</td>
                   <td>{aw.orders?.customer_name}</td>
                   <td><StatusBadge status={aw.orders?.status} /></td>

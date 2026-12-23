@@ -7,6 +7,7 @@ import {
   ChartToggle, OrdersLine, StatusDonut, PriorityBar, ContractorsBar,
   WorkersBar, SpecialtiesBar, PartsBar, RatingsDonut, ContractorDetailCharts,
 } from '../components/ReportCharts'
+import { refOf } from '../lib/orderRef'
 
 const TABS = [
   { key: 'orders', label: 'تقرير الطلبات' },
@@ -38,7 +39,7 @@ export default function Reports() {
 
   async function loadAll() {
     setLoading(true)
-    let oq = supabase.from('orders').select('id, order_number, unit_number, customer_name, status, priority, contractor_id, specialty_id, created_at, start_time, actual_end_time, deadline_time, contractors(name), specialties(name)')
+    let oq = supabase.from('orders').select('id, order_number, order_ref, unit_number, customer_name, status, priority, contractor_id, specialty_id, created_at, start_time, actual_end_time, deadline_time, contractors(name), specialties(name)')
     if (from) oq = oq.gte('created_at', from)
     if (to) oq = oq.lte('created_at', to + 'T23:59:59')
     const [{ data: o }, { data: cp }, { data: w }, { data: cap }, { data: sp }, { data: mat }, { data: rt }, { data: allC }] = await Promise.all([
@@ -48,7 +49,7 @@ export default function Reports() {
       supabase.from('specialty_capacity').select('*'),
       supabase.from('order_spare_parts').select('name, quantity, unit, cost, order_id'),
       supabase.from('order_materials').select('name, quantity, unit, cost, order_id'),
-      supabase.from('order_ratings').select('*, orders(order_number, unit_number, customer_name)').order('created_at', { ascending: false }),
+      supabase.from('order_ratings').select('*, orders(order_number, order_ref, unit_number, customer_name)').order('created_at', { ascending: false }),
       supabase.from('contractors').select('id, name').order('name'),
     ])
     setOrders(o || [])
@@ -92,7 +93,7 @@ export default function Reports() {
     const workerIds = workersList.map(w => w.id)
 
     // جلب الطلبات في الفترة
-    let oq = supabase.from('orders').select('id, order_number, unit_number, customer_name, status, priority, specialty_id, created_at, start_time, actual_end_time, deadline_time, specialties(name)').eq('contractor_id', contractorId).order('created_at', { ascending: false })
+    let oq = supabase.from('orders').select('id, order_number, order_ref, unit_number, customer_name, status, priority, specialty_id, created_at, start_time, actual_end_time, deadline_time, specialties(name)').eq('contractor_id', contractorId).order('created_at', { ascending: false })
     if (from) oq = oq.gte('created_at', from)
     if (to) oq = oq.lte('created_at', to + 'T23:59:59')
     const { data: co } = await oq
@@ -158,7 +159,7 @@ export default function Reports() {
     let filename = 'تقرير'
     if (tab === 'orders') {
       rows = orders.map(o => ({
-        'رقم الطلب': o.order_number, 'الوحدة': o.unit_number, 'العميل': o.customer_name,
+        'SR NO': refOf(o), 'الوحدة': o.unit_number, 'العميل': o.customer_name,
         'التخصص': o.specialties?.name, 'المقاول': o.contractors?.name, 'الأولوية': o.priority,
         'الحالة': STATUS_LABELS[o.status], 'تاريخ الإنشاء': new Date(o.created_at).toLocaleDateString('ar-EG'),
       }))
@@ -191,14 +192,14 @@ export default function Reports() {
     } else if (tab === 'contractor_detail') {
       const cName = allContractors.find(c => c.id === selectedContractorId)?.name || 'مقاول'
       rows = contractorDetail.orders.map(o => ({
-        'رقم الطلب': o.order_number, 'الوحدة': o.unit_number, 'العميل': o.customer_name,
+        'SR NO': refOf(o), 'الوحدة': o.unit_number, 'العميل': o.customer_name,
         'التخصص': o.specialties?.name, 'الحالة': STATUS_LABELS[o.status],
         'تاريخ الإنشاء': new Date(o.created_at).toLocaleDateString('ar-EG'),
       }))
       filename = `تقرير_${cName}_طلبات`
     } else if (tab === 'ratings') {
       rows = ratings.map(r => ({
-        'رقم الطلب': r.orders?.order_number, 'الوحدة': r.orders?.unit_number, 'العميل': r.orders?.customer_name,
+        'SR NO': refOf(r.orders), 'الوحدة': r.orders?.unit_number, 'العميل': r.orders?.customer_name,
         'التقييم': r.rating, 'ملاحظات': r.comment || '', 'التاريخ': new Date(r.created_at).toLocaleDateString('ar-EG'),
       }))
       filename = 'تقييمات_العملاء'
@@ -257,9 +258,9 @@ export default function Reports() {
             </div>
           ) : (
             <div className="card"><div className="table-wrap"><table>
-              <thead><tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+              <thead><tr><th>SR NO</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المقاول</th><th>الحالة</th><th>التاريخ</th></tr></thead>
               <tbody>{orders.map(o => (
-                <tr key={o.id}><td>#{o.order_number}</td><td>{o.unit_number}</td><td>{o.customer_name}</td><td>{o.specialties?.name}</td><td>{o.contractors?.name || '—'}</td><td>{STATUS_LABELS[o.status]}</td><td>{new Date(o.created_at).toLocaleDateString('ar-EG')}</td></tr>
+                <tr key={o.id}><td>{refOf(o)}</td><td>{o.unit_number}</td><td>{o.customer_name}</td><td>{o.specialties?.name}</td><td>{o.contractors?.name || '—'}</td><td>{STATUS_LABELS[o.status]}</td><td>{new Date(o.created_at).toLocaleDateString('ar-EG')}</td></tr>
               ))}</tbody>
             </table></div></div>
           )}
@@ -338,12 +339,12 @@ export default function Reports() {
               <div className="card" style={{ marginTop: 16 }}>
                 <div className="card-pad" style={{ paddingBottom: 0 }}><b>طلبات المقاول في الفترة المحددة</b></div>
                 <div className="table-wrap"><table>
-                  <thead><tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+                  <thead><tr><th>SR NO</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>الحالة</th><th>التاريخ</th></tr></thead>
                   <tbody>
                     {contractorDetail.orders.length === 0 && <tr><td colSpan={6}><div className="empty-state">لا توجد طلبات في هذه الفترة</div></td></tr>}
                     {contractorDetail.orders.map(o => (
                       <tr key={o.id}>
-                        <td>#{o.order_number}</td>
+                        <td>{refOf(o)}</td>
                         <td>{o.unit_number}</td>
                         <td>{o.customer_name}</td>
                         <td>{o.specialties?.name}</td>
@@ -430,12 +431,12 @@ export default function Reports() {
             </div>
           ) : (
             <div className="card"><div className="table-wrap"><table>
-              <thead><tr><th>رقم الطلب</th><th>الوحدة</th><th>العميل</th><th>التقييم</th><th>ملاحظات</th><th>التاريخ</th></tr></thead>
+              <thead><tr><th>SR NO</th><th>الوحدة</th><th>العميل</th><th>التقييم</th><th>ملاحظات</th><th>التاريخ</th></tr></thead>
               <tbody>
                 {ratings.length === 0 && <tr><td colSpan={6}><div className="empty-state">لا توجد تقييمات بعد</div></td></tr>}
                 {ratings.map(r => (
                   <tr key={r.id}>
-                    <td>#{r.orders?.order_number}</td><td>{r.orders?.unit_number}</td><td>{r.orders?.customer_name}</td>
+                    <td>{refOf(r.orders)}</td><td>{r.orders?.unit_number}</td><td>{r.orders?.customer_name}</td>
                     <td style={{ color: 'var(--amber)' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</td>
                     <td className="muted">{r.comment || '—'}</td>
                     <td className="muted">{new Date(r.created_at).toLocaleDateString('ar-EG')}</td>

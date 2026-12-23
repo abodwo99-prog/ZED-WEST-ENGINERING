@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { StageBadge, CapacityGauge, capacityColor } from '../components/Badges'
 import { STAGE_LABELS, STAGE_OWNER, CUSTOMER_TYPES, rolesOf } from '../lib/roles'
+import { refOf } from '../lib/orderRef'
 
 const C = { brand: '#1b4b5a', amber: '#e8871e', good: '#1e8e5a', bad: '#d0453a', info: '#2563a8', grey: '#8a94a6', purple: '#7d5ba6' }
 const STAGE_COLOR = {
@@ -92,7 +93,7 @@ function DashboardInner() {
     setLoading(true)
     const today = dayKey(new Date())
     const [o, cap, w, at, rt] = await Promise.all([
-      supabase.from('orders').select('id, order_number, unit_number, customer_name, stage, status, priority, created_at, updated_at, closed_at, sla_due_at, specialty_id, contractor_id, payment_status, customer_type, done_in_inspection, estimated_cost, final_price, specialties(name), contractors(name)').order('created_at', { ascending: false }).limit(5000),
+      supabase.from('orders').select('id, order_number, order_ref, unit_number, customer_name, stage, status, priority, created_at, updated_at, closed_at, sla_due_at, specialty_id, contractor_id, payment_status, customer_type, done_in_inspection, estimated_cost, final_price, specialties(name), contractors(name)').order('created_at', { ascending: false }).limit(5000),
       supabase.from('specialty_capacity').select('*'),
       supabase.from('workers').select('id, active, work_status'),
       supabase.from('attendance').select('worker_id, status').eq('attendance_date', today),
@@ -364,13 +365,13 @@ function DashboardInner() {
           {d.oldest.length === 0 ? <div className="empty-state">لا توجد طلبات مفتوحة</div> : (
             <div className="table-wrap">
               <table>
-                <thead><tr><th>رقم</th><th>الوحدة</th><th>التخصص</th><th>المرحلة</th><th>بقالها</th><th>الـ SLA</th></tr></thead>
+                <thead><tr><th>SR NO</th><th>الوحدة</th><th>التخصص</th><th>المرحلة</th><th>بقالها</th><th>الـ SLA</th></tr></thead>
                 <tbody>
                   {d.oldest.map(o => {
                     const late = o.sla_due_at && new Date(o.sla_due_at).getTime() < Date.now()
                     return (
                       <tr key={o.id} className="row-link">
-                        <td><Link to={`/orders/${o.id}`}>#{o.order_number}</Link></td>
+                        <td><Link to={`/orders/${o.id}`}>{refOf(o)}</Link></td>
                         <td>{o.unit_number}</td>
                         <td>{o.specialties?.name || '—'}</td>
                         <td><StageBadge stage={o.stage} status={o.status} /></td>
@@ -398,11 +399,11 @@ function DashboardInner() {
           {recent.length === 0 ? <div className="empty-state">لا توجد طلبات بعد</div> : (
             <div className="table-wrap">
               <table>
-                <thead><tr><th>رقم</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المرحلة</th></tr></thead>
+                <thead><tr><th>SR NO</th><th>الوحدة</th><th>العميل</th><th>التخصص</th><th>المرحلة</th></tr></thead>
                 <tbody>
                   {recent.map(o => (
                     <tr key={o.id} className="row-link">
-                      <td><Link to={`/orders/${o.id}`}>#{o.order_number}</Link></td>
+                      <td><Link to={`/orders/${o.id}`}>{refOf(o)}</Link></td>
                       <td>{o.unit_number}</td>
                       <td>{o.customer_name}</td>
                       <td>{o.specialties?.name}</td>
