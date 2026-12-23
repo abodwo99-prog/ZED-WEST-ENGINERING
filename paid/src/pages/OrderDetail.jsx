@@ -97,7 +97,10 @@ export default function OrderDetail() {
         const { data: w } = await supabase.from('workers').select('id, name, work_status')
           .eq('contractor_id', o.contractor_id).eq('specialty_id', o.specialty_id).eq('active', true).neq('work_status', 'busy')
         const assignedIds = new Set((aw || []).map(x => x.worker_id))
-        const candidates = (w || []).filter(x => !assignedIds.has(x.id))
+        const today = new Date().toISOString().slice(0, 10)
+        const { data: bk } = await supabase.rpc('workers_booked_on', { p_day: today })
+        const bookedElsewhere = new Set((Array.isArray(bk) ? bk : []).filter(b => b.order_id !== id).map(b => b.worker_id))
+        const candidates = (w || []).filter(x => !assignedIds.has(x.id) && !bookedElsewhere.has(x.id))
         let presentIds = new Set()
         if (candidates.length) {
           const { data: att } = await supabase.from('attendance').select('worker_id')
@@ -118,6 +121,9 @@ export default function OrderDetail() {
   useEffect(() => { load() }, [id])
 
   async function assignWorker(workerId) {
+    const today = new Date().toISOString().slice(0, 10)
+    const { error: bErr } = await supabase.rpc('book_workers', { p_order: id, p_workers: [...assignedWorkers.map(a => a.worker_id), workerId], p_day: today, p_kind: 'execution' })
+    if (bErr) return alert('خطأ: ' + bErr.message)
     const { error } = await supabase.from('order_workers').insert({ order_id: id, worker_id: workerId })
     if (error) return alert('خطأ: ' + error.message)
     logAction(profile.id, 'worker_assigned', { worker_id: workerId }, id)
