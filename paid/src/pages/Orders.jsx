@@ -149,7 +149,9 @@ function NewOrderModal({ onClose, onCreated }) {
     const newForm = { ...form }
 
     // ربط الحقول
-    const sr = data['sr no'] || data['sr_no'] || data['sr number'] || data['sr#'] || data['sr'] || data['ticket number'] || data['ticket no'] || data['ticket id'] || data['ticket']
+    // رقم التذكرة: الرقم المكتوب جنب Case Number (حتى لو من غير نقطتين أو الرقم في السطر اللي بعده)
+    const caseMatch = text.match(/(?:^|\n)\s*case\s*(?:number|no\.?|num|id|#)?\s*[:#\-]?\s*\n?\s*([A-Za-z0-9\-_\/]*\d[A-Za-z0-9\-_\/]*)/i)
+    const sr = (caseMatch && caseMatch[1]) || data['sr no'] || data['sr_no'] || data['sr number'] || data['sr#'] || data['sr'] || data['ticket number'] || data['ticket no'] || data['ticket id'] || data['ticket']
     if (sr) newForm.sr_no = sr
     if (data['unit number'] || data['unit_number']) newForm.unit_number = data['unit number'] || data['unit_number']
     if (data['customer name'] || data['customer_name']) newForm.customer_name = data['customer name'] || data['customer_name']
@@ -236,7 +238,7 @@ function NewOrderModal({ onClose, onCreated }) {
                 rows={5}
                 value={pasteText}
                 onChange={e => setPasteText(e.target.value)}
-                placeholder={'الصق نص التذكرة هنا...\nUnit Number : E1-B1-3-1\nCustomer Name : Ahmed\nCustomer mobile : 01505383333\nDescription : مشكلة في السباكة\nPriority : Medium\nSR No : 123456'}
+                placeholder={'الصق نص التذكرة هنا...\nUnit Number : E1-B1-3-1\nCustomer Name : Ahmed\nCustomer mobile : 01505383333\nDescription : مشكلة في السباكة\nPriority : Medium\nCase Number : 123456'}
                 style={{ width: '100%', fontFamily: 'monospace', fontSize: 12.5 }}
               />
               <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 6 }} onClick={() => parseTicketData(pasteText)} disabled={!pasteText.trim()}>🔍 تحليل البيانات وملء الحقول</button>
