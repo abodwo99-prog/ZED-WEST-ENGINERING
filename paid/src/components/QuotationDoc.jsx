@@ -38,14 +38,14 @@ export default function QuotationDoc({ q, innerRef }) {
   const c = calcQuote(q)
   const notes = (q.notes || '').split('\n').map(s => s.trim()).filter(Boolean)
   return (
-    <div ref={innerRef} dir="ltr" style={{ width: 794, background: '#fff', color: '#111', fontFamily: 'Arial, Helvetica, sans-serif', padding: '34px 46px 40px', boxSizing: 'border-box', fontSize: 14 }}>
+    <div ref={innerRef} dir="ltr" style={{ width: 1123, background: '#fff', color: '#111', fontFamily: 'Arial, Helvetica, sans-serif', fontVariantNumeric: 'normal', fontFeatureSettings: 'normal', fontKerning: 'none', textRendering: 'auto', letterSpacing: 'normal', wordSpacing: 'normal', padding: '34px 46px 40px', boxSizing: 'border-box', fontSize: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
         <img src={opmLogo} alt="OPM" style={{ height: 40 }} />
         <div style={{ fontSize: 20, fontWeight: 600, color: '#555' }}>Quotation</div>
         <img src={oraLogo} alt="ORA" style={{ height: 44 }} />
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse', border: B, tableLayout: 'fixed' }}>
-        <colgroup><col style={{ width: 44 }} /><col /><col style={{ width: 54 }} /><col style={{ width: 54 }} /><col style={{ width: 84 }} /><col style={{ width: 58 }} /><col style={{ width: 84 }} /><col style={{ width: 96 }} /></colgroup>
+        <colgroup><col style={{ width: 50 }} /><col /><col style={{ width: 80 }} /><col style={{ width: 70 }} /><col style={{ width: 130 }} /><col style={{ width: 85 }} /><col style={{ width: 130 }} /><col style={{ width: 140 }} /></colgroup>
         <tbody>
           <tr><td colSpan={2} style={{ ...cell, fontWeight: 600, fontSize: 17, color: '#555', height: 52, textAlign: 'left', paddingLeft: 16 }}>Unit No. :</td><td colSpan={6} style={{ ...cell, textAlign: 'left', paddingLeft: 12, fontWeight: 600 }}>{q.unitNo}</td></tr>
           <tr style={{ fontWeight: 600, fontSize: 13, color: '#555' }}>
@@ -55,7 +55,7 @@ export default function QuotationDoc({ q, innerRef }) {
           {c.lines.map((l, i) => (
             <tr key={i} style={{ fontSize: 13 }}>
               <td style={cell}>{i + 1}</td>
-              <td style={{ ...cell, whiteSpace: 'pre-wrap', wordBreak: 'break-word', unicodeBidi: 'plaintext' }}>{l.item}</td>
+              <td style={{ ...cell, textAlign: 'left', padding: '10px 14px', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word', unicodeBidi: 'plaintext' }}>{l.item}</td>
               <td style={cell}>{l.unit}</td><td style={cell}>{fmtInt(l.qty)}</td><td style={cell}>{fmt(l.price)}</td>
               <td style={cell}>{fmtInt(l.taxPct)}%</td><td style={cell}>{fmt(l.tax)}</td><td style={cell}>{fmt(l.total)}</td>
             </tr>
