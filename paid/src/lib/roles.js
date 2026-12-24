@@ -33,6 +33,8 @@ export const STAGE_LABELS = {
   verifying: 'Works Verifying',
   leakage_approval: 'موافقة تحويل Leakage Compensations',
   cancel_approval: 'موافقة إلغاء',
+  debt_approval: 'موقوف — مديونية',
+  debt_collection: 'تحصيل مديونية',
   leakage: 'Leakage Compensations',
   closed: 'مقفول',
   cancelled: 'ملغي',
@@ -49,6 +51,8 @@ export const STAGE_OWNER = {
   execution: 'provider_admin',
   leakage_approval: 'fm_dispatcher',
   cancel_approval: 'fm_dispatcher',
+  debt_approval: 'admin',
+  debt_collection: 'fm_admin',
   leakage: 'zone_owner',
   verifying: 'opm_site_eng',
 }

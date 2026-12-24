@@ -350,6 +350,22 @@ export default function WorkflowPanel({ order, specialties, images, onDone }) {
     </>
   }
 
+  if (stage === 'debt_collection' && (is('fm_admin') || is('admin'))) body = <>
+    <div className="alert alert-amber">الوحدة عليها مديونية {Number(order.debt_total || 0).toLocaleString('en-US')} ج — حصّلها من العميل الأول. لو مدفعش اكتب شرح وابعت للمدير.</div>
+    {row(btn('✔ العميل دفع المديونية — كمّل الطلب', () => rpcRun('debt_collected', { p_order: order.id }), 'btn-primary'))}
+    {note('شرح الطلب للمدير (لو العميل مدفعش)')}
+    {row(btn('📨 العميل مدفعش — اطلب موافقة المدير', () => { if (!(f.note || '').trim()) return alert('اكتب شرح الطلب للمدير الأول'); return rpcRun('debt_request_approval', { p_order: order.id, p_note: f.note }) }))}
+  </>
+
+  if (stage === 'debt_approval' && is('admin')) body = <>
+    <div className="alert alert-amber">الوحدة عليها مديونية {Number(order.debt_total || 0).toLocaleString('en-US')} ج — شرح الموظف: {order.debt_note}</div>
+    {note('ملاحظة (مطلوبة للرفض)')}
+    {row(<>
+      {btn('موافقة — كمّل الطلب', () => rpcRun('debt_decide', { p_order: order.id, p_approve: true, p_note: f.note ?? null }))}
+      {btn('رفض — اقفل الطلب', () => rpcRun('debt_decide', { p_order: order.id, p_approve: false, p_note: f.note ?? null }), 'btn-danger')}
+    </>)}
+  </>
+
   if (stage === 'cancel_approval' && is('fm_dispatcher')) body = <>
     <div className="alert alert-amber">Provider Dispatcher طلب إلغاء الطلب — {order.cancel_request_reason}</div>
     {note('ملاحظة (مطلوبة للرفض)')}

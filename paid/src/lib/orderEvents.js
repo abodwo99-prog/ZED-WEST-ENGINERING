@@ -2,6 +2,8 @@
 export const ACTION_LABELS = {
   cancel_request: 'طلب إلغاء بانتظار موافقة FM Dispatcher',
   cancel_approved: 'تمت الموافقة على الإلغاء',
+  debt_approved: 'الأدمن وافق على طلب وحدة عليها مديونية',
+  debt_rejected: 'الأدمن رفض طلب وحدة عليها مديونية',
   cancel_rejected: 'اترفض طلب الإلغاء',
   leakage_request: 'طلب تحويل لـ Leakage Compensations',
   leakage_approved: 'تمت الموافقة على التحويل لـ Leakage Compensations',

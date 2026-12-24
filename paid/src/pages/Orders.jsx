@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { StageBadge, PaymentBadge, PriorityBadge, PRIORITY_OPTIONS } from '../components/Badges'
 import { STAGE_LABELS, CUSTOMER_TYPES } from '../lib/roles'
 import { refOf } from '../lib/orderRef'
+import DebtTable from '../components/DebtTable'
 
 
 export default function Orders() {
@@ -108,10 +109,16 @@ function NewOrderModal({ onClose, onCreated }) {
   const [pasteText, setPasteText] = useState('')
   const [form, setForm] = useState({
     sr_no: '', unit_number: '', unit_stage: '', customer_name: '', customer_phone: '', customer_type: '',
-    problem_description: '', contractor_id: '', specialty_id: '', priority: '2',
+    problem_description: '', contractor_id: '', specialty_id: '', priority: '2', debt_note: '',
     workers_required: 1,
   })
   const [saving, setSaving] = useState(false)
+  const [debts, setDebts] = useState([])
+  useEffect(() => {
+    if (!form.unit_number) { setDebts([]); return }
+    supabase.rpc('unit_debts_for', { p_unit: form.unit_number }).then(({ data }) => setDebts(Array.isArray(data) ? data : []))
+  }, [form.unit_number])
+  const hasDebt = debts.length > 0
 
   useEffect(() => {
     Promise.all([
@@ -153,7 +160,9 @@ function NewOrderModal({ onClose, onCreated }) {
     const caseMatch = text.match(/(?:^|\n)\s*case\s*(?:number|no\.?|num|id|#)?\s*[:#\-]?\s*\n?\s*([A-Za-z0-9\-_\/]*\d[A-Za-z0-9\-_\/]*)/i)
     const sr = (caseMatch && caseMatch[1]) || data['sr no'] || data['sr_no'] || data['sr number'] || data['sr#'] || data['sr'] || data['ticket number'] || data['ticket no'] || data['ticket id'] || data['ticket']
     if (sr) newForm.sr_no = sr
-    if (data['unit number'] || data['unit_number']) newForm.unit_number = data['unit number'] || data['unit_number']
+    // رقم الوحدة بيتاخد من التذكرة بس، وبنشيل أي رموز غريبة
+    const rawUnit = data['unit number'] || data['unit_number']
+    if (rawUnit) newForm.unit_number = rawUnit.replace(/[^A-Za-z0-9\-_\/]/g, '').toUpperCase()
     if (data['customer name'] || data['customer_name']) newForm.customer_name = data['customer name'] || data['customer_name']
     if (data['customer mobile'] || data['customer_phone'] || data['customer phone']) {
       const phone = (data['customer mobile'] || data['customer_phone'] || data['customer phone'] || '').replace(/\s+/g, '').replace(/^(\d{12})\d+/, '$1')
@@ -209,7 +218,7 @@ function NewOrderModal({ onClose, onCreated }) {
     if (!error) {
       logAction(profile.id, 'order_created', { order_number: data.order_number }, data.id)
       // لو المقاول متحدد من الأول، الطلب يتبعت لـ Provider Dispatcher على طول
-      if (form.contractor_id) {
+      if (form.contractor_id && !hasDebt) {
         const { error: sendError } = await supabase.rpc('order_action', {
           p_order_id: data.id, p_action: 'send_to_provider',
           p_data: { contractor_id: form.contractor_id, priority: form.priority },
@@ -247,7 +256,7 @@ function NewOrderModal({ onClose, onCreated }) {
             {/* بيانات الوحدة والعميل */}
             <div className="field"><label>SR NO (رقم التذكرة) *</label><input value={form.sr_no} onChange={e => setForm({ ...form, sr_no: e.target.value })} required placeholder="بيتسحب تلقائي من التذكرة المتلزقة" /></div>
             <div className="form-grid">
-              <div className="field"><label>رقم الوحدة</label><input value={form.unit_number} onChange={e => setForm({ ...form, unit_number: e.target.value })} required /></div>
+              <div className="field"><label>رقم الوحدة (من التذكرة بس)</label><input value={form.unit_number} readOnly required placeholder="بيتعبى لما تلصق التذكرة" style={{ background: 'var(--surface-2, #f3f4f6)', cursor: 'not-allowed' }} onKeyDown={e => e.preventDefault()} /></div>
               <div className="field"><label>مرحلة الوحدة (اختياري)</label><input value={form.unit_stage} onChange={e => setForm({ ...form, unit_stage: e.target.value })} /></div>
             </div>
             <div className="form-grid">
@@ -262,6 +271,12 @@ function NewOrderModal({ onClose, onCreated }) {
               </select>
             </div>
             <div className="field"><label>وصف المشكلة</label><textarea rows={3} value={form.problem_description} onChange={e => setForm({ ...form, problem_description: e.target.value })} required /></div>
+
+            {hasDebt && (
+              <>
+                <DebtTable debts={debts} title="الوحدة دي عليها مديونية — الطلب هيروح FM Admin يحصّلها الأول" />
+              </>
+            )}
 
             {/* اختيار المقاول + الأولوية */}
             <div className="form-grid">
@@ -313,7 +328,7 @@ function NewOrderModal({ onClose, onCreated }) {
           </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-ghost" onClick={onClose}>إلغاء</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'جارِ الحفظ...' : form.contractor_id ? 'إنشاء وإرسال للمقاول' : 'إنشاء الطلب'}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'جارِ الحفظ...' : hasDebt ? '📨 تسجيل وتحويل لـ FM Admin لتحصيل المديونية' : form.contractor_id ? 'إنشاء وإرسال للمقاول' : 'إنشاء الطلب'}</button>
           </div>
         </form>
       </div>
