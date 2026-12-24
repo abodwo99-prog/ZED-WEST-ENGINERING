@@ -20,9 +20,9 @@ export default function StageTracker({ order, logs }) {
   const leakageBranch = ['leakage_approval', 'leakage'].includes(stage) || !!order.leakage_status
   const steps = leakageBranch ? ['new', 'assigned', 'working_diagnosis', 'working_client', 'leakage_approval', 'leakage', 'closed']
     : hadApproval ? [...MAIN.slice(0, 5), 'compensation_approval', ...MAIN.slice(5)] : MAIN
-  // اتخلص في المعاينة: اللي فاضل بس التحصيل (FM Admin) والمراجعة والقفل
+  // اتخلص في المعاينة: اللي فاضل بس التحصيل (FM Admin) والقفل
   const doneInInspection = !!order.done_in_inspection && !leakageBranch
-  const shownSteps = doneInInspection ? steps.filter(s => ['collecting_cost', 'compensation_approval', 'verifying', 'closed'].includes(s)) : steps
+  const shownSteps = doneInInspection ? steps.filter(s => ['collecting_cost', 'compensation_approval', 'closed'].includes(s)) : steps
 
   // لو الطلب اتلغى، آخر مرحلة وصلها
   const cancelFrom = [...logs].reverse().find(l => l.action === 'stage_action' && ['cancel', 'cancel_approved'].includes(l.details?.action))?.details?.from
