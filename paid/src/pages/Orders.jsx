@@ -213,7 +213,6 @@ function NewOrderModal({ onClose, onCreated }) {
       contractor_id: form.contractor_id || null,
       planned_duration_minutes: durationMinutes,
       created_by: profile.id,
-      debt_note: hasDebt ? (form.debt_note || '').trim() : null,
     }
     const { data, error } = await supabase.from('orders').insert(payload).select().single()
     if (!error) {
@@ -275,8 +274,7 @@ function NewOrderModal({ onClose, onCreated }) {
 
             {hasDebt && (
               <>
-                <DebtTable debts={debts} title="الوحدة دي عليها مديونية — الطلب هيتوقف لحد موافقة الأدمن" />
-                <div className="field"><label>شرح الطلب للأدمن (مطلوب) *</label><textarea rows={3} value={form.debt_note || ''} onChange={e => setForm({ ...form, debt_note: e.target.value })} required placeholder="ليه الطلب ده محتاج يتنفذ رغم المديونية؟" /></div>
+                <DebtTable debts={debts} title="الوحدة دي عليها مديونية — الطلب هيروح FM Admin يحصّلها الأول" />
               </>
             )}
 
@@ -330,7 +328,7 @@ function NewOrderModal({ onClose, onCreated }) {
           </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-ghost" onClick={onClose}>إلغاء</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'جارِ الحفظ...' : hasDebt ? '📨 إرسال لموافقة الأدمن' : form.contractor_id ? 'إنشاء وإرسال للمقاول' : 'إنشاء الطلب'}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'جارِ الحفظ...' : hasDebt ? '📨 تسجيل وتحويل لـ FM Admin لتحصيل المديونية' : form.contractor_id ? 'إنشاء وإرسال للمقاول' : 'إنشاء الطلب'}</button>
           </div>
         </form>
       </div>

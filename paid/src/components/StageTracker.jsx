@@ -6,7 +6,7 @@ export const TRACKER_LABELS = {
   new: 'طلب جديد', assigned: 'إسناد للمقاول', working_diagnosis: 'المعاينة والتشخيص', working_client: 'رد العميل',
   collecting_cost: 'تحصيل التكلفة', compensation_approval: 'موافقة المدير', ready: 'جاهز للتشغيل',
   execution: 'التنفيذ', verifying: 'مراجعة الأعمال', closed: 'مقفول',
-  cancel_approval: 'موافقة إلغاء', debt_approval: 'موقوف — مديونية', leakage_approval: 'موافقة التحويل', leakage: 'Leakage Compensations',
+  cancel_approval: 'موافقة إلغاء', debt_approval: 'موقوف — مديونية', debt_collection: 'تحصيل مديونية', leakage_approval: 'موافقة التحويل', leakage: 'Leakage Compensations',
 }
 const MAIN = ['new', 'assigned', 'working_diagnosis', 'working_client', 'collecting_cost', 'ready', 'execution', 'verifying', 'closed']
 
@@ -20,11 +20,14 @@ export default function StageTracker({ order, logs }) {
   const leakageBranch = ['leakage_approval', 'leakage'].includes(stage) || !!order.leakage_status
   const steps = leakageBranch ? ['new', 'assigned', 'working_diagnosis', 'working_client', 'leakage_approval', 'leakage', 'closed']
     : hadApproval ? [...MAIN.slice(0, 5), 'compensation_approval', ...MAIN.slice(5)] : MAIN
+  // اتخلص في المعاينة: اللي فاضل بس التحصيل (FM Admin) والمراجعة والقفل
+  const doneInInspection = !!order.done_in_inspection && !leakageBranch
+  const shownSteps = doneInInspection ? steps.filter(s => ['collecting_cost', 'compensation_approval', 'verifying', 'closed'].includes(s)) : steps
 
   // لو الطلب اتلغى، آخر مرحلة وصلها
   const cancelFrom = [...logs].reverse().find(l => l.action === 'stage_action' && ['cancel', 'cancel_approved'].includes(l.details?.action))?.details?.from
-  const at = (cancelled ? cancelFrom : stage) === 'cancel_approval' ? 'assigned' : (cancelled ? cancelFrom : stage) === 'debt_approval' ? 'new' : (cancelled ? cancelFrom : stage)
-  const cur = steps.indexOf(at)
+  const at = (cancelled ? cancelFrom : stage) === 'cancel_approval' ? 'assigned' : ['debt_approval', 'debt_collection'].includes(cancelled ? cancelFrom : stage) ? 'new' : (cancelled ? cancelFrom : stage)
+  const cur = shownSteps.indexOf(at)
   const viaInspection = !!order.done_in_inspection
 
   const owner = STAGE_OWNER[stage]
@@ -45,7 +48,7 @@ export default function StageTracker({ order, logs }) {
       </div>
 
       <ol className="stg-track" aria-label="مراحل الطلب">
-        {steps.map((st, i) => {
+        {shownSteps.map((st, i) => {
           const skipped = viaInspection && ['ready', 'execution'].includes(st) && (cur > i || stage === 'verifying' || stage === 'closed')
           const state = cur < 0 ? 'todo' : skipped ? 'skip' : i < cur ? 'done' : i === cur ? (cancelled ? 'stopped' : stage === 'closed' ? 'done' : 'current') : 'todo'
           return (
