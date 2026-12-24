@@ -108,11 +108,7 @@ export default function QuotationModal({ order, specialtyName, actorId, estimate
             <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>الإجمالي ده هو «Total After Taxes» في عرض السعر. الهوامش والعمالة مش بتظهر للعميل.</div>
           </div>
           {fld('Notes (كل سطر نقطة)', <textarea rows={3} value={q.notes} onChange={e => setQ({ ...q, notes: e.target.value })} />)}
-          <div style={{ overflow: 'auto', border: '1px solid var(--line)', borderRadius: 8, background: '#fff', marginTop: 10 }}>
-            <div style={{ transform: 'scale(.82)', transformOrigin: 'top left', width: 794, height: 'auto' }}>
-              <QuotationDoc q={q} innerRef={docRef} />
-            </div>
-          </div>
+          <FitPreview><QuotationDoc q={q} innerRef={docRef} /></FitPreview>
           <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>على الموبايل: بيفتح قائمة المشاركة وتختار واتساب والملف بيتبعت مرفق. على الكمبيوتر: بينزّل الـPDF ويفتح واتساب برسالة جاهزة وانت ترفق الملف.</div>
         </div>
         <div className="modal-footer">
@@ -121,6 +117,32 @@ export default function QuotationModal({ order, specialtyName, actorId, estimate
           <button type="button" className="btn btn-primary" disabled={busy} onClick={send}>{busy ? 'جارِ التجهيز...' : 'إرسال للعميل واتساب'}</button>
         </div>
       </div>
+    </div>
+  )
+}
+
+// معاينة بتتصغّر لعرض الشاشة كله (من غير قص) — التصغير للعرض بس، الـ PDF بيتاخد من نسخة بحجمها الأصلي
+function FitPreview({ children }) {
+  const outer = useRef(null)
+  const inner = useRef(null)
+  const [scale, setScale] = useState(0.5)
+  const [h, setH] = useState(0)
+  useEffect(() => {
+    const fit = () => {
+      const w = outer.current?.clientWidth || 600
+      const sc = Math.min(1, w / 1123)
+      setScale(sc)
+      setH((inner.current?.offsetHeight || 0) * sc)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    if (outer.current) ro.observe(outer.current)
+    if (inner.current) ro.observe(inner.current)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <div ref={outer} style={{ border: '1px solid var(--line)', borderRadius: 8, background: '#fff', marginTop: 10, overflow: 'hidden', height: h || 'auto' }}>
+      <div ref={inner} style={{ transform: `scale(${scale})`, transformOrigin: 'top left', width: 1123 }}>{children}</div>
     </div>
   )
 }
