@@ -13,7 +13,6 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Accounts from './pages/Accounts'
 import { MasterScreen, CommandCenter, Contractors, Monitoring, InventoryScreen, AlarmsScreen } from './pages/Screens'
-import SearchPage from './pages/SearchPage'
 import { BuildingMaintenance, Snaglist, LeakagesCompensations, PaymentTracking, DlpPqa, Reports, ServiceRequests, BuildingsHub } from './pages/Screens'
 
 function Layout({ children }) { return <AppShell>{children}</AppShell> }
@@ -44,7 +43,6 @@ function AppRoutes() {
         <Route path="/command" element={<ProtectedRoute roles={STAFF}><Layout><CommandCenter /></Layout></ProtectedRoute>} />
         <Route path="/start" element={<ProtectedRoute roles={STAFF}><Layout><Start /></Layout></ProtectedRoute>} />
         <Route path="/csat" element={<ProtectedRoute roles={STAFF}><Layout><Csat /></Layout></ProtectedRoute>} />
-        <Route path="/search" element={<ProtectedRoute roles={STAFF}><Layout><SearchPage /></Layout></ProtectedRoute>} />
         <Route path="/master" element={<ProtectedRoute roles={STAFF}><Layout><BuildingsHub start="master" /></Layout></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute roles={STAFF}><Layout><Reports /></Layout></ProtectedRoute>} />
         <Route path="/accounts" element={<ProtectedRoute roles={['admin']}><Layout><Accounts /></Layout></ProtectedRoute>} />
