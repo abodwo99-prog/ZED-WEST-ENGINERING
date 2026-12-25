@@ -14,13 +14,10 @@ import MonthlyReport from './MonthlyReport'
 import Building360 from './Building360'
 import Forecast from './Forecast'
 import ExportData from './ExportData'
-import { MorningBrief, Aging, Engineer360, TomorrowAssignment, ClosureQuality, RepeatWatch, DecisionQueue, PriorityBoard, Unit360, Readiness } from './CommandCenter'
+import { Aging, Engineer360, TomorrowAssignment, ClosureQuality, RepeatWatch, DecisionQueue, Unit360, Readiness } from './CommandCenter'
 import Quotations from './Quotations'
 import Tracker from './Tracker'
-import Todo from './Todo'
-import Notifications from './Notifications'
 import { MasterForm, MasterPrint } from './MasterEntry'
-import FollowupLog from './FollowupLog'
 import { ExceptionInbox, MaterialLedger, PipelineView, BreachReasons, ReviewQueue, AuditHistory, ActivityInvoices } from './Batch3'
 
 export const BuildingMaintenance = ({ embedded = false }) => (
@@ -50,9 +47,7 @@ export const Reports = () => (
     tabs={[
       { key: 'all', label: 'تقارير الشاشات', render: () => <ScreenReports /> },
       { key: 'fm', label: 'التقرير الشهري', render: () => <MonthlyReport /> },
-      { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
       { key: 'ex', label: 'تصدير البيانات', render: () => <ExportData /> },
-      { key: 'fc', label: 'توقع المخاطر وخطة بكرة', render: () => <Forecast /> },
     ]}
   />
 )
@@ -84,7 +79,6 @@ export const PaymentTracking = () => (
       { key: 'pay', label: 'طلبات الدفع', render: () => <PaymentsPage /> },
       { key: 'quotes', label: 'عروض الأسعار', render: () => <Quotations /> },
       { key: 'tracker', label: 'التراكر', render: () => <Tracker /> },
-      { key: 'fu', label: 'سجل المتابعة', render: () => <FollowupLog /> },
     ]}
   />
 )
@@ -103,32 +97,25 @@ export const MasterScreen = ({ embedded = false }) => (
 export const DlpPqa = () => <CaseTracker kinds={['dlp', 'pqa']} title="الضمان والجودة" subtitle="طلبات DLP و PQA من الأقسام التانية" />
 export const ServiceRequests = () => <CaseTracker kinds={['sr']} title="طلبات الخدمة" subtitle="طلبات الخدمة من العملاء والأقسام التانية" />
 
+const Stack = ({ children }) => <div style={{ display: 'grid', gap: 16 }}>{children}</div>
+
 export const CommandCenter = () => (
   <ScreenShell
     title="مركز التشغيل"
-    subtitle="ملخص الصباح وأعمار الشغل وأداء الفريق وتوزيع بكرة"
+    subtitle="أعمار الشغل وأداء الفريق وخطة بكرة"
     tabs={[
-      { key: 'brief', label: 'ملخص الصباح', render: () => <MorningBrief /> },
-      { key: 'aging', label: 'أعمار الشغل', render: () => <Aging /> },
+      { key: 'aging', label: 'أعمار الشغل والتأخير', render: () => <Stack><Aging /><PipelineView /><BreachReasons /></Stack> },
       { key: 'team', label: 'المهندسين والفنيين', render: () => <Engineer360 /> },
-      { key: 'assign', label: 'توزيع بكرة', render: () => <TomorrowAssignment /> },
+      { key: 'plan', label: 'خطة بكرة وتوقع المخاطر', render: () => <Stack><Forecast /><TomorrowAssignment /></Stack> },
       { key: 'quality', label: 'جودة القفل', render: () => <ClosureQuality /> },
       { key: 'repeat', label: 'الأماكن المتكررة', render: () => <RepeatWatch /> },
-      { key: 'prio', label: 'لوحة الأولويات', render: () => <PriorityBoard /> },
-      { key: 'dec', label: 'قرارات معلّقة', render: () => <DecisionQueue /> },
-      { key: 'todo', label: 'المهام', render: () => <Todo /> },
-      { key: 'notif', label: 'رسائل المتابعة', render: () => <Notifications /> },
+      { key: 'dec', label: 'قرارات ومراجعة الحالات', render: () => <Stack><DecisionQueue /><ReviewQueue /></Stack> },
       { key: 'unit', label: 'ملف وحدة', render: () => <Unit360 /> },
       { key: 'b360', label: 'ملف المباني', render: () => <Building360 /> },
-      { key: 'fc', label: 'توقع المخاطر وخطة بكرة', render: () => <Forecast /> },
-      { key: 'pipe', label: 'خط سير الشغل', render: () => <PipelineView /> },
-      { key: 'breach', label: 'أسباب التأخير', render: () => <BreachReasons /> },
-      { key: 'review', label: 'مراجعة الحالات', render: () => <ReviewQueue /> },
-      { key: 'exc', label: 'صندوق الاستثناءات', render: () => <ExceptionInbox /> },
+      { key: 'exc', label: 'جودة البيانات', render: () => <Stack><ExceptionInbox /><Readiness /></Stack> },
       { key: 'mat', label: 'دفتر الخامات', render: () => <MaterialLedger /> },
       { key: 'act', label: 'النشاط وتقادم الفواتير', render: () => <ActivityInvoices /> },
       { key: 'audit', label: 'سجل التعديلات', render: () => <AuditHistory /> },
-      { key: 'ready', label: 'جاهزية البيانات', render: () => <Readiness /> },
     ]}
   />
 )

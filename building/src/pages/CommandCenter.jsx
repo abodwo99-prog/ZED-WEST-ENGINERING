@@ -25,45 +25,6 @@ function Tile({ label, value, to, bad }) {
 const Grid = ({ children, min = 150 }) => <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit,minmax(${min}px,1fr))`, gap: 10, marginBottom: 12 }}>{children}</div>
 const H = ({ children }) => <div style={{ fontWeight: 800, margin: '14px 0 8px' }}>{children}</div>
 
-export function MorningBrief() {
-  const [b, err] = useRpc('morning_brief')
-  if (!b) return <Wait err={err} />
-  const a = b.attendance
-  return (
-    <div>
-      <H>{`ملخص النهارده — ${b.date}`}</H>
-      <Grid>
-        <Tile label="PPM النهارده (تم / الكل)" value={`${b.ppm_today.done}/${b.ppm_today.total}`} to="/maintenance" />
-        <Tile label="PPM متأخر" value={b.ppm_late} bad={b.ppm_late > 0} to="/maintenance" />
-        <Tile label="CM مفتوح" value={b.cm_open} to="/maintenance" />
-        <Tile label="CM متأخر" value={b.cm_late} bad={b.cm_late > 0} to="/maintenance" />
-        <Tile label="CM ميعاده النهارده" value={b.cm_due_today} to="/maintenance" />
-        <Tile label="حالات ميعادها جه" value={b.cases_due} bad={b.cases_due > 0} to="/service-requests" />
-        <Tile label="حالات محتاجة تحقق" value={b.cases_to_verify} to="/service-requests" />
-        <Tile label="أوامر مقاولين مفتوحة" value={b.wo_open} to="/snaglist" />
-        <Tile label="أوامر من غير متابعة النهارده" value={b.wo_no_update} bad={b.wo_no_update > 0} to="/snaglist" />
-        <Tile label="مدفوعات متأخرة" value={b.pay_late} bad={b.pay_late > 0} to="/payments" />
-        <Tile label="مخزون تحت الحد" value={b.inv_low} bad={b.inv_low > 0} to="/inventory" />
-      </Grid>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 10 }}>
-        <div className="card card-pad">
-          <b>الحضور النهارده</b>
-          <div style={{ fontSize: 13, marginTop: 6 }}>{`موجود ${a.present} — غايب ${a.absent} — إجازة ${a.leave} — لسه ما اتسجلش ${Math.max(0, a.unmarked)}`}</div>
-        </div>
-        <div className="card card-pad">
-          <b>الدوران الأسبوع ده</b>
-          {b.rotation.length === 0 && <div className="muted" style={{ fontSize: 13 }}>مفيش دوران متسجل</div>}
-          {b.rotation.map(r => <div key={r.name} style={{ fontSize: 13 }}>{`${r.name} ← مبنى ${r.building}`}</div>)}
-        </div>
-        <div className="card card-pad">
-          <b>إمبارح</b>
-          <div style={{ fontSize: 13, marginTop: 6 }}>{`CM اتقفل ${b.yesterday.cm_closed} — PPM اتنفذ ${b.yesterday.ppm_done} — جولات مرور ${b.yesterday.walks}`}</div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 const SRC = { cm: 'شغلانات CM', case: 'الحالات', wo: 'أوامر المقاولين', pay: 'المدفوعات' }
 const BUCKETS = [['d0', 'أقل من 3 أيام'], ['d3', '3 – 7 أيام'], ['d8', '8 – 14 يوم'], ['d15', '15 – 30 يوم'], ['d30', 'أكتر من 30 يوم']]
 export function Aging() {
@@ -211,24 +172,6 @@ export function DecisionQueue() {
           <div className="card card-pad" style={{ marginBottom: 6, fontSize: 13 }}>
             <span className="badge pending">{r.type}</span>{` ${r.ref} — ${r.label} — `}<b>{r.why}</b>
             <span className="muted">{` — من ${Math.max(0, Math.floor((Date.now() - new Date(r.since).getTime()) / 86400000))} يوم`}</span>
-          </div>
-        </Link>
-      ))}
-    </div>
-  )
-}
-
-export function PriorityBoard() {
-  const [rows, err] = useRpc('priority_board')
-  if (!rows) return <Wait err={err} />
-  return (
-    <div>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>أهم 25 بند محتاجين تحرك دلوقتي عبر كل الأقسام، مترتبين بدرجة الأولوية (التأخير ونوع الشغل).</div>
-      {rows.length === 0 && <div className="card card-pad muted">مفيش حاجة متأخرة</div>}
-      {rows.map((r, i) => (
-        <Link key={i} to={r.to} style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="card card-pad" style={{ marginBottom: 6, fontSize: 13, display: 'flex', gap: 10, alignItems: 'center' }}>
-            <b style={{ minWidth: 36 }}>{r.score}</b><span className="badge pending">{r.src}</span><span style={{ flex: 1 }}>{r.label}</span><span className="muted">{r.why}</span>
           </div>
         </Link>
       ))}
