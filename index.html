@@ -55,14 +55,40 @@
     try{
       var P=new URLSearchParams(location.search),qp=P.get('qp'),qb=P.get('qb');
       if(qp===null&&qb===null)return;
-      document.getElementById('cm').style.display='none';
+      var cm=document.getElementById('cm');cm.style.display='none';
       var ok=function(v){return v!==null&&/^([a-f0-9]{64}|0)$/.test(v)};
       var go=function(id,dir,v){var a=document.getElementById(id);if(!ok(v)){a.style.display='none';return null}
         var u='./'+dir+'/'+(v!=='0'?'?qr='+v:'');a.href=u;return u};
       var up=go('cp','paid',qp),ub=go('cb','building',qb);
-      var only=up&&!ub?up:(ub&&!up?ub:null);
-      if(only){location.replace(only);return}
-      document.querySelector('.grid').style.gridTemplateColumns=(up&&ub)?'':'1fr';
+      var grid=document.querySelector('.grid');
+      var done=function(mgmt){
+        cm.style.display=mgmt?'':'none';
+        var n=(up?1:0)+(ub?1:0)+(mgmt?1:0);
+        if(n===1&&!mgmt){location.replace(up||ub);return}
+        grid.style.gridTemplateColumns=n>1?'':'1fr';grid.style.visibility='';
+      };
+      // الإدارة والتكاليف تابعة لحسابات المباني: الكارت يظهر من البوابة بس لمن عنده صلاحية فيها
+      if(!ok(qb)){done(false);return}
+      grid.style.visibility='hidden';
+      var finished=false,finish=function(m){if(!finished){finished=true;done(m)}};
+      setTimeout(function(){finish(true)},8000);   // النت بطيء: اعرض الكارت، والصلاحيات بتتطبق جوه
+      var load=function(src){return new Promise(function(res,rej){var t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)})};
+      load('./management/vendor/supabase.js').then(async function(){
+        var sb=window.supabase.createClient('https://aoutyafrchecgpafsdnf.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvdXR5YWZyY2hlY2dwYWZzZG5mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNTMzNDEsImV4cCI6MjEwNzkyOTM0MX0.b6DwnZxaJCNf87Xk40_tjCd8xqcRmHMK_ElP9Q58B9Q'); // مشروع المباني (المفتاح العام)
+        if(qb!=='0'){
+          await sb.auth.signOut({scope:'local'});
+          var r=await sb.rpc('qr_login',{p_token:qb});if(r.error)throw r.error;
+          var row=Array.isArray(r.data)?r.data[0]:r.data;
+          var v=await sb.auth.verifyOtp({email:row.email,token:row.otp,type:'magiclink'});
+          if(v.error)v=await sb.auth.verifyOtp({email:row.email,token:row.otp,type:'email'});
+          if(v.error)throw v.error;
+        }
+        var s=(await sb.auth.getSession()).data.session;
+        if(!s){finish(true);return}   // من غير كود ولا جلسة: شاشة دخول القسم هتطلب الباسورد
+        var p=await sb.from('profiles').select('role,active').eq('id',s.user.id).single();if(p.error)throw p.error;
+        var a=await sb.from('mgmt_access').select('section').eq('user_id',s.user.id);if(a.error)throw a.error;
+        finish(p.data.active&&(p.data.role==='admin'||a.data.length>0));
+      }).catch(function(){finish(true)});
     }catch(e){}
   })();
 </script>
