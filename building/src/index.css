@@ -880,3 +880,10 @@ body{background:transparent !important;}
 /* شعار نصي طويل — أصغر شوية */
 .login-logos .zw-logo{font-size:15px;}
 .brand-logos .zw-logo{font-size:10.5px;}
+
+/* شاشة الدخول على الموبايل: اسم القسم طويل، فيتحط تحت لوجو ORA بدل جنبه */
+@media(max-width:520px){
+  .login-logos{flex-direction:column;gap:10px;}
+  .login-logos .login-sep{display:none;}
+  .login-logos .zw-logo{font-size:13px;max-width:100%;}
+}
