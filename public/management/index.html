@@ -1536,7 +1536,7 @@ let mTy='e',mts=[],unC=[],mXAll=false,mPh='Phase 1A Tower',mTw=null,mF='all',mQ=
 
 const mem={get(){try{return JSON.parse(localStorage.getItem('todoF')||'{}')}catch(e){return{}}},set(){try{localStorage.setItem('todoF',JSON.stringify({fp,fo,mode,ws}))}catch(e){}}};
 let ws=null;
-({fp=fp,fo=fo,mode=mode,ws=ws}=mem.get());if(ws&&!['ZED West','SilverSands','General'].includes(ws))ws=null;
+((v)=>{let keep=false;try{keep=sessionStorage.getItem('zw_keep')==='1';sessionStorage.removeItem('zw_keep')}catch(e){}if(!keep){delete v.mode;delete v.ws}({fp=fp,fo=fo,mode=mode,ws=ws}=v)})(mem.get());if(ws&&!['ZED West','SilverSands','General'].includes(ws))ws=null;
 
 /* ---------- To-Do ---------- */
 function match(t){

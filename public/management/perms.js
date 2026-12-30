@@ -24,15 +24,9 @@
     st.textContent = (hide.length || ro.length) ? `${hide.concat(ro).join(',')}{display:none!important}` : '';
   }
 
-  // دخول من البوابة: توكن الخدمات المدفوعة محفوظ من صفحة الأقسام
-  function withQr(base) {
-    let t = null; try { t = sessionStorage.getItem('zw_qp'); } catch (e) {}
-    return t && /^[a-f0-9]{64}$/.test(t) && base.startsWith('../paid/') ? base.replace('#', '?qr=' + t + '#') : base;
-  }
-
   function nav() {
     const groups = Object.entries(LINKS).filter(([k]) => can(k));
-    const html = groups.map(([, [title, base, items]]) => `<details class="opsg"><summary>${esc(title)}</summary>${items.map(([p, t]) => `<a href="${withQr(base)}${p}">${esc(t)}</a>`).join('')}</details>`).join('')
+    const html = groups.map(([, [title, base, items]]) => `<details class="opsg"><summary>${esc(title)}</summary>${items.map(([p, t]) => `<a href="${base}${p}">${esc(t)}</a>`).join('')}</details>`).join('')
       + (S.admin ? '<button type="button" class="opsu">المستخدمين والصلاحيات</button>' : '');
     for (const sel of ['#side .snav', '#hSide .hsn']) {
       const host = document.querySelector(sel); if (!host || host.querySelector('.opsbox') || !html) continue;
