@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Projects Dashboard – Sign in</title><link rel="stylesheet" href="./fonts/fonts.css">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 75% 10%,#2C3D66,#14213D 55%,#0F1A33);font-family:'Tajawal',Tahoma,sans-serif;color:#14213D}
+.card{width:min(380px,100%);background:#F7F3EA;border-radius:22px;padding:28px 24px}h1{font:800 20px 'Cairo',sans-serif;text-align:center;margin:0 0 18px}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}input{width:100%;font-size:16px;padding:12px;border:1px solid #D7CFBE;border-radius:12px;direction:ltr}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;background:#14213D;color:#E3B54A;font:700 15px 'Cairo',sans-serif;cursor:pointer}p{color:#B5362C;font-size:13px;text-align:center}a{display:block;text-align:center;color:#5B6478;font-size:13px}</style></head>
+<body><form class="card" id="f"><h1>الإدارة والتكاليف</h1>
+<label for="u">اسم المستخدم</label><input id="u" autocomplete="username" required>
+<label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required>
+<button>دخول</button><p id="e"></p><a href="../">كل الأقسام</a></form>
+<script src="./vendor/supabase.js"></script><script src="./ora-cloud.js"></script>
+<script>
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=document.getElementById('u').value.trim().toLowerCase();
+  const {error}=await window.oraCloud.sb.auth.signInWithPassword({email:u.includes('@')?u:u+'@orasys.com',password:document.getElementById('p').value});
+  if(error)document.getElementById('e').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';else location.replace('./index.html')};
+</script></body></html>
