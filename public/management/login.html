@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="./skin.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Projects Dashboard – Sign in</title>
@@ -31,8 +32,8 @@ button[disabled]{opacity:.6;cursor:default}
 .foot a{color:inherit}
 </style>
 <link rel="stylesheet" href="./lang.css">
-<link rel="stylesheet" href="./lang.css">
-<link rel="stylesheet" href="./lang.css">
+
+
 </head>
 <body>
 <form class="card" id="f" autocomplete="on">
@@ -49,4 +50,5 @@ button[disabled]{opacity:.6;cursor:default}
 document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=document.getElementById('u').value.trim().toLowerCase();
   const {error}=await window.oraCloud.sb.auth.signInWithPassword({email:u.includes('@')?u:u+'@orasys.com',password:document.getElementById('p').value});
   if(error)document.getElementById('e').textContent='Wrong username or password';else location.replace('./index.html')};
-</script><script src="./lang.js"></script><script src="./lang.js"></script><script src="./lang.js"></script></body></html>
+</script><script src="./lang.js"></script><link rel="stylesheet" href="./theme.css"><script src="./theme.js"></script>
+</body></html>
