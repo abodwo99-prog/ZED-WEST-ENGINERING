@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f0d0b">
+<title>Ora Engineering Department</title><link rel="stylesheet" href="./fonts/fonts.css">
+<style>*{box-sizing:border-box}html{background:#0f0d0b}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;font-family:'Tajawal',system-ui,sans-serif;color:#fffdf8}
+body::before{content:'';position:fixed;inset:-30px;z-index:-2;background:url(./img/bg.jpg) center/cover;filter:blur(4px)}body::after{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,13,11,.50),rgba(15,13,11,.78))}
+.card{width:min(400px,100%);padding:30px 26px;border-radius:22px;background:linear-gradient(160deg,rgba(255,253,248,.09),rgba(255,253,248,.03));border:1px solid rgba(255,253,248,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center}
+.logo{height:42px}.t{font:700 17px 'Tajawal',sans-serif;letter-spacing:.04em;margin-top:18px}.s{color:#b0ada6;font-size:13px;margin-top:4px}
+.chip{display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;background:rgba(245,138,75,.12);border:1px solid rgba(245,138,75,.35);color:#ffd9bf;font-size:11px;font-weight:700;direction:ltr}
+h1{font-size:18px;font-weight:500;margin:24px 0 8px}label{display:block;text-align:start;font-size:12px;font-weight:700;color:#b0ada6;margin:12px 0 6px}
+input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid rgba(255,253,248,.12);background:rgba(255,253,248,.06);color:#fffdf8;direction:ltr}input:focus{outline:0;border-color:#f58a4b;box-shadow:0 0 0 3px rgba(245,138,75,.22)}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#fb9a5e,#ef7b3c);color:#1a120c;font:700 15px 'Tajawal',sans-serif;cursor:pointer}
+p{color:#ffaaa1;font-size:13px}a{display:block;color:#b0ada6;font-size:13px;margin-top:6px}</style></head>
+<body><form class="card" id="f">
+<img class="logo" src="./img/ora-ivory.png" alt="ORA">
+<div class="t">Ora Engineering Department</div><div class="s">Management &amp; Cost</div><span class="chip">OPM — Ora Property Management</span>
+<h1>تسجيل الدخول</h1>
+<label for="u">اسم المستخدم</label><input id="u" autocomplete="username" required>
+<label for="p">الباسورد</label><input id="p" type="password" autocomplete="current-password" required>
+<button>دخول</button><p id="e"></p><a href="../">كل الأقسام</a></form>
+<script src="./vendor/supabase.js"></script><script src="./ora-cloud.js"></script>
+<script>
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=document.getElementById('u').value.trim().toLowerCase();
+  const {error}=await window.oraCloud.sb.auth.signInWithPassword({email:u.includes('@')?u:u+'@orasys.com',password:document.getElementById('p').value});
+  if(error)document.getElementById('e').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';else location.replace('./index.html')};
+</script></body></html>
