@@ -1,0 +1,21 @@
+/* زرار اللغة */
+.langb{flex:none;width:36px!important;height:36px;margin:0 6px!important;padding:0!important;border-radius:11px;border:1px solid currentColor;background:transparent!important;color:inherit!important;font:800 12.5px 'Cairo',Tahoma,sans-serif;cursor:pointer;opacity:.85}
+#f .langb{position:absolute;top:14px;inset-inline-end:14px}
+#f{position:relative}
+.card{position:relative}
+#f{padding-top:62px!important}
+html[dir=rtl] :is(.hhero,.dban,.hpb){direction:ltr}
+html[dir=rtl] :is(.hhero,.dban,.hpb) :is(p,h1,h2,small){direction:rtl}
+html[dir=rtl] :is(.wsbar #wsName,.wsbar #toHome){white-space:nowrap}
+@media(max-width:640px){body .wsbar #wsPg{display:none}}
+html[dir=rtl] #homeV .hhtx :is(.hhk,.hh1,.hsub2,.hsub2 i){direction:rtl}
+html[dir=rtl] .hsub2 i{display:block}
+html[dir=rtl] .dban .dchip{direction:rtl}
+html[dir=rtl] #homeV .hsub2{font-style:normal;line-height:1.7}
+.skinb{flex:none;width:36px;height:36px;margin:0 4px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid currentColor;background:transparent!important;color:inherit!important;cursor:pointer;opacity:.85}
+#f .skinb{position:absolute;top:14px;inset-inline-start:14px}
+.stg{display:none}
+@media(min-width:1000px){body.ws #side .stg{display:flex;justify-content:center;gap:8px;margin:0 0 10px;flex:none;color:#fff}
+ html[data-skin=zw] body.ws #side .stg{color:var(--ink)}
+ body.ws #side .stg button{width:36px!important;height:34px;margin:0!important;justify-content:center;border:1px solid currentColor!important;color:inherit!important}}
+@media(min-width:1000px){body.ws #side .stg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}}

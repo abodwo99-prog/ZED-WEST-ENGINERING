@@ -1,25 +1,54 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f0d0b">
-<title>Ora Engineering Department</title><link rel="stylesheet" href="./fonts/fonts.css">
-<style>*{box-sizing:border-box}html{background:#0f0d0b}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;font-family:'Tajawal',system-ui,sans-serif;color:#fffdf8}
-body::before{content:'';position:fixed;inset:-30px;z-index:-2;background:url(./img/bg.jpg) center/cover;filter:blur(4px)}body::after{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,13,11,.50),rgba(15,13,11,.78))}
-.card{width:min(400px,100%);padding:30px 26px;border-radius:22px;background:linear-gradient(160deg,rgba(255,253,248,.09),rgba(255,253,248,.03));border:1px solid rgba(255,253,248,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center}
-.logo{height:42px}.t{font:700 17px 'Tajawal',sans-serif;letter-spacing:.04em;margin-top:18px}.s{color:#b0ada6;font-size:13px;margin-top:4px}
-.chip{display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;background:rgba(245,138,75,.12);border:1px solid rgba(245,138,75,.35);color:#ffd9bf;font-size:11px;font-weight:700;direction:ltr}
-h1{font-size:18px;font-weight:500;margin:24px 0 8px}label{display:block;text-align:start;font-size:12px;font-weight:700;color:#b0ada6;margin:12px 0 6px}
-input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid rgba(255,253,248,.12);background:rgba(255,253,248,.06);color:#fffdf8;direction:ltr}input:focus{outline:0;border-color:#f58a4b;box-shadow:0 0 0 3px rgba(245,138,75,.22)}
-button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#fb9a5e,#ef7b3c);color:#1a120c;font:700 15px 'Tajawal',sans-serif;cursor:pointer}
-p{color:#ffaaa1;font-size:13px}a{display:block;color:#b0ada6;font-size:13px;margin-top:6px}</style></head>
-<body><form class="card" id="f">
-<img class="logo" src="./img/ora-ivory.png" alt="ORA">
-<div class="t">Ora Engineering Department</div><div class="s">Management &amp; Cost</div><span class="chip">OPM — Ora Property Management</span>
-<h1>تسجيل الدخول</h1>
-<label for="u">اسم المستخدم</label><input id="u" autocomplete="username" required>
-<label for="p">الباسورد</label><input id="p" type="password" autocomplete="current-password" required>
-<button>دخول</button><p id="e"></p><a href="../">كل الأقسام</a></form>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./skin.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Projects Dashboard – Sign in</title>
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<meta name="theme-color" content="#14213D">
+<link rel="stylesheet" href="./fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 75% 10%,#2C3D66,#14213D 55%,#0F1A33);font-family:'Tajawal',Tahoma,sans-serif;color:#14213D}
+.card{width:min(380px,100%);background:#F7F3EA;border-radius:22px;padding:28px 24px 24px;box-shadow:0 24px 60px #0007}
+.logo{width:210px;display:block;margin:0 auto 14px}
+h1{font:800 22px 'Cairo',Tahoma,sans-serif;text-align:center;margin:6px 0 2px}
+.sub{text-align:center;color:#5B6478;font-size:14px;margin:0 0 20px}
+label{display:block;font:700 13px 'Cairo',Tahoma,sans-serif;margin:12px 0 6px}
+input{width:100%;font:500 16px 'Tajawal',Tahoma,sans-serif;padding:12px 14px;border:1px solid #D7CFBE;border-radius:12px;background:#fff;color:#14213D}
+input:focus{outline:2px solid #C9A227;border-color:#C9A227}
+button{width:100%;margin-top:20px;border:0;border-radius:12px;padding:13px;background:#14213D;color:#E9CF73;font:800 16px 'Cairo',Tahoma,sans-serif;cursor:pointer}
+button[disabled]{opacity:.6;cursor:default}
+.err{min-height:20px;margin:12px 0 0;color:#B3261E;font-size:14px;text-align:center}
+.foot{text-align:center;color:#8E9BB8;font-size:12px;margin-top:16px}
+.logos{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr;margin:0 0 16px;color:#14213D}
+.logos i{display:block;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.logos .o{width:74px;aspect-ratio:300/165;-webkit-mask-image:url(./img/ora-ivory.png);mask-image:url(./img/ora-ivory.png)}
+.logos .z{width:160px;aspect-ratio:377/52;-webkit-mask-image:url(./img/zed-zayed.svg);mask-image:url(./img/zed-zayed.svg)}
+.logos b{width:1px;height:28px;background:#D7CFBE}
+.foot a{color:inherit}
+</style>
+<link rel="stylesheet" href="./lang.css">
+
+
+</head>
+<body>
+<form class="card" id="f" autocomplete="on">
+  <div class="logos" role="img" aria-label="ORA · ZED ZAYED"><i class="o"></i><b></b><i class="z"></i></div>
+  <h1>Projects Dashboard</h1>
+  <p class="sub">Sign in to continue</p>
+  <label for="u">Username or email</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+  <button>Sign in</button><p class="err" id="e"></p>
+  <p class="foot"><a href="../">All sections</a></p>
+</form>
 <script src="./vendor/supabase.js"></script><script src="./ora-cloud.js"></script>
 <script>
 document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=document.getElementById('u').value.trim().toLowerCase();
   const {error}=await window.oraCloud.sb.auth.signInWithPassword({email:u.includes('@')?u:u+'@orasys.com',password:document.getElementById('p').value});
-  if(error)document.getElementById('e').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';else location.replace('./index.html')};
-</script></body></html>
+  if(error)document.getElementById('e').textContent='Wrong username or password';else location.replace('./index.html')};
+</script><script src="./lang.js"></script><link rel="stylesheet" href="./theme.css"><script src="./theme.js"></script>
+</body></html>

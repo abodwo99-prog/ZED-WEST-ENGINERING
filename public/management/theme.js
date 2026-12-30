@@ -1,8 +1,9 @@
 /* نفس ثيم النظام (dark الافتراضي / light) وبيتقرا من نفس الاختيار المحفوظ */
-(function(){var t='dark';try{t=localStorage.getItem('zw_theme')==='light'?'light':'dark'}catch(e){}document.documentElement.setAttribute('data-theme',t);
+(function(){if(document.documentElement.getAttribute('data-skin')!=='zw')return;var t='dark';try{t=localStorage.getItem('zw_theme')==='light'?'light':'dark'}catch(e){}document.documentElement.setAttribute('data-theme',t);
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#f8f3ea':'#0f0d0b';})();
 /* ألوان الداشبورد الأصلية مكتوبة جوه الستايل (كحلي/دهبي/أبيض): بنحوّلها لألوان النظام وقت التحميل */
 (function () {
+  if(document.documentElement.getAttribute('data-skin')!=='zw')return;
   var dark = document.documentElement.getAttribute('data-theme') !== 'light';
   function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m, h = 0, s = 0;
     if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; } return [h, s, l]; }
