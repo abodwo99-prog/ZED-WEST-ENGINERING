@@ -13,3 +13,26 @@ html:root[data-skin=zw] body::before{content:''!important;display:block!importan
 html:root[data-skin=zw] body::after{content:''!important;display:block!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1!important;pointer-events:none;background:linear-gradient(180deg,rgba(15,13,11,.70),rgba(15,13,11,.88))!important}
 html:root[data-skin=zw][data-theme=light] body::after{background:linear-gradient(180deg,rgba(246,240,230,.80),rgba(246,240,230,.92))!important}
 html:root[data-skin=zw] :is(#homeV,.hshell,.hmain,.main,main,.wrap){background:transparent!important}
+
+/* ---------- لوجو ZED WEST وشريط العنوان زي النظام ---------- */
+.zw-logo{display:inline-flex;align-items:center;gap:.22em;direction:ltr;font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:.02em;line-height:1;color:var(--ink);white-space:nowrap}
+.zw-mark{display:inline-block;width:.86em;height:.86em;background:currentColor;-webkit-mask:url(./img/zed-mark.png) center/contain no-repeat;mask:url(./img/zed-mark.png) center/contain no-repeat}
+.zbrand{display:inline-flex!important;align-items:center;gap:8px;direction:ltr;font-size:12px}
+.zbrand img{height:22px;width:auto}
+.zbrand>i{width:1px;height:20px;background:var(--line)}
+.zbrand b{font:700 12px 'Montserrat',sans-serif;color:var(--ink)}
+html[data-theme=light] :is(.zbrand img,img.oralogo){filter:brightness(0) opacity(.8)}
+html:root[data-skin=zw] img.oralogo{height:auto;width:64px}
+html:root[data-skin=zw] :is(.hpn,.dbt,.sbrand) .zw-logo{font-size:30px}
+html:root[data-skin=zw] .sbrand .zw-logo{font-size:22px;justify-content:center;display:flex}
+/* من غير صور ولا رسومات خلفية على الكروت: زجاج النظام بس */
+html:root[data-skin=zw] body :is(.hero,.dh,.hpb,.dban,.pphero,.hhimg,#homeV,#side){background-image:none!important}
+html:root[data-skin=zw] body :is(.hpb,.dban,.hero,.pphero){background-color:rgba(255,253,248,.05)!important}
+html:root[data-skin=zw] body :is(.hpb,.dban)::after,html:root[data-skin=zw] body #side::after{display:none!important}
+html:root[data-skin=zw] body #ocUndo{background:rgba(32,26,21,.92)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:root[data-skin=zw] body .zw-logo{display:inline-flex!important}
+html:root[data-skin=zw] body .sbrand .zw-logo{display:flex!important}
+html:root[data-skin=zw] body #tabs button:not(.on),html:root[data-skin=zw] body #tabs button:not(.on) svg{color:var(--mut)!important}
+@media(max-width:640px){html:root[data-skin=zw] body .wsbar .pill,html:root[data-skin=zw] body #wsPg{display:none!important}}
+html:root[data-skin=zw] body #toHome{white-space:nowrap}
+html:root[data-skin=zw] body .hpn .zw-logo{font-size:28px!important}
