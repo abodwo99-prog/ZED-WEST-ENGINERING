@@ -1,0 +1,14 @@
+/* زرار اللغة */
+.langb{flex:none;width:36px!important;height:36px;margin:0 6px!important;padding:0!important;border-radius:11px;border:1px solid currentColor;background:transparent!important;color:inherit!important;font:800 12.5px 'Cairo',Tahoma,sans-serif;cursor:pointer;opacity:.85}
+#f .langb{position:absolute;top:14px;inset-inline-end:14px}
+#f{position:relative}
+.card{position:relative}
+#f{padding-top:62px!important}
+html[dir=rtl] :is(.hhero,.dban,.hpb){direction:ltr}
+html[dir=rtl] :is(.hhero,.dban,.hpb) :is(p,h1,h2,small){direction:rtl}
+html[dir=rtl] :is(.wsbar #wsName,.wsbar #toHome){white-space:nowrap}
+@media(max-width:640px){body .wsbar #wsPg{display:none}}
+html[dir=rtl] #homeV .hhtx :is(.hhk,.hh1,.hsub2,.hsub2 i){direction:rtl}
+html[dir=rtl] .hsub2 i{display:block}
+html[dir=rtl] .dban .dchip{direction:rtl}
+html[dir=rtl] #homeV .hsub2{font-style:normal;line-height:1.7}
