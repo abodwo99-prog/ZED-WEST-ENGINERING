@@ -36,3 +36,7 @@ html:root[data-skin=zw] body #tabs button:not(.on),html:root[data-skin=zw] body 
 @media(max-width:640px){html:root[data-skin=zw] body .wsbar .pill,html:root[data-skin=zw] body #wsPg{display:none!important}}
 html:root[data-skin=zw] body #toHome{white-space:nowrap}
 html:root[data-skin=zw] body .hpn .zw-logo{font-size:28px!important}
+/* الكمبيوتر: الكروت ماتركبش فوق البانر، ومن غير رسومات المباني والموجات */
+html:root[data-skin=zw] body.ws .krow{margin-top:14px!important}
+html:root[data-skin=zw] body.ws .dban{min-height:130px!important;padding-bottom:24px!important}
+html:root[data-skin=zw] body :is(.hsky,.hwave){display:none!important}
