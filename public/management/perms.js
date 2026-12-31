@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SECTIONS = [['tasks', 'المهام'], ['contracts', 'العقود'], ['prpo', 'PR / PO'], ['invoices', 'الفواتير'], ['ded', 'خصومات الإنشاء'], ['leak', 'التسريبات'], ['hvac', 'التكييف'], ['util', 'المرافق والعدادات'], ['opm', 'تقرير OPM'], ['paid', 'رابط الخدمات المدفوعة'], ['building', 'رابط صيانة المباني']];
-  const MODE = { todo: 'tasks', con: 'contracts', prpo: 'prpo', inv: 'invoices', ded: 'ded', leak: 'leak', hvac: 'hvac', util: 'util' };
+  const MODE = { todo: 'tasks', con: 'contracts', prpo: 'prpo', inv: 'invoices', acc: 'invoices', ded: 'ded', leak: 'leak', hvac: 'hvac', util: 'util' };
   const LINKS = {
     paid: ['الخدمات المدفوعة', '../paid/index.html#', [['/', 'لوحة التحكم'], ['/orders', 'طلبات الخدمة'], ['/leakage', 'تعويضات التسريبات'], ['/units', 'سجل الوحدات'], ['/unit-debts', 'مديونيات الوحدات'], ['/order-log', 'سجل الطلبات'], ['/capacity', 'الطاقة الاستيعابية'], ['/workers', 'العمال'], ['/reports', 'التقارير']]],
     building: ['صيانة المباني والأماكن العامة', '../building/index.html#', [['/', 'لوحة التحكم'], ['/command', 'مركز التشغيل'], ['/buildings', 'المباني'], ['/alarms', 'التنبيهات'], ['/snaglist', 'قائمة العيوب'], ['/inventory', 'حركة المستهلكات'], ['/contractors', 'المقاولين'], ['/leakages', 'تعويضات التسريبات'], ['/payments', 'متابعة الدفع'], ['/dlp-pqa', 'الضمان والجودة'], ['/service-requests', 'طلبات الخدمة'], ['/reports', 'التقارير']]]

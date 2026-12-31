@@ -216,7 +216,7 @@ body.home{padding-bottom:0}
 <header><div class="wrap">
 <button class="inst" id="instBtn" hidden>Install as desktop app</button>
 <div class="wsbar"><button id="sMenu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="toHome" type="button">‹ <span>Home</span></button><b id="wsName">ZED West</b><span id="wsPg"></span></div>
-<div class="main"><button id="mDash">Dashboard</button><button id="mTodo" class="on">To Do List</button><button id="mCon">Contracts</button><button id="mDed">Construction Deductions</button><button id="mPp">PR/PO Cycle</button><button id="mLk">Leakages</button><button id="mHv">HVAC</button><button id="mInv">Invoices</button><button id="mUt">Utilities</button></div>
+<div class="main"><button id="mDash">Dashboard</button><button id="mTodo" class="on">To Do List</button><button id="mCon">Contracts</button><button id="mDed">Construction Deductions</button><button id="mPp">PR/PO Cycle</button><button id="mLk">Leakages</button><button id="mHv">HVAC</button><button id="mInv">Invoices</button><button id="mAcc">Accrual</button><button id="mUt">Utilities</button></div>
 <p class="lbl" id="projLbl">Project</p>
 <div class="chips" id="projs"></div>
 <div id="ownWrap"><p class="lbl">Owner</p><div class="chips" id="owns"></div><div class="chips mems" id="mems" hidden></div></div>
@@ -253,7 +253,7 @@ body.home{padding-bottom:0}
 }
 </style>
 <aside id="side"><div class="sbrand" id="sBrand"></div>
-<nav class="snav"><button data-sm="dash"><svg viewBox="0 0 24 24" class="ic"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button><p class="ssec">Work</p><button data-sm="todo"><svg viewBox="0 0 24 24" class="ic"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>To Do List</span></button><p class="ssec">Contracts &amp; cost</p><button data-sm="con"><svg viewBox="0 0 24 24" class="ic"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>Contracts</span></button><button data-sm="prpo"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span>PR/PO Cycle</span></button><button data-sm="inv"><svg viewBox="0 0 24 24" class="ic"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span>Invoices</span></button><button data-sm="ded"><svg viewBox="0 0 24 24" class="ic"><path d="M12 4v16M5 20h14M6 7h12M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z"/></svg><span>Construction Deductions</span></button><p class="ssec">Operations</p><button data-sm="leak"><svg viewBox="0 0 24 24" class="ic"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Leakages</span></button><button data-sm="hvac"><svg viewBox="0 0 24 24" class="ic"><path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18"/><path d="M9 3l3 2 3-2M9 21l3-2 3 2"/></svg><span>HVAC</span></button><button data-sm="util"><svg viewBox="0 0 24 24" class="ic"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Utilities &amp; Meters</span></button><p class="ssec">Reports</p><button data-sm="opm"><svg viewBox="0 0 24 24" class="ic"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg><span>OPM Monthly Report</span></button><p class="ssec">Settings</p><button data-sm="data"><svg viewBox="0 0 24 24" class="ic"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg><span>Data &amp; backup</span></button></nav>
+<nav class="snav"><button data-sm="dash"><svg viewBox="0 0 24 24" class="ic"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button><p class="ssec">Work</p><button data-sm="todo"><svg viewBox="0 0 24 24" class="ic"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>To Do List</span></button><p class="ssec">Contracts &amp; cost</p><button data-sm="con"><svg viewBox="0 0 24 24" class="ic"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>Contracts</span></button><button data-sm="prpo"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span>PR/PO Cycle</span></button><button data-sm="inv"><svg viewBox="0 0 24 24" class="ic"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span>Invoices</span></button><button data-sm="acc"><svg viewBox="0 0 24 24" class="ic"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg><span>Accrual</span></button><button data-sm="ded"><svg viewBox="0 0 24 24" class="ic"><path d="M12 4v16M5 20h14M6 7h12M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z"/></svg><span>Construction Deductions</span></button><p class="ssec">Operations</p><button data-sm="leak"><svg viewBox="0 0 24 24" class="ic"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Leakages</span></button><button data-sm="hvac"><svg viewBox="0 0 24 24" class="ic"><path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18"/><path d="M9 3l3 2 3-2M9 21l3-2 3 2"/></svg><span>HVAC</span></button><button data-sm="util"><svg viewBox="0 0 24 24" class="ic"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Utilities &amp; Meters</span></button><p class="ssec">Reports</p><button data-sm="opm"><svg viewBox="0 0 24 24" class="ic"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg><span>OPM Monthly Report</span></button><p class="ssec">Settings</p><button data-sm="data"><svg viewBox="0 0 24 24" class="ic"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg><span>Data &amp; backup</span></button></nav>
 <button class="sback" id="sBack" type="button"><span class="oralogo" role="img" aria-label="ORA"></span><span>All projects</span></button></aside>
 <div id="sDim"></div>
 <nav id="tabs"><button data-tb="dash"><svg viewBox="0 0 24 24" class="ic"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button><button data-tb="todo"><svg viewBox="0 0 24 24" class="ic"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>To Do</span></button><button data-tb="inv"><svg viewBox="0 0 24 24" class="ic"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span>Invoices</span></button><button data-tb="prpo"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span>PR/PO</span></button><button data-tb="more"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button></nav>
@@ -899,6 +899,42 @@ body.ppm:not(.ppl) #iLc,body.ppm:not(.ppl) #iCtW{display:none}body.ppm:not(.ppl)
 #utilV .zt em{filter:none;color:var(--mut)}
 </style>
 <div id="ppV" hidden><div class="uc npg"><h3>PR/PO Cycle</h3><p>New page, separate from Construction Deductions. Waiting for what you want to track here.</p></div></div>
+<div id="accV" hidden>
+<div class="achd"><div><b>Accrual</b><span id="accSub"></span></div><div class="acx"><button type="button" id="accExpB">Export ▾</button><div id="accMenu" hidden><button type="button" data-ax="rev">Review</button><button type="button" data-ax="pdf">PDF</button><button type="button" data-ax="xl">Excel</button><button type="button" data-ax="ppt">PowerPoint</button></div></div></div>
+<div class="actabs"><button type="button" data-atab="open">Open accrual</button><button type="button" data-atab="spent">Spent by budget line</button></div>
+<div id="accOpen"><div class="actl" id="accTiles"></div><div class="acchips" id="accYears"></div><div class="acchips" id="accBud"></div><div class="acchips" id="accTypes"></div>
+<input id="accQ" type="search" dir="auto" autocomplete="off" placeholder="Search contractor, PR / PO, invoice no., budget line, description or unit">
+<div id="accList"></div><p class="hint">Accrual = work committed but not paid yet: PRs not turned into a PO, POs with no invoice, invoices awaiting payment (amount still open) and contract months not paid. Amounts incl. VAT.</p></div>
+<div id="accSpent" hidden><div class="acsel"><label><span>Year</span><select id="spY"></select></label><label><span>Month</span><select id="spM"></select></label></div><div class="actl" id="spTiles"></div><div id="spList"></div>
+<p class="hint">Every budget line is listed. Spent = the value deducted from the line (PO value, or PR value until a PO), counted in the month of the request date; contract-linked lines add the contract months. Amounts incl. VAT.</p></div>
+</div>
+<style>
+#accV{padding-bottom:90px;color:var(--ink)}
+.achd{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(90deg,#14213D,#1A2A4F);color:#fff;border-radius:16px;padding:12px 16px;margin:12px 0;border-bottom:3px solid #E5B83B}
+.achd b{display:block;font:800 21px/1.2 'Cairo',Tahoma,sans-serif}.achd span{font-size:13px;opacity:.8}
+.acx{position:relative}.acx>button{background:#E5B83B;color:#14213D;border:0;border-radius:10px;padding:9px 14px;font:800 14px 'Cairo',Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
+#accMenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.2);min-width:150px;overflow:hidden}
+#accMenu[hidden]{display:none}#accMenu button{display:block;width:100%;background:none;border:0;padding:10px 14px;text-align:start;color:var(--ink);font:700 14px 'Cairo',Tahoma,sans-serif;cursor:pointer}
+.actabs{display:flex;gap:8px;margin-bottom:10px}.actabs button{flex:1;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink);border-radius:12px;padding:10px;font:800 14px 'Cairo',Tahoma,sans-serif;cursor:pointer}
+.actabs button.on{background:#14213D;border-color:#14213D;color:#fff}
+.actl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.act{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:10px;min-width:0}.act.tot{border-inline-start:5px solid #C9A227}
+.act span{font-weight:800;font-size:12.5px}.act>b{display:block;font:800 clamp(14px,4.2vw,26px)/1.3 'Cairo',Tahoma,sans-serif;overflow-wrap:anywhere}.act small{display:block;color:var(--mut);font-size:11.5px}.act small span{font-weight:600;font-size:11.5px}
+.acchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#accQ{width:100%;margin:4px 0 8px;padding:11px 12px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink);font:inherit}
+.ach{display:flex;justify-content:space-between;gap:8px;margin:16px 0 6px;font:800 16px 'Cairo',Tahoma,sans-serif;border-bottom:2px solid #C9A227;padding-bottom:4px}
+.acl h5{display:flex;justify-content:space-between;gap:8px;margin:10px 0 4px;font:800 13.5px 'Cairo',Tahoma,sans-serif;color:var(--mut)}
+.acr{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+.acr1{display:flex;justify-content:space-between;gap:10px}.acr1 b{font-size:14.5px;min-width:0}.acam{font-weight:800;font-size:15px;white-space:nowrap}
+.acm{color:var(--mut);font-size:12px;margin-top:2px}.acr em{display:inline-block;font-style:normal;font-weight:800;font-size:11.5px;border-radius:999px;padding:1px 9px;margin-top:4px;background:#E8EEF8;color:#14213D}
+.acr em.act-inv{background:#F8E4DE;color:#8C2F1C}.acr em.act-po{background:#FDF0CC;color:#6E5200}.acr em.act-con{background:#E2F1E8;color:#1F5A3A}
+.acbar{height:6px;border-radius:4px;background:var(--line,#ddd);margin-top:5px;overflow:hidden}.acbar i{display:block;height:100%;background:#3E8E63}.acbar.over i{background:#C0392B}
+.acsel{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.acsel label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:13px}.acsel select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink)}
+#accV .ov{color:#C0392B}
+.psl{display:block;font-size:12px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}.psl .ov,#iCpaT .ov{color:#C0392B}.psl .sv,#iCpaT .sv{color:#1F7A4A}
+#iCpaT{margin:6px 0;font-weight:700;font-size:13.5px}#iCpaT[hidden],#iCpaW[hidden]{display:none}
+.opmg output{display:block;border:1px dashed var(--line,#ccc);border-radius:10px;padding:8px 10px;font-size:13px}
+</style>
 <div id="invV" hidden>
 <div class="ptop" id="ivTop" hidden><div class="ctt"><b>Projects Dashboard <i>|</i> <em>Invoices</em></b><span id="ivTopS"></span></div><label class="csel" id="ivTopPW"><svg viewBox="0 0 24 24" class="ic"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg><select id="ivTopProj" aria-label="Project"><option>ZED West</option><option>SilverSands</option></select></label></div>
 <div class="uc ivh"><div class="ivhero" aria-hidden="true"><i class="ivhi"></i><b>Invoices</b></div><h3>Invoices<small id="ivSub"></small></h3><div class="ivt" id="ivT"></div></div>
@@ -1238,9 +1274,11 @@ dialog::-webkit-scrollbar{display:none}
 <label class="fld"><span id="iPoL">PO number</span><input id="iPo" dir="auto"></label>
 <label class="fld"><span id="iPvL">PO value (EGP)</span><input id="iPv" inputmode="decimal"></label>
 <label class="fld iomw" hidden><span>OPM margin % (issued by OPM)</span><input id="iOm" inputmode="decimal"></label>
+<label class="fld" id="iCpaW" style="order:4" hidden><span>Client paid amount (EGP, incl. VAT)</span><input id="iCpa" inputmode="decimal"></label>
 <label class="fld idu"><span>Unit (optional)</span><input id="iU" class="cu" autocomplete="off" dir="ltr" placeholder="e.g. Y-D2-7-1"></label>
 </div>
 <label class="fld" style="display:block;margin-top:10px"><span>Comment (optional, e.g. client postponed the work)</span><textarea id="iNt" dir="auto" rows="2"></textarea></label>
+<div id="iCpaT" hidden></div>
 <div class="ics iop" id="iCsW"><h5>Contractor PRs / POs under this OPM request</h5><p class="hint">One row per contractor PR or PO. PR or PO is read from the number (PR-… or PO-…). Unit only if it is for a specific unit.</p>
 <div id="iCs"></div><button type="button" class="more" id="iCsAdd">+ Add contractor PR / PO</button><div class="icst" id="iCsT"></div></div>
 <datalist id="iUDL"></datalist><datalist id="iVDL"></datalist>
@@ -1941,7 +1979,7 @@ function ppRender(L){
   const opt=(sel,v)=>mos.map(m=>`<option value="${m}"${m===v?' selected':''}>${ML(m)}</option>`).join('');
   const ctl=ppPer.m==='rng'?`<label>From <select id="ppFrom">${opt(0,ppPer.from)}</select></label><label>To <select id="ppTo">${opt(0,ppPer.to)}</select></label>`:`<label>${ppPer.m==='m'?'Month':'Up to'} <select id="ppMo">${opt(0,ppPer.mo)}</select></label>`;
   D.innerHTML=`<div class="ppkr"><div class="pphero"><small>${esc($('htag').textContent)}</small><b class="num">${$('hbig').innerHTML}</b><span>${$('hsub').innerHTML}</span></div>
-${K('pr','PRs',PR.length,'not a PO yet')}${K('po','POs',PO.length,'issued')}${K('v','PR value',esc(M(prV)),'EGP · open PRs')}${K('v','PO value',esc(M(poV)),'EGP')}${K('cv','Conversion',conv==null?'–':conv.toFixed(conv%1?1:0)+'%',act.length?`${PO.length} of ${act.length} are POs`:'no requests')}${(()=>{const oi=act.filter(i=>(i.rt==='o'||i.om)&&i.pov!=null),om=oi.reduce((t,i)=>t+iFeeV(i),0),ob=oi.reduce((t,i)=>t+(+i.amt||0),0);return K('mg','OPM margin',oi.length?esc(M(om)):'–',oi.length?`${ob?(om/ob*100).toFixed(1):0}% · ${oi.length} through OPM`:'no request through OPM')})()}</div>
+${K('pr','PRs',PR.length,'not a PO yet')}${K('po','POs',PO.length,'issued')}${K('v','PR value',esc(M(prV)),'EGP · open PRs')}${K('v','PO value',esc(M(poV)),'EGP')}${K('cv','Conversion',conv==null?'–':conv.toFixed(conv%1?1:0)+'%',act.length?`${PO.length} of ${act.length} are POs`:'no requests')}${(()=>{const dOf={};L.forEach(d=>(d.items||[]).forEach(i=>dOf[i.id]=d));const ps=act.filter(i=>psHas(i,dOf[i.id])),oi=act.filter(i=>(i.rt==='o'||i.om)&&i.pov!=null&&!ps.includes(i)),om=oi.reduce((t,i)=>t+iFeeV(i),0)+ps.reduce((t,i)=>t+(+i.cpa-psVal(i)),0),ob=oi.reduce((t,i)=>t+(+i.amt||0),0)+ps.reduce((t,i)=>t+psVal(i),0),any=oi.length+ps.length;return K('mg','OPM margin',any?esc(M(om)):'–',any?[`${ob?(om/ob*100).toFixed(1):0}%`,oi.length?`${oi.length} through OPM`:'',ps.length?`${ps.length} paid service`:''].filter(Boolean).join(' · '):'no request through OPM')})()}</div>
 <div class="ppper"><span class="ppl">Period <small>(request date · cards and charts below)</small></span>${pills}<span class="ppc">${ctl}</span><span class="ppnow">${esc(perL)}</span></div>
 <div class="ppg">
 <div class="ppcard"><h4>PR/PO monthly trend</h4><div class="ppb">${tm.length?`<svg viewBox="0 0 ${W} ${H}" class="ppsvg" role="img" aria-label="PRs and POs by month">${grid}${bars}</svg><div class="pplg"><span style="--c:#14213D">PRs</span><span style="--c:#E5B83B">POs</span></div>${one}`:'<p class="ppn">No requests in this period.</p>'}</div></div>
@@ -1966,7 +2004,7 @@ const ivId=k=>k.replace(/[^A-Za-z0-9_-]/g,'_').slice(0,140);
 // contract months: 2026 and earlier only when an invoice number is registered; from Jan 2027 every logged month
 const ivConOn=x=>x.mon>='2027-01'||!!(x.inv&&String(x.inv).trim());
 function invSources(){const out=[],isPO=no=>/^\s*PO/i.test(no||'')&&!/draft/i.test(no||'');
-  [['Construction Deductions',dedC],['PR/PO Cycle',ppC],['Leakages',lkC]].forEach(([src,docs])=>docs.forEach(d=>(d.items||[]).filter(i=>!i.k&&i.st!=='x').forEach(i=>{const l=(d.lines||[]).find(x=>x.id===i.ln),base={src,p:d.p,ph:phN(d.ph),line:l?.n||'',ds:i.ds||'',opm:i.rt==='o'?`OPM ${i.ok||'PR'} ${i.po||''}`.trim():'',by:i.rt==='o'||i.om||d.ph==='OPM'?'OPM':'ORA',pod:String((i.sd&&(i.sd.opo||i.sd.po))||i.d||'').slice(0,10)};
+  [['Construction Deductions',dedC],['PR/PO Cycle',ppC],['Leakages',lkC]].forEach(([src,docs])=>docs.forEach(d=>(d.items||[]).filter(i=>!i.k&&i.st!=='x').forEach(i=>{const l=(d.lines||[]).find(x=>x.id===i.ln),base={src,dt:ppDate(i),p:d.p,ph:phN(d.ph),line:l?.n||'',ds:i.ds||'',opm:i.rt==='o'?`OPM ${i.ok||'PR'} ${i.po||''}`.trim():'',by:i.rt==='o'||i.om||d.ph==='OPM'?'OPM':'ORA',pod:String((i.sd&&(i.sd.opo||i.sd.po))||i.d||'').slice(0,10)};
     if(i.cs&&i.cs.length)i.cs.forEach(r=>{if(isPO(r.no))out.push({...base,key:ivId(`${d.id}_${i.id}_${r.no}`),vn:(r.vn||'').trim(),po:r.no.trim(),amt:+r.amt||0,u:r.u||''})});
     else if(i.rt!=='o'&&(isPO(i.po)||isPO(i.pr))){const no=(isPO(i.po)?i.po:i.pr).trim();out.push({...base,key:ivId(`${d.id}_${i.id}_${no}`),vn:(i.vn||'').trim(),po:no,amt:+(i.om?i.amt:(i.pov??i.amt))||0,u:(i.units||[]).join(', ')})}})));
   cons.forEach(c=>Object.keys(c.m||{}).sort().forEach(k=>{const x=c.m[k];if(x?.a==null&&x?.c==null)return;const mo=`${MON[+k.slice(5)-1]} ${k.slice(0,4)}`;if(!x.parts){out.push({src:'Contracts',by:ppC.some(d=>d.ph==='OPM'&&(d.lines||[]).some(l=>l.con===c.id))?'OPM':'ORA',p:c.p,ph:'Contract',line:c.n,ds:`${c.n} contract – ${mo}`,opm:'',key:ivId(`con_${c.id}_${k}_all`),vn:(c.v||c.n).trim(),po:`Contract · ${mo}`,amt:+(x.a??x.c)||0,pa:x.a??x.c??null,mtot:+(x.a??x.c)||0,u:'',con:1,cid:c.id,mon:k,pk:'all',mk:k+'-0'});return}(x.parts.sx||c.x3?[['sx',c.x3||'Third part'],['p1','Phase 1'],['p2','Phase 2']]:[['ps','Paid service'],['p1','Phase 1'],['p2','Phase 2']]).forEach(([pk,pl],j)=>out.push({src:'Contracts',by:ppC.some(d=>d.ph==='OPM'&&(d.lines||[]).some(l=>l.con===c.id))?'OPM':'ORA',p:c.p,ph:'Contract',line:c.n,ds:`${c.n} contract – ${mo} · ${pl}`,opm:'',key:ivId(`con_${c.id}_${k}_${pk}`),vn:(c.v||c.n).trim(),po:`${pl} · ${mo}`,amt:+(x.parts?.[pk]?.a??x.parts?.[pk]?.c)||0,pa:x.parts?.[pk]?.a??x.parts?.[pk]?.c??null,mtot:+(x.a??x.c)||0,u:'',con:1,cid:c.id,mon:k,pk,mk:k+'-'+j}))}));
@@ -2059,6 +2097,135 @@ async function ivPpt(){if(!ivOut||!ivRows().length){toast('Nothing to export');r
     s.addChart(p.ChartType.bar,[['no','No invoice yet'],['inv','Awaiting payment'],['paid','Paid']].map(([k,n])=>({name:n,labels:ks,values:ks.map(c=>by[c][k])})),{x:0.5,y:cy+0.35,w:12.3,h:Math.max(1.6,6.9-cy-0.35),barDir:'bar',barGrouping:'stacked',chartColors:['8A93A6','B5553C','2E6B4A'],showLegend:true,legendPos:'b',legendFontSize:10,legendFontFace:Fn,catAxisLabelFontSize:10,catAxisLabelFontFace:Fn,valAxisLabelFontSize:9,valAxisLabelFormatCode:'#,##0,"K"',valGridLine:{color:'E5E7EB',style:'solid',size:0.5},catAxisOrientation:'maxMin'});
     s.addText('ORA | Facility Management & Operations',{x:0.6,y:7.0,w:6,h:0.3,fontFace:Fn,fontSize:9,bold:true,color:MUT});s.addText(mDate().toUpperCase(),{x:7.2,y:7.0,w:5.5,h:0.3,fontFace:Fn,fontSize:9,bold:true,color:MUT,align:'right'});
     await dl.save({filename:ivFn('pptx'),data:await p.write({outputType:'blob'})});toast('PowerPoint saved')}catch(e){ivErr(e,'PowerPoint')}}
+/* ---------- paid service: client paid amount and OPM margin ---------- */
+const realPO=n=>/^\s*PO/i.test(n||'')&&!/draft/i.test(n||'');
+const psLine=(d,lid)=>!!d&&d.ph==='OPM'&&/paid service/i.test(((d.lines||[]).find(l=>l.id===lid)||{}).n||'');
+const psVal=i=>(realPO(i.po)||realPO(i.pr))?(+(i.pov??i.amt)||0):(+i.amt||0);
+const psDoc=i=>[...ppC,...dedC,...lkC].find(d=>(d.items||[]).some(x=>x.id===i.id));
+const psHas=(i,d)=>i.cpa!=null&&i.rt!=='o'&&psLine(d||psDoc(i),i.ln);
+const r0=v=>esc(full(Math.round(v*100)/100));
+const psText=(i,d)=>{if(!psHas(i,d))return '';const v=psVal(i),m=+i.cpa-v;return `<span class="psl"><span>Client paid</span> <bdi>${r0(+i.cpa)}</bdi> · <span>Contractor</span> <bdi>${r0(v)}</bdi> · <span>OPM margin</span> <bdi class="${m<0?'ov':'sv'}">${r0(m)}</bdi></span>`};
+function iCpaUi(){const d=DS().find(x=>x.id===$('iPh').value),on=$('iRt').value!=='o'&&psLine(d,$('iLn').value);$('iCpaW').hidden=!on;$('iCpaT').hidden=!on;if(!on)return;
+  const c=numIn($('iCpa').value),dv=numIn($('iPv').value),po=$('iOk').value==='PO',om=iLnOm()>0?(numIn($('iOm').value)??iLnOm()):0;
+  const v=dv==null?null:po&&realPO($('iPo').value)&&om?Math.round(dv*(1+om/100)*100)/100:dv;
+  $('iCpaT').innerHTML=c!=null&&v!=null?`<span>Client paid</span>: <bdi>${r0(c)}</bdi> EGP · <span>OPM margin</span>: <bdi class="${c-v<0?'ov':'sv'}">${r0(c-v)}</bdi> EGP`:''}
+/* margin of one request for the reports: paid service (cpa) first, else OPM route / OPM margin */
+const mgOf=(i,d)=>{if(psHas(i,d))return +i.cpa-psVal(i);if((i.rt==='o'||i.om)&&i.pov!=null&&i.amt!=null)return i.pov-(+i.amt||0);return null};
+function opMg(p,k){let n=0,m=0,y=0;[...ppC,...dedC,...lkC].filter(d=>d.p===p).forEach(d=>(d.items||[]).forEach(i=>{if(i.k||i.virt||i.st==='x')return;const mo=ppDate(i).slice(0,7),v=mgOf(i,d);if(v==null||!mo)return;if(mo.slice(0,4)===k.slice(0,4)&&mo<=k)y+=v;if(mo===k){n++;m+=v}}));return{n,m,y}}
+const opMgBox=k=>[['ZED West','Zed West'],['SilverSands','Silversands']].map(([p,l])=>{const x=opMg(p,k);return `<div class="fld opmg"><span>OPM margin · ${l} <em class="au">auto from PR/PO</em></span><output><b><bdi>${r0(x.m)}</bdi></b> · <span>this month</span> · <bdi>${x.n}</bdi> <span>requests</span> · <span>YTD</span> <b><bdi>${r0(x.y)}</bdi></b></output></div>`}).join('');
+
+/* ---------- Accrual page (read only) ---------- */
+var accTab='open',accY=null,accB='',accT='',accQ='',spY=null,spM='',accOut=null;
+const ACT={pr:'PR · not a PO yet',po:'PO · no invoice yet',inv:'Invoiced · awaiting payment',con:'Contract month · not paid'};
+const accYr=()=>String(new Date().getFullYear());
+const accProj=()=>fp==='all'?null:fp;
+function accRows(){const P=accProj(),out=[];
+  invSources().filter(x=>!P||x.p===P).forEach(x=>{let t,a;
+    if(x.con){if(!ivConOn(x)||x.st==='paid')return;t='con';a=+(x.invA??x.amt)||0}
+    else if(x.st==='no'){t='po';a=+x.amt||0}
+    else if(x.st==='inv'){t='inv';const paid=x.pc!=='full'?(x.parts||[]).filter(p=>p.st==='paid').reduce((s,p)=>s+(+p.a||0),0):0;a=(+(x.invA??x.amt)||0)-paid}
+    else return;
+    if(a<0.5)return;
+    let line=x.line;if(x.con){const D=[...ppC,...dedC,...lkC].filter(d=>d.p===x.p),L=D.flatMap(d=>(d.lines||[]).filter(l=>l.con===x.cid).map(l=>({l,o:d.ph==='OPM'}))),h=L.find(z=>z.o)||L[0];line=h?h.l.n:x.line}
+    out.push({b:x.con?(x.by==='OPM'?'OPM':'ORA'):x.ph===phN('OPM')?'OPM':'ORA',line,t,src:x.src,p:x.p,ds:x.ds,vn:x.vn,po:x.con?x.po:x.po,no:ivNos(x).join(' / '),u:x.u||'',dt:x.con?x.mon+'-01':x.dt||'',a})});
+  [['Construction Deductions',dedC],['PR/PO Cycle',ppC],['Leakages',lkC]].forEach(([src,docs])=>docs.filter(d=>!P||d.p===P).forEach(d=>(d.items||[]).forEach(i=>{if(i.k||i.virt||i.st==='x')return;
+    const line=((d.lines||[]).find(l=>l.id===i.ln)||{}).n||'No budget line',base={b:d.ph==='OPM'?'OPM':'ORA',line,t:'pr',src,p:d.p,ds:i.ds||'',no:'',dt:ppDate(i)};
+    const R=i.cs&&i.cs.length?i.cs:i.rt==='o'?[{vn:i.vn,no:i.pr,amt:i.amt}]:null;
+    if(R)R.forEach(r=>{const a=+r.amt||0;if(!realPO(r.no)&&a>=0.5)out.push({...base,vn:r.vn||'',po:r.no||'',u:r.u||'',a})});
+    else if(!realPO(i.po)&&!realPO(i.pr)){const a=+(i.amt??i.pov)||0;if(a>=0.5)out.push({...base,vn:i.vn||'',po:i.pr||i.po||'',u:(i.units||[]).join(', '),a})}})));
+  return out}
+const accYL=y=>y===''?'No date':y<accYr()?`${y} · carried forward`:y;
+function accData(){const all=accRows(),cur=accYr(),Y=accY===null?cur:accY,q=ivNorm(accQ);
+  const S=all.filter(r=>!q||[r.vn,r.po,r.no,r.line,r.ds,r.u].some(f=>ivNorm(f).includes(q)));
+  const years=[...new Set([cur,...all.map(r=>r.dt.slice(0,4))])].sort((a,b)=>(a==='')-(b==='')||b.localeCompare(a));
+  const inY=S.filter(r=>Y==='*'||r.dt.slice(0,4)===Y),inT=inY.filter(r=>!accT||r.t===accT),L=inT.filter(r=>!accB||r.b===accB);
+  const G=['ORA','OPM'].map(b=>{const R=L.filter(r=>r.b===b),m={};R.forEach(r=>(m[r.line]||=[]).push(r));return{b,n:R.length,sum:R.reduce((s,r)=>s+r.a,0),lines:Object.entries(m).map(([k,v])=>({k,rows:v.sort((x,y)=>y.a-x.a),sum:v.reduce((s,r)=>s+r.a,0)})).sort((x,y)=>y.sum-x.sum)}});
+  return{all,S,years,Y,inY,inT,L,G}}
+/* spent by budget line */
+function spData(){const P=accProj(),cur=accYr(),now=nowMo(),Y=spY===null?cur:spY;
+  const D=[['Construction Deductions',dedC],['PR/PO Cycle',ppC],['Leakages',lkC]].flatMap(([src,docs])=>docs.filter(d=>!P||d.p===P).map(d=>({src,d})));
+  const years=[...new Set([cur,...D.flatMap(({d})=>(d.items||[]).filter(i=>!i.k&&!i.virt&&i.st!=='x').map(i=>ppDate(i).slice(0,4))),...cons.filter(c=>!P||c.p===P).flatMap(c=>Object.keys(c.m||{}).map(k=>k.slice(0,4)))].filter(Boolean))].sort().reverse();
+  const inP=m=>!!m&&(Y==='*'||m.slice(0,4)===Y)&&(spM?m.slice(5,7)===spM:m<=now);
+  const lines=[],byKey={},used=new Set();
+  D.slice().sort((a,b)=>(b.d.ph==='OPM')-(a.d.ph==='OPM')).forEach(({src,d})=>{const b=d.ph==='OPM'?'OPM':'ORA',its=(d.items||[]).filter(i=>!i.k&&!i.virt&&i.st!=='x'),ids=new Set();
+    (d.lines||[]).forEach(l=>{ids.add(l.id);let name=l.n;
+      if(src==='Construction Deductions'&&d.p==='ZED West'){if(d.ph==='PH1A'&&/^\s*fm punch\s*list(\s*\(mall\))?\s*$/i.test(l.n))name='DLP common area';else if(d.ph==='PH1B'&&/punch/i.test(l.n))name='Phase 1B – Punch list'}
+      const key=name==='DLP common area'?d.id+'|dlp':d.id+'|'+l.id;
+      let x=byKey[key];if(!x){x=byKey[key]={b,name,src,ph:src==='Construction Deductions'?phN(d.ph):'',p:d.p,n:0,cm:0,sum:0,bud:0};lines.push(x)}
+      x.bud+=+l.b||0;
+      its.filter(i=>i.ln===l.id&&inP(ppDate(i).slice(0,7))).forEach(i=>{x.n++;x.sum+=iCost(i)});
+      const c=l.con&&cons.find(z=>z.id===l.con);if(c&&!used.has(c.id)){used.add(c.id);Object.entries(c.m||{}).forEach(([k,e])=>{const v=e&&(e.a??e.c);if(v!=null&&inP(k)){x.cm++;x.sum+=+v||0}})}});
+    const lost=its.filter(i=>!ids.has(i.ln)&&inP(ppDate(i).slice(0,7)));
+    if(lost.length)lines.push({b,name:'No budget line',src,ph:src==='Construction Deductions'?phN(d.ph):'',p:d.p,n:lost.length,cm:0,sum:lost.reduce((s,i)=>s+iCost(i),0),bud:0})});
+  const G=['ORA','OPM'].map(b=>{const R=lines.filter(x=>x.b===b).sort((a,c)=>a.src.localeCompare(c.src));return{b,lines:R,sum:R.reduce((s,x)=>s+x.sum,0),n:R.reduce((s,x)=>s+x.n,0),cm:R.reduce((s,x)=>s+x.cm,0)}});
+  return{Y,years,G}}
+const accPeriod=S=>{const y=S.Y==='*'?'All years':S.Y;return spM?`${MON[+spM-1]} · ${y}`:`${y} · whole period to date`};
+const accChip=(a,v,on,label,n)=>`<button type="button" class="yc${on?' on':''}" data-${a}="${esc(v)}"><span>${esc(label)}</span>${n!=null?` <b>${n}</b>`:''}</button>`;
+const accTile=(l,v,s,c)=>`<div class="act${c||''}"><span>${l}</span><b><bdi>${r0(v)}</bdi></b><small>${s}</small></div>`;
+function renderAcc(){const P=accProj();
+  $('accSub').textContent=P||'All projects';
+  document.querySelectorAll('#accV [data-atab]').forEach(b=>b.classList.toggle('on',b.dataset.atab===accTab));
+  $('accOpen').hidden=accTab!=='open';$('accSpent').hidden=accTab!=='spent';
+  if(accTab==='open'){const A=accData(),sum=L=>L.reduce((s,r)=>s+r.a,0),ora=A.inT.filter(r=>r.b==='ORA'),opm=A.inT.filter(r=>r.b==='OPM'),it=n=>`<bdi>${n}</bdi> <span>item${n===1?'':'s'}</span>`;
+    $('accTiles').innerHTML=accTile('Total accrual',sum(A.inT),it(A.inT.length),' tot')+accTile('ORA budget',sum(ora),it(ora.length))+accTile('OPM budget',sum(opm),it(opm.length));
+    $('accYears').innerHTML=accChip('ay','*',A.Y==='*','All years',A.S.length)+A.years.map(y=>accChip('ay',y,A.Y===y,accYL(y),A.S.filter(r=>r.dt.slice(0,4)===y).length)).join('');
+    $('accBud').innerHTML=[['','All budgets'],['ORA','ORA'],['OPM','OPM']].map(([k,l])=>accChip('ab',k,accB===k,l,A.inT.filter(r=>!k||r.b===k).length)).join('');
+    $('accTypes').innerHTML=[['','All'],...Object.entries(ACT)].map(([k,l])=>accChip('at',k,accT===k,l,A.inY.filter(r=>(!k||r.t===k)&&(!accB||r.b===accB)).length)).join('');
+    const none=A.Y===accYr()&&!A.all.some(r=>r.dt.slice(0,4)===A.Y);
+    $('accList').innerHTML=A.L.length?A.G.filter(g=>g.n).map(g=>`<h4 class="ach"><span>${g.b} budget</span><bdi>${r0(g.sum)}</bdi></h4>`+g.lines.map(l=>`<div class="acl"><h5><span>${esc(l.k)}</span><bdi>${r0(l.sum)}</bdi></h5>${l.rows.map(r=>`<div class="acr"><div class="acr1"><b>${esc(r.vn||'–')}</b><bdi class="acam">${r0(r.a)}</bdi></div><div>${esc(r.ds||'–')}${r.u?` · <span>Unit</span> ${esc(r.u)}`:''}</div><div class="acm"><bdi>${esc(r.po||'–')}</bdi>${r.no?` · <span>Inv</span> <bdi>${esc(r.no)}</bdi>`:''} · <span>${esc(r.src)}</span>${P?'':' · '+esc(r.p)}${r.dt?` · <bdi>${esc(fmtDY(r.dt))}</bdi>`:''}</div><em class="act-${r.t}">${ACT[r.t]}</em></div>`).join('')}</div>`).join('')).join(''):`<div class="empty">${none?`Nothing open from ${esc(A.Y)} yet · items from other years are under their year chips`:'Nothing matches'}</div>`;
+    accOut=A}
+  else{const S=spData(),tot=S.G[0].sum+S.G[1].sum,cnt=(n,cm)=>`<bdi>${n}</bdi> <span>requests</span> · <bdi>${cm}</bdi> <span>contract months</span>`;
+    $('spY').innerHTML=[...S.years,'*'].map(y=>`<option value="${y}"${y===S.Y?' selected':''}>${y==='*'?'All years':y}</option>`).join('');
+    $('spM').innerHTML=`<option value="">Whole period to date</option>`+MON.map((m,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}"${v===spM?' selected':''}>${m}</option>`}).join('');
+    $('spTiles').innerHTML=accTile('Total spent',tot,cnt(S.G[0].n+S.G[1].n,S.G[0].cm+S.G[1].cm),' tot')+S.G.map(g=>accTile(g.b+' budget',g.sum,cnt(g.n,g.cm))).join('');
+    $('spList').innerHTML=S.G.filter(g=>g.lines.length).map(g=>`<h4 class="ach"><span>${g.b} budget</span><bdi>${r0(g.sum)}</bdi></h4>`+g.lines.map(x=>{const pc=x.bud?x.sum/x.bud*100:0;return `<div class="acr"><div class="acr1"><b>${esc(x.name)}</b><bdi class="acam">${r0(x.sum)}</bdi></div><div class="acm"><span>${esc(x.src)}</span>${x.ph?' · '+esc(x.ph):''}${P?'':' · '+esc(x.p)} · <bdi>${x.n}</bdi> <span>requests</span>${x.cm?` · <bdi>${x.cm}</bdi> <span>contract months</span>`:''}</div>${x.bud?`<div class="acm"><span>Budget</span> <bdi>${r0(x.bud)}</bdi> · <span>Remaining</span> <bdi class="${x.bud-x.sum<0?'ov':''}">${r0(x.bud-x.sum)}</bdi> · <bdi>${Math.round(pc)}%</bdi> <span>used</span></div><div class="acbar${pc>100?' over':''}"><i style="width:${Math.min(100,pc)}%"></i></div>`:''}</div>`}).join('')).join('')||'<div class="empty">No budget lines yet</div>';
+    accOut=S}}
+/* combined export: the open tab with its filters */
+const ac2=v=>Math.round(v*100)/100;
+function accExp(){const P=accProj()||'All projects';
+  if(accTab==='open'){const A=accData(),R=A.G.flatMap(g=>g.lines.flatMap(l=>l.rows)),y=A.Y==='*'?'All years':A.Y===''?'No date':A.Y;
+    return{title:'Open accrual',per:[P,y,accB||'All budgets',accT?ACT[accT]:'All types',accQ.trim()?'search: '+accQ.trim():''].filter(Boolean).join(' - '),file:`Accrual ${P} ${A.Y==='*'?'':y} ${today()}`,
+      tot:[sumBy(R),sumBy(R.filter(r=>r.b==='ORA')),sumBy(R.filter(r=>r.b==='OPM'))],H:['Budget','Budget line','Type','Page','Project','Description','Contractor','PR / PO','Invoice no.','Unit','Date','Open amount'],
+      W:[8,26,26,20,12,32,20,18,16,12,12,15],R:R.map(r=>[r.b,r.line,ACT[r.t],r.src,r.p,r.ds||'-',r.vn||'-',r.po||'-',r.no||'-',r.u||'-',r.dt||'-',ac2(r.a)]),amt:11}}
+  const S=spData(),R=S.G.flatMap(g=>g.lines);
+  return{title:'Spent by budget line',per:`${P} - ${accPeriod(S)}`,file:`Spent by budget line ${P} ${S.Y==='*'?'All years':S.Y} ${today()}`,tot:[S.G[0].sum+S.G[1].sum,S.G[0].sum,S.G[1].sum],
+    H:['Budget','Budget line','Page','Phase','Project','Requests','Contract months','Budget amount','Remaining','Used %','Spent'],W:[8,32,22,14,12,10,14,15,15,9,15],
+    R:R.map(x=>[x.b,x.name,x.src,x.ph||'-',x.p,x.n,x.cm,x.bud?ac2(x.bud):null,x.bud?ac2(x.bud-x.sum):null,x.bud?Math.round(x.sum/x.bud*100):null,ac2(x.sum)]),amt:10}}
+const sumBy=R=>R.reduce((s,r)=>s+r.a,0);
+const acCell=(v,h)=>v==null?'-':typeof v==='number'&&!/^(Requests|Contract months|Used %)$/.test(h)?full(Math.round(v)):String(v);
+async function accPdf(){const E=accExp();if(!E.R.length){toast('Nothing to print');return}
+  try{if(!dl)dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};await pdfLib();
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});let y=pHead(doc,E.title,pAscii(E.per)+' (EGP incl. VAT)');
+    doc.autoTable({...TS,startY:y,head:[['Total','ORA budget','OPM budget']],body:[E.tot.map(v=>full(Math.round(v)))],styles:{...TS.styles,fontSize:12,halign:'center',fontStyle:'bold'}});
+    doc.autoTable({...TS,startY:doc.lastAutoTable.finalY+14,head:[E.H],body:E.R.map(r=>r.map((v,i)=>pAscii(acCell(v,E.H[i])))),styles:{...TS.styles,fontSize:7.5},columnStyles:{[E.amt]:{halign:'right',fontStyle:'bold'}}});
+    pFoot(doc);await dl.save({filename:pAscii(E.file).replace(/[^A-Za-z0-9 -]/g,'').replace(/\s+/g,' ')+'.pdf',data:doc.output('blob')});toast('PDF saved')}catch(e){ivErr(e,'PDF')}}
+async function accXl(){const E=accExp();if(!E.R.length){toast('Nothing to export');return}
+  try{if(!dl)dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};await xlLib();const wb=new window.ExcelJS.Workbook(),ws_=wb.addWorksheet(E.title.slice(0,31)),n0=4,last=n0+E.R.length-1,col=String.fromCharCode(65+E.amt),nf='#,##0.00;[Red]-#,##0.00';
+    ws_.getCell('A1').value=E.title+' (EGP incl. VAT)';ws_.getCell('A1').font={bold:true,size:14};ws_.getCell('A2').value=E.per;
+    E.H.forEach((h,i)=>{Object.assign(ws_.getRow(3).getCell(i+1),{value:h,font:{bold:true,color:{argb:'FFFFFFFF'}},fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FF14213D'}},alignment:{wrapText:true,vertical:'middle'}});ws_.getColumn(i+1).width=E.W[i]});
+    E.R.forEach((r,j)=>{const w=ws_.getRow(n0+j);w.values=r;w.eachCell(c=>{if(typeof c.value==='number'&&c.value%1)c.numFmt=nf});w.getCell(E.amt+1).numFmt=nf});
+    const T=ws_.getRow(last+1);T.getCell(1).value='Total';T.getCell(E.amt+1).value={formula:`SUM(${col}${n0}:${col}${last})`,result:ac2(E.tot[0])};T.getCell(E.amt+1).numFmt=nf;T.font={bold:true};
+    ['ORA','OPM'].forEach((b,i)=>{const w=ws_.getRow(last+2+i);w.getCell(1).value=b+' budget';w.getCell(E.amt+1).value={formula:`SUMIF(A${n0}:A${last},"${b}",${col}${n0}:${col}${last})`,result:ac2(E.tot[1+i])};w.getCell(E.amt+1).numFmt=nf;w.font={bold:true}});
+    ws_.views=[{state:'frozen',ySplit:3}];
+    await dl.save({filename:E.file.replace(/\s+/g,' ')+'.xlsx',data:new Blob([await wb.xlsx.writeBuffer()])});toast('Excel saved')}catch(e){ivErr(e,'Excel')}}
+async function accPpt(){const E=accExp();if(!E.R.length){toast('Nothing to export');return}
+  try{if(!dl)dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};await pptLib();const p=new window.PptxGenJS();p.layout='LAYOUT_WIDE';const NAV='14213D',MUT='5A6475',Fn='Arial';
+    const bar=s=>{s.background={color:'FFFFFF'};s.addShape(p.ShapeType.rect,{x:0,y:0,w:13.333,h:0.12,fill:{color:NAV},line:{color:NAV}})};
+    let s=p.addSlide();bar(s);s.addText(E.title,{x:0.6,y:1.3,w:12.1,h:0.8,fontFace:Fn,fontSize:34,bold:true,color:NAV});s.addText(E.per+' · EGP incl. VAT',{x:0.6,y:2.15,w:12.1,h:0.4,fontFace:Fn,fontSize:14,color:MUT});
+    [['Total',E.tot[0]],['ORA budget',E.tot[1]],['OPM budget',E.tot[2]]].forEach(([l,v],i)=>{const x=0.6+i*4.1;s.addShape(p.ShapeType.rect,{x,y:3.1,w:3.9,h:1.5,fill:{color:'F2F3F5'},line:{color:'F2F3F5'}});s.addText(l.toUpperCase(),{x:x+0.2,y:3.2,w:3.5,h:0.35,fontFace:Fn,fontSize:11,bold:true,color:MUT});s.addText(full(Math.round(v)),{x:x+0.2,y:3.65,w:3.5,h:0.7,fontFace:Fn,fontSize:28,bold:true,color:NAV,fit:'shrink'})});
+    const pick=accTab==='open'?[0,1,5,6,7,8,11]:[0,1,2,3,7,8,10],cw=accTab==='open'?[0.7,2.4,3,2,1.6,1.2,1.2]:[0.7,3.6,2.4,1.4,1.4,1.3,1.3],pages=Math.ceil(E.R.length/12);
+    for(let k=0;k<pages;k++){s=p.addSlide();bar(s);s.addText(`${E.title}${pages>1?` (${k+1}/${pages})`:''}`,{x:0.6,y:0.35,w:12.1,h:0.5,fontFace:Fn,fontSize:20,bold:true,color:NAV});
+      s.addTable([pick.map(i=>({text:E.H[i],options:{bold:true,color:'FFFFFF',fill:{color:NAV}}})),...E.R.slice(k*12,k*12+12).map(r=>pick.map(i=>({text:acCell(r[i],E.H[i]),options:{align:i===E.amt?'right':'left'}})))],{x:0.6,y:1.05,w:12.1,colW:cw,fontFace:Fn,fontSize:9.5,color:NAV,border:{type:'solid',color:'E5E7EB',pt:0.5},autoPage:false})}
+    await dl.save({filename:E.file.replace(/\s+/g,' ')+'.pptx',data:await p.write({outputType:'blob'})});toast('PowerPoint saved')}catch(e){ivErr(e,'PowerPoint')}}
+$('accV').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.atab)accTab=d.atab;else if(d.ay!==undefined)accY=d.ay===accYr()?null:d.ay;else if(d.ab!==undefined)accB=d.ab;else if(d.at!==undefined)accT=d.at;
+  else if(b.id==='accExpB'){$('accMenu').hidden=!$('accMenu').hidden;return}
+  else if(d.ax){$('accMenu').hidden=true;d.ax==='rev'?rvGen({ppt:accPpt,pdf:accPdf,xl:accXl}):({pdf:accPdf,xl:accXl,ppt:accPpt})[d.ax]();return}else return;
+  $('accMenu').hidden=true;renderAcc()});
+$('accQ').addEventListener('input',()=>{accQ=$('accQ').value;renderAcc()});
+$('spY').addEventListener('change',()=>{spY=$('spY').value===accYr()?null:$('spY').value;renderAcc()});
+$('spM').addEventListener('change',()=>{spM=$('spM').value;renderAcc()});
+$('mAcc').onclick=()=>{mode='acc';mem.set();render()};
 $('ivTopProj').onchange=e=>goWs(e.target.value,'inv');$('ivPdf').onclick=ivPdf;$('ivRev').onclick=()=>{if(!ivOut?.L.length){toast('Nothing to review');return}rvGen({ppt:ivPpt,pdf:ivPdf,xl:ivXl})};$('ivXl').onclick=ivXl;$('ivPpt').onclick=ivPpt;
 $('ivC').addEventListener('click',e=>{const o=e.target.closest('[data-ivo]');if(o){ivOt=o.dataset.ivo;renderInv();return}const b=e.target.closest('[data-ivc]');if(!b)return;ivCt=b.dataset.ivc;ivOt='';renderInv()});
 $('ivS').addEventListener('click',e=>{const b=e.target.closest('[data-ivs]');if(!b)return;ivSf=b.dataset.ivs;renderInv()});
@@ -2116,16 +2283,18 @@ $('ivTAdd').onclick=()=>openVend();
 $('ivtfrm').addEventListener('submit',async ev=>{ev.preventDefault();const list=[...document.querySelectorAll('#ivTl input:checked')].map(x=>x.value);const ss=vSS();if(ss)ivTrackSS=list;else ivTrack=list;$('ivtdlg').close();renderInv();try{if(db)await db.doc(ss?'settings/invTrackSS':'settings/invTrack').set({list})}catch(e){toast('Could not save the list')}});
 function render(){if(window.mgmtGuard)[mode,ws]=window.mgmtGuard(mode,ws);{const noLk=fp==='SilverSands';if(noLk&&(mode==='leak'||mode==='hvac'))mode='todo';['mLk','mHv'].forEach(i=>{const ml=document.getElementById(i);if(ml)ml.hidden=noLk});document.querySelectorAll('[data-sm="leak"],[data-sm="hvac"]').forEach(x=>x.hidden=noLk)}{const b=document.getElementById('pdfBtn');if(b){const ex=mode==='todo'||mode==='con';b.textContent=ex?'Export':'PDF';b.setAttribute('aria-label',ex?'Export PDF, PowerPoint or Excel':'Export PDF')}}
   const B=document.body;B.classList.toggle('home',!ws);B.classList.toggle('ws',!!ws);B.classList.toggle('gen',ws==='General');
-  if(!ws){$('homeV').hidden=false;renderHome();return}
+  if(!ws){$('homeV').hidden=false;$('accV').hidden=true;renderHome();return}
   $('homeV').hidden=true;fp=ws;if(ws==='General'&&mode!=='todo')mode='todo';B.dataset.m=mode;
   $('wsName').textContent=ws;$('sBrand').innerHTML=wsBrand(ws);document.querySelectorAll('#side [data-sm]').forEach(b=>b.classList.toggle('on',b.dataset.sm===mode));navSync();
-  const t=mode==='todo',c=mode==='con',d=mode==='dash',pp=PPM(),lk=LKM(),x=mode==='ded'||pp,u=mode==='util',iv=mode==='inv',hv=mode==='hvac',nw=iv||hv;
+  const t=mode==='todo',c=mode==='con',d=mode==='dash',pp=PPM(),lk=LKM(),x=mode==='ded'||pp,u=mode==='util',iv=mode==='inv',hv=mode==='hvac',ac=mode==='acc',nw=iv||hv||ac;
+  $('accV').hidden=!ac;$('mAcc').classList.toggle('on',ac);
   document.body.classList.toggle('ppm',pp);
-  $('mPp').classList.toggle('on',pp&&!lk);$('mLk').classList.toggle('on',lk);$('mInv').classList.toggle('on',iv);$('mHv').classList.toggle('on',hv);$('hvacV').hidden=!hv;$('ppV').hidden=true;$('invV').hidden=!iv;document.querySelector('nav.bar').hidden=false;document.body.classList.toggle('xonly',nw);
+  $('mPp').classList.toggle('on',pp&&!lk);$('mLk').classList.toggle('on',lk);$('mInv').classList.toggle('on',iv);$('mHv').classList.toggle('on',hv);$('hvacV').hidden=!hv;$('ppV').hidden=true;$('invV').hidden=!iv;document.querySelector('nav.bar').hidden=ac;document.body.classList.toggle('xonly',nw);
   $('mTodo').classList.toggle('on',t);$('mCon').classList.toggle('on',c);$('mDash').classList.toggle('on',d);$('mDed').classList.toggle('on',x&&!pp);$('mUt').classList.toggle('on',u);
   $('ownWrap').hidden=!t;if(!t)$('hbrk').hidden=true;$('topV').hidden=d||nw||t;$('todoV').hidden=!t;$('conV').hidden=!c;$('dashV').hidden=!d;$('dedV').hidden=!x;$('st4').hidden=true;$('utilV').hidden=!u;
   $('groups').hidden=!t;$('empty').hidden=true;$('clearDone').hidden=true;
   $('addL').textContent=c?'Contract':x?'PO / PR':u?(uKind==='meters'?'Find unit':'Add month'):'New task';$('logBtn').hidden=!c;$('pdfBtn').hidden=u||(lk&&dPh==='CS');if(lk&&dPh==='CS')$('addL').textContent='Case study';
+  if(ac){renderAcc();return}
   if(hv){renderHv();return}
   if(nw){renderInv();return}
   t?renderTodo():c?renderCon():x?renderDed():u?(renderUtil(),utDash()):renderDash();
@@ -2226,7 +2395,7 @@ $('homeV').addEventListener('click',e=>{
   if(e.target.closest('[data-opm]')){hSideO(false);opOpen();return}const a=e.target.closest('[data-att]');if(a){const x=($('hAtt')._a||[])[+a.dataset.att],p=a.dataset.p;if(x){const m=typeof x.mode==='function'?x.mode(p):x.mode;if(['ded','prpo','leak'].includes(m)){dPh='';dQ='';dF={loc:'',cat:''}}if(m==='inv'){ivSf=x.id==='noinv'?'no':'inv'}goWs(p,m)}return}const b=e.target.closest('[data-ws]');if(b)goWs(b.dataset.ws)});
 $('toHome').onclick=$('sBack').onclick=()=>{ws=null;mem.set();render();window.scrollTo({top:0})};
 
-const NAVB={dash:'mDash',todo:'mTodo',con:'mCon',ded:'mDed',util:'mUt',prpo:'mPp',leak:'mLk',hvac:'mHv',inv:'mInv'},NAVL={dash:'Dashboard',todo:'To Do List',con:'Contracts',ded:'Construction Deductions',prpo:'PR/PO Cycle',leak:'Leakages',hvac:'HVAC',inv:'Invoices',util:'Utilities'};
+const NAVB={dash:'mDash',todo:'mTodo',con:'mCon',ded:'mDed',util:'mUt',prpo:'mPp',leak:'mLk',hvac:'mHv',inv:'mInv',acc:'mAcc'},NAVL={dash:'Dashboard',todo:'To Do List',con:'Contracts',ded:'Construction Deductions',prpo:'PR/PO Cycle',leak:'Leakages',hvac:'HVAC',inv:'Invoices',acc:'Accrual',util:'Utilities'};
 const navOff=m=>{const b=NAVB[m]&&$(NAVB[m]);return !b||b.hidden||getComputedStyle(b).display==='none'};
 function navSync(){document.body.classList.toggle('m-pp',mode==='prpo'&&!!ws);document.body.classList.toggle('m-iv',mode==='inv');document.body.classList.toggle('m-ut',mode==='util');document.body.classList.toggle('m-hv',mode==='hvac');document.body.classList.toggle('m-con',mode==='con'&&!!ws);document.querySelectorAll('#side [data-sm]').forEach(b=>{const m=b.dataset.sm;if(m==='data')b.hidden=false;else if(m!=='opm')b.hidden=navOff(m);else b.hidden=document.body.classList.contains('gen')});
   if(window.mgmtAllow)document.querySelectorAll('#side [data-sm]').forEach(b=>{if(!window.mgmtAllow(b.dataset.sm))b.hidden=true});
@@ -2236,7 +2405,7 @@ function navSync(){document.body.classList.toggle('m-pp',mode==='prpo'&&!!ws);do
 const sOpen=v=>document.body.classList.toggle('sopen',v);
 $('sMenu').onclick=()=>sOpen(true);$('sDim').onclick=()=>sOpen(false);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;const m=b.dataset.tb;if(m==='more'){sOpen(true);return}sOpen(false);$(NAVB[m]).click();window.scrollTo({top:0})});
-$('side').addEventListener('click',e=>{if(e.target.closest('#sBack'))sOpen(false);const b=e.target.closest('[data-sm]');if(!b)return;const m=b.dataset.sm;sOpen(false);if(m==='data'){window.oraOpenData&&window.oraOpenData();return}if(m==='opm'){opOpen();return}({dash:'mDash',todo:'mTodo',con:'mCon',ded:'mDed',util:'mUt',prpo:'mPp',leak:'mLk',hvac:'mHv',inv:'mInv'})[m]&&$({dash:'mDash',todo:'mTodo',con:'mCon',ded:'mDed',util:'mUt',prpo:'mPp',leak:'mLk',hvac:'mHv',inv:'mInv'}[m]).click();window.scrollTo({top:0})});
+$('side').addEventListener('click',e=>{if(e.target.closest('#sBack'))sOpen(false);const b=e.target.closest('[data-sm]');if(!b)return;const m=b.dataset.sm;sOpen(false);if(m==='data'){window.oraOpenData&&window.oraOpenData();return}if(m==='opm'){opOpen();return}({dash:'mDash',todo:'mTodo',con:'mCon',ded:'mDed',util:'mUt',prpo:'mPp',leak:'mLk',hvac:'mHv',inv:'mInv',acc:'mAcc'})[m]&&$({dash:'mDash',todo:'mTodo',con:'mCon',ded:'mDed',util:'mUt',prpo:'mPp',leak:'mLk',hvac:'mHv',inv:'mInv',acc:'mAcc'}[m]).click();window.scrollTo({top:0})});
 let mpPair=null;
 function renderMpw(L0){
   /* V6: compare any two consecutive contract years; the figures for a pair come from each contract's terms for those years */
@@ -2900,7 +3069,7 @@ function workCard(d,i,rows){const l=(d.lines||[]).find(x=>x.id===i.ln),o=i.rt===
   return `<button class="wk" data-wph="${esc(d.id)}" data-wit="${esc(i.id)}"><div class="wkh"><b>${esc(i.ds||i.vn||'PR / PO')}</b><span>${esc(M(iCost(i)))}</span></div>
 <div class="wkm">${esc(phN(d.ph))} · ${esc(l?.n||'')}${i.loc?' · '+esc(LOCN[i.loc])+(i.cat?' / '+esc(i.cat):''):''} · ${o?`OPM ${esc(i.ok||'PR')} ${esc(i.po||'')}`:`${esc(i.vn||'')} · ${esc(i.po?'PO '+i.po:i.pr?'PR '+i.pr:'')}${(i.cs||[]).length?'':ivTag(i.po||i.pr)}${(i.units||[]).length?' · Unit '+esc(i.units.join(', ')):''}`} <em class="stg s-${esc(i.st||'pr')}">${esc(stL(i))}</em></div>
 ${(()=>{const R=o&&(i.cs||[]).length?i.cs:(rows||[]),H=new Set(o&&rows&&rows.length<(i.cs||[]).length?rows:[]),h=r=>H.has(r)?' class="wkh2"':'';
-  return R.length?`<div class="wkr">${o?'<i class="wkrh">Contractor PRs / POs under this OPM request</i>':''}${R.map(r=>`<span${h(r)}>${esc(r.u||'–')}</span><span${h(r)}>${esc(r.vn||'')}</span><span${h(r)}>${esc(r.no||'–')}${ivTag(r.no)} ${rowTag(r.no)}</span><b${h(r)}>${esc(full(r.amt))}</b>`).join('')}</div>`:''})()}</button>`}
+  return R.length?`<div class="wkr">${o?'<i class="wkrh">Contractor PRs / POs under this OPM request</i>':''}${R.map(r=>`<span${h(r)}>${esc(r.u||'–')}</span><span${h(r)}>${esc(r.vn||'')}</span><span${h(r)}>${esc(r.no||'–')}${ivTag(r.no)} ${rowTag(r.no)}</span><b${h(r)}>${esc(full(r.amt))}</b>`).join('')}</div>`:''})()}${psText(i,d)}</button>`}
 /* ---------- OPM monthly report ---------- */
 let opC={};document.body.append($('opdlg'),$('hvdlg'));
 const OPF=[['Total area covered (SQM)',[['ar_c','Common areas'],['ar_s','Softscape'],['ar_p','Parking & streets']]],
@@ -2990,7 +3159,7 @@ function opFill(){const k=$('opMo').value;if(!k)return;if(opLeg(k)){opFillL();$(
 <h5>This month only</h5><div class="two">
 ${OPFS.map(([x,l])=>`<label class="fld"><span>PPM performed · ${l}</span>${inp('ppm.'+x,o.ppm?.[x])}</label>`).join('')}<span></span>
 ${[['zw','Zed West'],['ze','Zed East'],['ss','Silversands']].map(([x,l])=>`<label class="fld"><span>Paid service requests · ${l}</span>${inp('psn.'+x,typeof o.psn==='object'?o.psn?.[x]:(x==='zw'?o.psn:null))}</label>`).join('')}<span></span>
-${[['zw','Zed West'],['mall','ZED West - Mall'],['ze','Zed East'],['zec','Zed East Club'],['ss','Silversands']].map(([x,l])=>`<label class="fld"><span>Paid service revenue · ${l}</span>${inp('ps.'+x,o.ps?.[x])}</label>`).join('')}</div>
+${[['zw','Zed West'],['mall','ZED West - Mall'],['ze','Zed East'],['zec','Zed East Club'],['ss','Silversands']].map(([x,l])=>`<label class="fld"><span>Paid service revenue · ${l}</span>${inp('ps.'+x,o.ps?.[x])}</label>`).join('')}${opMgBox(k)}</div>
 <h5>Fixed figures (kept for every month)</h5><div class="two">
 ${[['zw','Zed West'],['ze','Zed East'],['ss','Silversands']].map(([x,l])=>`<label class="fld"><span>Area covered (m²) · ${l}</span><input data-cf="area.${x}" inputmode="decimal" value="${F(cfg.area?.[x])}"></label>`).join('')}
 ${[['taqa','Zed West · TAQA'],['lfm','Zed West · Line FM'],['cfm','Zed West · CFM'],['ze','Zed East'],['zec','Zed East Club'],['ss','Silversands']].map(([x,l])=>`<label class="fld"><span>Assets managed · ${l}</span><input data-cf="assets.${x}" inputmode="decimal" value="${F(cfg.assets?.[x])}" placeholder="assets list to be added"></label>`).join('')}</div>`;
@@ -3486,7 +3655,7 @@ function renderDed(){
     const t=dTot(d),sp=dSp(d),r=t-sp,its=(d.items||[]).filter(i=>!i.k),lines=(d.lines||[]).filter(l=>!(noCon()&&l.con));
     const cyc=(mode==='prpo'?stRows(d.ph==='OPM',its).map(r=>[r.k,r.l,r.xs.length]):(PPM()&&d.ph==='OPM'?ST_D:ST_O).map(([k,l])=>[k,l,its.filter(i=>(i.st||'pr')===k).length])).filter(x=>x[2]);
     const opm=its.reduce((s,i)=>s+iFeeV(i),0);
-    const row=i=>{const lr=LKM()&&d.ph==='ORA'&&!i.virt&&lkNoV(i);return `<li${lr?' class="lkred"':''}><button data-it="${esc(i.id)}"><span class="k${i.rt==='o'?' pr':''}">${i.rt==='o'?`OPM ${i.ok||'PR'}${i.pov!=null&&i.amt?' · '+iFeeP(i).toFixed(1)+'%':''}`:i.virt?.con?'Contract · monthly actual':`${i.po?'PO':'PR'} · ${i.om?'OPM direct · '+i.om+'%':PPM()&&d.ph==='OPM'?'OPM → contractor':'Direct'}`}</span><span class="ds">${lr?'<em class="lkr" style="margin:0 6px 0 0">No contractor PR yet</em>':''}${esc(i.ds||i.vn||'PR')}<small>${[i.virt?(i.virt.con?i.src:'From ORA · '+i.src):null,i.loc?LOCN[i.loc]+(i.cat?' / '+i.cat:''):null,i.ds&&i.vn?i.vn:null,i.sb?(lines.find(l=>l.id===i.ln)?.sub?.n||null):null,i.cs&&i.cs.length>1?`${i.cs.length} contractor requests · ${i.cs.filter(r=>ckOf(r.no)==='PO'&&!/draft/i.test(r.no||'')).length} PO`:i.pr?(i.rt==='o'?'Contractor '+ckOf(i.pr)+' ':'PR ')+i.pr:null,i.po?(i.rt==='o'?'OPM '+(i.ok||'PR')+' ':'PO ')+i.po:null,(i.units||[]).length&&!(i.cs&&i.cs.length>1)?(i.units.length===1?'Unit '+i.units[0]:`${i.units.length} units`):null].filter(Boolean).map(esc).join(' · ')}${i.nt?`<i class="inote">💬 ${esc(i.nt)}</i>`:''}</small><em class="stg s-${esc(i.st||'pr')}">${esc(stL(i))}</em></span><b>${i.st==='x'?'<s>'+esc(M(i.amt))+'</s>':esc(M(iCost(i)))}</b></button>${i.cs&&i.cs.length>1&&!(PPM()&&d.ph==='ORA')?`<div class="csl">${i.cs.map(r=>`<span>${esc(r.u||'–')}</span><span>${esc(r.vn||'')}</span><span class="${ckOf(r.no)==='PO'&&!/draft/i.test(r.no||'')?'po':''}">${esc(r.no||'–')}</span><b>${esc(full(r.amt))}</b>`).join('')}</div>`:''}</li>`};
+    const row=i=>{const lr=LKM()&&d.ph==='ORA'&&!i.virt&&lkNoV(i);return `<li${lr?' class="lkred"':''}><button data-it="${esc(i.id)}"><span class="k${i.rt==='o'?' pr':''}">${i.rt==='o'?`OPM ${i.ok||'PR'}${i.pov!=null&&i.amt?' · '+iFeeP(i).toFixed(1)+'%':''}`:i.virt?.con?'Contract · monthly actual':`${i.po?'PO':'PR'} · ${i.om?'OPM direct · '+i.om+'%':PPM()&&d.ph==='OPM'?'OPM → contractor':'Direct'}`}</span><span class="ds">${lr?'<em class="lkr" style="margin:0 6px 0 0">No contractor PR yet</em>':''}${esc(i.ds||i.vn||'PR')}<small>${[i.virt?(i.virt.con?i.src:'From ORA · '+i.src):null,i.loc?LOCN[i.loc]+(i.cat?' / '+i.cat:''):null,i.ds&&i.vn?i.vn:null,i.sb?(lines.find(l=>l.id===i.ln)?.sub?.n||null):null,i.cs&&i.cs.length>1?`${i.cs.length} contractor requests · ${i.cs.filter(r=>ckOf(r.no)==='PO'&&!/draft/i.test(r.no||'')).length} PO`:i.pr?(i.rt==='o'?'Contractor '+ckOf(i.pr)+' ':'PR ')+i.pr:null,i.po?(i.rt==='o'?'OPM '+(i.ok||'PR')+' ':'PO ')+i.po:null,(i.units||[]).length&&!(i.cs&&i.cs.length>1)?(i.units.length===1?'Unit '+i.units[0]:`${i.units.length} units`):null].filter(Boolean).map(esc).join(' · ')}${i.nt?`<i class="inote">💬 ${esc(i.nt)}</i>`:''}</small>${psText(i,d)}<em class="stg s-${esc(i.st||'pr')}">${esc(stL(i))}</em></span><b>${i.st==='x'?'<s>'+esc(M(i.amt))+'</s>':esc(M(iCost(i)))}</b></button>${i.cs&&i.cs.length>1&&!(PPM()&&d.ph==='ORA')?`<div class="csl">${i.cs.map(r=>`<span>${esc(r.u||'–')}</span><span>${esc(r.vn||'')}</span><span class="${ckOf(r.no)==='PO'&&!/draft/i.test(r.no||'')?'po':''}">${esc(r.no||'–')}</span><b>${esc(full(r.amt))}</b>`).join('')}</div>`:''}</li>`};
     const ddn=its.filter(i=>i.st!=='x').length,ddc=mode==='ded'&&ddCol[d.id];
     return `<div class="phc${ddc?' ddcol':''}" data-ph="${esc(d.id)}"><div class="ch">${mode==='ded'?`<button class="ddtg" data-ddtg="${esc(d.id)}" aria-expanded="${!ddc}" aria-label="Show or hide ${esc(phN(d.ph))}"></button>`:''}<h4>${esc(phN(d.ph))}<small>${esc(d.p)}</small>${mode==='ded'?`<em class="ddcn">(${ddn} deduction${ddn===1?'':'s'})</em>`:''}</h4>${mode==='ded'?`<span class="ddhs">Committed: <b>${esc(M(sp))}</b><i>|</i>Budget: <b>${t?esc(M(t)):'–'}</b><i>|</i>Remaining: <b>${esc(sgn(r))}</b></span>`:''}${mode==='ded'?`<button class="kl ddadd" data-ddnew="${esc(d.id)}">+ Deduction</button>`:''}<button class="kl" data-act="edit">Budget lines</button></div>
 ${PPM()&&!LKM()?(()=>{const oi=its.filter(i=>(i.rt==='o'||i.om)&&i.st!=='x'&&i.pov!=null),mg=oi.reduce((t,i)=>t+iFeeV(i),0),ob=oi.reduce((t,i)=>t+(+i.amt||0),0);return `<div class="g3"><div>Spent<b>${esc(M(sp))}</b></div><div>OPM margin<b class="opm">${oi.length?`${esc(M(mg))}<small>${ob?(mg/ob*100).toFixed(1):0}%</small>`:'–'}</b></div><div>Requests<b>${its.filter(i=>i.st!=='x').length}</b></div></div><div class="ul"><span></span></div>`})():LKM()?(()=>{const OR=(d.ph==='ORA'?d:L0.find(x=>x.ph==='ORA'&&x.p===d.p)||{items:[]}).items.filter(i=>!i.k&&i.st!=='x'),q=OR.reduce((t,i)=>t+(+i.amt||0),0),mg=OR.reduce((t,i)=>t+iFeeV(i),0);const tv=OR.reduce((t,i)=>t+iCost(i),0);return `<div class="g3"><div>Total<b>${esc(M(tv))}</b></div><div>Quotation amount<b>${esc(M(q))}</b></div><div>OPM margin<b class="opm">${OR.some(i=>i.rt==='o'&&i.pov!=null)?`${esc(M(mg))}<small>${q?(mg/q*100).toFixed(1):0}%</small>`:'–'}</b></div></div><div class="ul"><span>${OR.length} request${OR.length===1?'':'s'}</span></div>`})():`<div class="g3 g4"><div>Budget<b>${t?esc(M(t)):'–'}</b></div><div>Committed<b>${esc(M(sp))}</b></div><div>OPM margin<b class="opm">${(()=>{const oi=its.filter(i=>(i.rt==='o'||i.om)&&i.st!=='x'&&i.pov!=null),om=oi.reduce((s,i)=>s+iFeeV(i),0),ob=oi.reduce((s,i)=>s+(+i.amt||0),0);return oi.length?`${esc(M(om))}<small>${mode==='ded'?'':(om/ob*100).toFixed(1)+'% '}on ${esc(M(ob))}</small>`:'–'})()}</b></div><div>Remaining<b class="${r<0?'ov':'sv'}">${esc(sgn(r))}</b></div></div>
@@ -3575,7 +3744,7 @@ function gqFind(q,P,skip){const k=nq(q),R=[];GSRC().filter(([m])=>m!==skip).forE
 function gqCards(R,q){const k=nq(q),IV={};invSources().forEach(x=>{IV[nq(x.po)]=x});
   const nos=x=>{const i=x.i,L=[];if(i.rt==='o'&&i.po)L.push(['OPM '+(i.ok||'PR'),i.po]);(i.cs||[]).forEach(r=>r.no&&L.push([(r.vn||'')+(r.u?' · '+r.u:''),r.no]));if(i.rt!=='o'){if(i.pr&&i.pr!==i.po)L.push(['PR',i.pr]);if(i.po)L.push(['PO',i.po])}
     return L.map(([l,n])=>{const v=IV[nq(n)],st=v?(v.st==='paid'?' · Paid':v.st==='inv'?' · Invoiced':' · No invoice yet'):'';return `<span class="${k&&(nq(n).includes(k)||nq(l).includes(k)||ivHitPo(q,n))?'hit':''}">${esc(l)} <b dir="ltr">${esc(n)}</b>${esc(st)}${ivTag(n)}</span>`}).join('')};
-  return R.map((x,j)=>{const l=(x.d.lines||[]).find(z=>z.id===x.i.ln);return `<button class="ivr gsr" data-g="${j}"><div class="ivr1"><span><em class="src3">${esc(x.src)}</em>${esc(phN(x.d.ph))} · ${esc(l?.n||'')} · ${esc(x.d.p)}</span><b class="ivam">${esc(M(iCost(x.i)))}</b></div><div class="ivr2">${esc(x.i.ds||x.i.vn||'–')}${(x.i.units||[]).length?' · Unit '+esc(x.i.units.join(', ')):''}</div>${x.i.nt?`<div class="inote">💬 ${esc(x.i.nt)}</div>`:''}<div class="csac"><em class="stg s-${esc(x.i.st||'pr')}">${esc(stL(x.i))}</em></div><div class="nos">${nos(x)}</div></button>`}).join('')}
+  return R.map((x,j)=>{const l=(x.d.lines||[]).find(z=>z.id===x.i.ln);return `<button class="ivr gsr" data-g="${j}"><div class="ivr1"><span><em class="src3">${esc(x.src)}</em>${esc(phN(x.d.ph))} · ${esc(l?.n||'')} · ${esc(x.d.p)}</span><b class="ivam">${esc(M(iCost(x.i)))}</b></div><div class="ivr2">${esc(x.i.ds||x.i.vn||'–')}${(x.i.units||[]).length?' · Unit '+esc(x.i.units.join(', ')):''}</div>${x.i.nt?`<div class="inote">💬 ${esc(x.i.nt)}</div>`:''}${(v=>v?`<div class="ivr3"><span>Contractor</span>: <b>${esc(v)}</b></div>`:'')([...new Set([x.i.vn,...(x.i.cs||[]).map(r=>r.vn)].flatMap(v=>String(v||'').split(/\s*,\s*/)).filter(Boolean))].join(', '))}<div class="csac"><em class="stg s-${esc(x.i.st||'pr')}">${esc(stL(x.i))}</em></div><div class="nos">${nos(x)}</div></button>`}).join('')}
 function renderGQ(){const q=dQ.trim(),P=fp==='all'?null:fp,R=gqFind(q,P);dOut=null;$('phs').hidden=true;$('pdfBtn').hidden=true;
   const U=[...new Set(mts.filter(m=>!P||m.p===P).flatMap(m=>(m.units||[]).map(x=>x.u)))],UE=U.find(u=>nq(u)===nq(q)||nq(u).replace(/^[a-z0-9]+-/,'')===nq(q));
   $('dRes').innerHTML=`${UE?unitCard(UE,P):''}<div class="ub2"><button class="pri" id="dqClr">✕ Clear search</button></div>${R.length?'<div class="ub2"><button data-gx="rev">Review</button><button data-gx="pdf">PDF</button><button data-gx="ppt">PowerPoint</button><button data-gx="xl">Excel</button></div>':''}<div class="dqh">${R.length?`${R.length} match${R.length>1?'es':''} for “${esc(q)}” in all pages`:`“${esc(q)}” is not in Construction Deductions, PR/PO Cycle or Leakages${P?' for '+esc(P):''}`}</div>`+gqCards(R,q);
@@ -3696,7 +3865,7 @@ function iAutoSt(){const sel=$('iSt'),cur=sel.value;if(cur==='x')return;const o=
 $('iCsAdd').onclick=()=>{iCsRow();iCalc();const r=document.querySelectorAll('#iCs .icr');r[r.length-1].querySelector('input').focus()};
 $('iCs').addEventListener('input',e=>{const r=e.target.closest('.icr');if(r)iCsTag(r);if(e.target.classList.contains('cu'))sugShow(e.target);iCalc()});
 $('iCs').addEventListener('click',e=>{const x=e.target.closest('.lrx');if(!x)return;x.closest('.icr').remove();if(!$('iCs').children.length)iCsRow();iCalc()});
-function iCalc(){iOmUi();const a=$('iRt').value==='o'?iCsSum():numIn($('iAmt').value)||0,pv=numIn($('iPv').value),o=$('iRt').value==='o',x=$('iSt').value==='x',F=v=>esc(full(Math.round(v*100)/100));
+function iCalc(){iOmUi();iCpaUi();const a=$('iRt').value==='o'?iCsSum():numIn($('iAmt').value)||0,pv=numIn($('iPv').value),o=$('iRt').value==='o',x=$('iSt').value==='x',F=v=>esc(full(Math.round(v*100)/100));
   if(x){$('iDed').innerHTML=a||pv?'Cancelled: <b>nothing deducted</b>':'';return}
   if(o){const R=iCsRead();$('iCsT').innerHTML=R.length?`${R.length} contractor request${R.length>1?'s':''} · ${R.filter(r=>ckOf(r.no)==='PO'&&!/draft/i.test(r.no||'')).length} PO · total <b>${F(a)} EGP</b>`:'';$('iDed').innerHTML=pv!=null?`Deducted from budget: <b>${F(pv)} EGP</b> <small>(OPM ${$('iOk').value} value)</small>${a?`<br>OPM margin: <b>${F(pv-a)} EGP · ${a?((pv/a-1)*100).toFixed(1):0}%</b> <small>(OPM ${$('iOk').value} ${F(pv)} − contractors ${F(a)})</small>`:'<br>OPM margin: <small>add the contractor PRs / POs to work it out</small>'}`
     :a?`Deducted from budget: <b>${F(a)} EGP</b> <small>(contractors total)</small><br>OPM margin: <small>add the OPM PR / PO value to work it out</small>`:'';return}
@@ -3761,11 +3930,11 @@ function openItem(phid,it,lnId){
    iUList=U;iVList=V.sort((a,b)=>a.localeCompare(b))}
   $('iPr').value=it?.pr||'';$('iPo').value=it?.po||'';$('iPv').value=it&&it.pov!=null?full(it.pov):'';
   if(it&&it.rt!=='o'){const k=it.ok||(it.po?'PO':'PR');$('iOk').value=k;$('iPo').value=(k==='PO'?it.po:it.pr)||'';$('iPv').value=k==='PO'&&!it.om?(it.pov??it.amt)!=null?full(it.pov??it.amt):'':it.amt!=null?full(it.amt):''}$('iD').value=it?.d||today();$('iDs').value=it?.ds||'';{const dd=DS().find(x=>x.id===$('iPh').value),pj=dd?.p||(fp==='all'?'ZED West':fp),K=LOCK(pj);if(it?.loc&&!K.includes(it.loc))K.push(it.loc);$('iLc').innerHTML='<option value="">Choose…</option>'+K.map(k=>`<option value="${k}">${esc(LOCN[k]||k)}</option>`).join('')}$('iLc').value=it?.loc||'';document.body.classList.toggle('ppl',mode==='prpo'&&DS().find(x=>x.id===$('iPh').value)?.ph==='ORA');$('iCt').innerHTML='<option value="">Choose…</option>'+CATS_U.map(c=>`<option>${c}</option>`).join('');$('iCt').value=it?.cat==='HVAC leakage'?'HVAC':it?.cat||'';iLcUi();dsHist=[];$('iDsN').textContent='';dsUi();
-  $('iOm').value=it?.om!=null?it.om:'';$('iNt').value=it?.nt||'';$('iSt').innerHTML='';iRoute();$('iSt').value=it?.st||'pr';iCalc();
+  $('iCpa').value=it?.cpa!=null?full(it.cpa):'';$('iOm').value=it?.om!=null?it.om:'';$('iNt').value=it?.nt||'';$('iSt').innerHTML='';iRoute();$('iSt').value=it?.st||'pr';iCalc();
   iUnits=[...(it?.units||[])].filter(u=>!(it?.cs||[]).some(r=>r.u===u));$('iU').value='';if(it&&it.rt!=='o'&&iUnits.length){$('iU').value=iUnits[0];iUnits=iUnits.slice(1)}$('iUd').open=iUnits.length>0;{const dd=DS().find(x=>x.id===$('iPh').value),ss=(dd?.p||fp)==='SilverSands'&&!UDB('SilverSands').length;$('iUd').hidden=ss&&!iUnits.length;const uw=$('iU').closest('label');if(uw&&ss&&!$('iU').value)uw.style.display='none';else if(uw)uw.style.display=''}iTowers();$('iUq').value='';iUDraw();
   delete $('iSt').dataset.prev;iAutoSt();$('iDel').hidden=!it;$('iPdf').hidden=!it;$('ierr').textContent='';show($('idlg'));
 }
-$('iLn').onchange=()=>{iSubs();const d=DS().find(x=>x.id===$('iPh').value),l=(d?.lines||[]).find(x=>x.id===$('iLn').value);if(l?.rt&&!itId){$('iRt').value=l.rt;iRoute()}$('iOm').value='';iCalc()};$('iPh').onchange=()=>{iLines();iSubs();iTowers();iUnits=[];iUDraw();if(mode==='prpo'){document.body.classList.toggle('ppl',DS().find(x=>x.id===$('iPh').value)?.ph==='ORA');iRoute()}};$('iRt').onchange=iRoute;$('iAmt').oninput=iCalc;$('iPv').oninput=iCalc;$('iSt').onchange=iCalc;
+$('iLn').onchange=()=>{iSubs();const d=DS().find(x=>x.id===$('iPh').value),l=(d?.lines||[]).find(x=>x.id===$('iLn').value);if(l?.rt&&!itId){$('iRt').value=l.rt;iRoute()}$('iOm').value='';iCalc()};$('iPh').onchange=()=>{iLines();iSubs();iTowers();iUnits=[];iUDraw();if(mode==='prpo'){document.body.classList.toggle('ppl',DS().find(x=>x.id===$('iPh').value)?.ph==='ORA');iRoute()}};$('iRt').onchange=iRoute;$('iAmt').oninput=iCalc;$('iPv').oninput=iCalc;$('iCpa').oninput=iCpaUi;$('iPo').addEventListener('input',iCpaUi);$('iOk').addEventListener('change',iCpaUi);$('iOm').addEventListener('input',iCpaUi);$('iPh').addEventListener('change',iCpaUi);$('iSt').onchange=iCalc;
 $('iU').addEventListener('input',e=>sugShow(e.target));$('iLc').onchange=iLcUi;
 let dsHist=[];
 const dsUi=()=>{$('iDsFix').hidden=!sample;$('iDsUndo').hidden=!dsHist.length};
@@ -3788,6 +3957,7 @@ $('ifrm').addEventListener('submit',async ev=>{ev.preventDefault();const oo=$('i
   const it={id:itId||('i'+Date.now().toString(36)),ln:$('iLn').value,sb:!$('iSbW').hidden&&$('iSb').value?1:null,rt:o?'o':'d',fee:null,ok:$('iOk').value,cs:o?CS:null,vn:o?([...new Set(CS.map(r=>r.vn).filter(Boolean))].join(', ')||null):(($('iVn').value!=='__new'&&$('iVn').value)||null),amt,
     pr:o?(CS.length===1?CS[0].no:null):(dk==='PR'?($('iPo').value.trim()||null):(old?.pr||null)),po:o||dk==='PO'?($('iPo').value.trim()||null):null,pov:o||dk==='PO'?dv:null,opo:null,d:$('iD').value||null,st,sd,ds:$('iDs').value.trim()||null,loc:$('iLc').value||null,cat:$('iLc').value==='u'?($('iCt').value||null):null,units:(u=>u.length?u:null)([...new Set([...iUnits,...(o?CS.map(r=>r.u).filter(Boolean):[$('iU').value.trim()].filter(Boolean))])])};
   it.nt=$('iNt').value.trim()||null;
+  if(!o&&psLine(d,it.ln)){const v=numIn($('iCpa').value);if(v!=null)it.cpa=v}
   if(old?.old)it.old=true;
   if(!o&&iLnOm()>0){const r=numIn($('iOm').value)??iLnOm();it.om=r;it.amt=dv;it.pov=dv!=null?Math.round(dv*(1+r/100)*100)/100:null}else it.om=null;
   {const pk=no=>/^\s*PO/i.test(no||'')?String(no).toUpperCase().replace(/DRAFT/g,'').replace(/[^A-Z0-9]/g,''):'',nums=i=>[...new Set([i.po,i.pr,...(i.cs||[]).map(r=>r.no)].map(pk).filter(Boolean))];
@@ -4769,22 +4939,22 @@ const fail=setTimeout(()=>{if(!loaded)$('hsub').textContent='Not loading, try re
   },()=>{clearTimeout(fail);$('hsub').textContent='Could not load tasks'});
   db.doc('settings/categories').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){CATS=[...s.data().list];if($('kdlg').open)renderCats();if($('dlg').open)fillCat($('fC').value);render()}},()=>{});
   db.collection('units').onSnapshot(s=>{unC=s.docs.map(d=>({id:d.id,...d.data()}));ssuRender()},()=>{});
-  db.collection('meters').onSnapshot(s=>{mts=s.docs.map(d=>({id:d.id,...d.data()}));if((mode==='util'&&uKind==='meters')||mode==='dash'||!ws)render()},()=>{});
-  db.collection('util').onSnapshot(s=>{utl=s.docs.map(d=>({id:d.id,...d.data()}));if(mode==='util'||mode==='dash'||!ws)render()},()=>{});
+  db.collection('meters').onSnapshot(s=>{mts=s.docs.map(d=>({id:d.id,...d.data()}));if((mode==='util'&&uKind==='meters')||mode==='dash'||mode==='acc'||!ws)render()},()=>{});
+  db.collection('util').onSnapshot(s=>{utl=s.docs.map(d=>({id:d.id,...d.data()}));if(mode==='util'||mode==='dash'||mode==='acc'||!ws)render()},()=>{});
   db.collection('opm').onSnapshot(s=>{opC={};s.docs.forEach(d=>opC[d.id]={id:d.id,...d.data()});if(!ws)render()},()=>{});
   db.collection('hvac').onSnapshot(s=>{hvC=s.docs.map(d=>({id:d.id,...d.data()}));if(['hvac','leak','prpo','ded','inv','util'].includes(mode))render()},()=>{});
-  db.collection('invoices').onSnapshot(s=>{invs={};s.docs.forEach(d=>invs[d.id]=d.data());if(mode==='inv'||mode==='dash'||!ws)render()},()=>{});
-  db.doc('settings/invTrack').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list))ivTrack=[...s.data().list];if(mode==='inv'||!ws)render()},()=>{});
-  db.doc('settings/invTrackSS').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list))ivTrackSS=[...s.data().list];if(mode==='inv'||!ws)render()},()=>{});
+  db.collection('invoices').onSnapshot(s=>{invs={};s.docs.forEach(d=>invs[d.id]=d.data());if(mode==='inv'||mode==='dash'||mode==='acc'||!ws)render()},()=>{});
+  db.doc('settings/invTrack').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list))ivTrack=[...s.data().list];if(mode==='inv'||mode==='acc'||!ws)render()},()=>{});
+  db.doc('settings/invTrackSS').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list))ivTrackSS=[...s.data().list];if(mode==='inv'||mode==='acc'||!ws)render()},()=>{});
   db.doc('settings/vendors').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){VEND=[...s.data().list];vHas=true;if($('vdlg').open)renderVend();vFill()}},()=>{});
   db.doc('settings/vendorsSS').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){VSS=[...s.data().list];vHasS=true;if($('vdlg').open)renderVend();vFill()}},()=>{});
-  db.collection('deductions').onSnapshot(s=>{dedC=s.docs.map(d=>({id:d.id,...d.data()}));if(mode==='ded'||mode==='dash'||!ws)render()},()=>{});
-  db.collection('prpo').onSnapshot(s=>{ppC=s.docs.map(d=>({id:d.id,...d.data()}));if(mode==='prpo'||mode==='dash'||!ws)render()},()=>{});
-  db.collection('leak').onSnapshot(s=>{lkC=s.docs.map(d=>({id:d.id,...d.data()}));if(['leak','inv','dash'].includes(mode)||!ws)render()},()=>{});
-  db.collection('leakcs').onSnapshot(s=>{lkCS=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>!c.gone);if(mode==='leak'||mode==='dash'||!ws)render()},()=>{});
+  db.collection('deductions').onSnapshot(s=>{dedC=s.docs.map(d=>({id:d.id,...d.data()}));if(mode==='ded'||mode==='dash'||mode==='acc'||!ws)render()},()=>{});
+  db.collection('prpo').onSnapshot(s=>{ppC=s.docs.map(d=>({id:d.id,...d.data()}));if(mode==='prpo'||mode==='dash'||mode==='acc'||!ws)render()},()=>{});
+  db.collection('leak').onSnapshot(s=>{lkC=s.docs.map(d=>({id:d.id,...d.data()}));if(['leak','inv','dash'].includes(mode)||mode==='acc'||!ws)render()},()=>{});
+  db.collection('leakcs').onSnapshot(s=>{lkCS=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>!c.gone);if(mode==='leak'||mode==='dash'||mode==='acc'||!ws)render()},()=>{});
   db.collection('contracts').onSnapshot(s=>{
     cons=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(mode!=='todo'||!ws)render();
+    if(mode!=='todo'||mode==='acc'||!ws)render();
   },()=>{});
 })();
 }
